@@ -1,0 +1,5 @@
+/* In every bar's page: no pinch or double-tap zoom, no text enlarging in landscape, and no scrolling (a bounce shows a line of the
+   web view's own background between the bar and the status bar). */
+html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overflow: hidden !important; overscroll-behavior: none; }

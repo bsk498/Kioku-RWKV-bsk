@@ -1,0 +1,3 @@
+/* A review's page shows nothing until its first card is in (review_enter.js): on the colour the last card had. */
+html.kc-coming { background: var(--kc-was, var(--canvas)) !important; }
+html.kc-coming body { opacity: 0 !important; }

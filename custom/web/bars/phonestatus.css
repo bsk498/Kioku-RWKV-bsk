@@ -1,0 +1,18 @@
+/* The time, the network and the battery at the top bar's right (batteryicon.py), as iOS's status bar draws them.
+   --kc-bat: Phone › Top Bar's size for them. */
+.right-tray > .tray-item { display: flex; align-items: center; }
+#kc-status { display: flex; align-items: center; gap: calc(7px * var(--kc-bat, 1));
+  padding: 0 10px 0 4px; color: var(--fg); line-height: 0; white-space: nowrap; }
+#kc-status[hidden] { display: none; }
+#kc-clock, #kc-net .kc-rat { display: block; line-height: 1; font-weight: 600;
+  font-family: -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic; }
+#kc-clock { font-size: calc(12.5px * var(--kc-bat, 1)); letter-spacing: -.1px; }
+#kc-net { display: flex; align-items: center; gap: calc(4px * var(--kc-bat, 1)); }
+#kc-net .kc-rat { font-size: calc(10.5px * var(--kc-bat, 1)); letter-spacing: .2px; }
+#kc-net .kc-wifi { width: calc(15.5px * var(--kc-bat, 1)); height: calc(11.5px * var(--kc-bat, 1)); display: block; }
+#kc-battery { display: flex; align-items: center; gap: 2px; }
+#kc-battery .kc-pct { margin-right: calc(3px * var(--kc-bat, 1)); font: 600 calc(12px * var(--kc-bat, 1))/1
+  -apple-system, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -.1px; }
+#kc-battery .kc-cell { width: calc(29px * var(--kc-bat, 1)); height: calc(13px * var(--kc-bat, 1)); display: block; }
+#kc-battery .kc-bolt { width: calc(7px * var(--kc-bat, 1)); height: calc(11px * var(--kc-bat, 1)); display: block; }

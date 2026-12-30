@@ -1,0 +1,5 @@
+/* The main pages while they run on behind the bars (floating.py): what covers the whole page covers it there too.
+   --kc-out-t and --kc-out-b: how far the page reaches past the room between the bars, page px. */
+html.kc-float.kc-toned::after { box-shadow: 0 calc(-1 * var(--kc-out-t, 0px)) 0 var(--kc-veil), 0 var(--kc-out-b, 0px) 0 var(--kc-veil); }
+html.kc-float #kd-over { box-shadow: 0 calc(-1 * var(--kc-out-t, 0px)) 0 rgba(0, 0, 0, .26), 0 var(--kc-out-b, 0px) 0 rgba(0, 0, 0, .26); }
+html.kc-float #kd-over.kd-blur { box-shadow: 0 calc(-1 * var(--kc-out-t, 0px)) 0 rgba(120, 120, 128, .22), 0 var(--kc-out-b, 0px) 0 rgba(120, 120, 128, .22); }

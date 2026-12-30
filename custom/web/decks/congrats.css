@@ -1,0 +1,17 @@
+/* The page of a deck with nothing left today (congrats.py), as iOS shows an empty screen: a mark, the news, the rest under it,
+   in the middle. (!important: over the page's own scoped rules, .congrats.svelte-… and the like.) What is written here stands
+   on the tinted page itself, not on a card: the text and the links take from the theme's own ink what they need to be read. */
+html body, html body button { font-family: __FONT__; }
+html body { padding-bottom: 28px; }
+html body .container, html body .col { max-width: none !important; padding: 0 !important; }
+html body .congrats { box-sizing: border-box; width: 100%; max-width: 792px !important; margin: 0 auto !important;
+  padding: 18px 16px 0; font-size: 17px !important; line-height: 1.35; text-align: center; }
+html body .congrats h1 { margin: 0 12px 10px; font-size: 22px; font-weight: 700; line-height: 1.2;
+  letter-spacing: -.3px; text-wrap: balance; }
+html body .congrats h1::before { content: ""; display: block; width: 64px; height: 64px; margin: 6vh auto 16px;
+  background: var(--kc-done) center / contain no-repeat; }
+html body .congrats p { margin: 0 auto 10px; max-width: 460px; font-size: 15px; color: color-mix(in srgb, var(--fg) 75%, transparent); text-wrap: pretty; }
+html body .congrats p:empty { display: none; }
+html body .congrats a { color: var(--kc-act, color-mix(in srgb, var(--kc-accent) 60%, var(--fg))) !important; }
+html body .congrats .description { margin: 16px 4px 0; padding: 0 !important; border: none !important;
+  font-size: 15px; }

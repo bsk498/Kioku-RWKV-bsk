@@ -1,0 +1,5 @@
+/* Counts in stronger colours that read at a glance (`crisp_counts`; the answer bar has the same: bottombar.py). */
+:root { --state-new: #0a6cff; --state-learn: #e0282e; --state-review: #12883c; }
+:root.night-mode { --state-new: #5aaeff; --state-learn: #ff6961; --state-review: #3ddc6c; }
+.new-count, .learn-count, .review-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.zero-count, .kc-zero { font-weight: 400 !important; }

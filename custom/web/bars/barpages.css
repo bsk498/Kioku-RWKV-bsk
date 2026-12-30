@@ -1,0 +1,46 @@
+/* What the top bar's and the bottom bar's pages share (barpages.py): their colour and their style.
+
+   The classes on the root say what holds now, and the values come with them (barpages.look_js), so a change of colour or style
+   needs no new page: kc-slate, the bars have a dark colour of their own; kc-caps, Bar Style › Capsule; kc-plain, a capsule
+   without a colour (Match Theme); kc-float, pages run on behind the bars (floating.py). */
+
+/* --- a colour of their own: Anki's colours for a bar in shades of it --- */
+
+html.kc-slate:root, html.kc-slate:root.night-mode {
+  --canvas: var(--kc-slate); --canvas-elevated: var(--kc-slate-2); --canvas-inset: var(--kc-slate-0);
+  --canvas-glass: var(--kc-slate-2); --canvas-overlay: var(--kc-slate-2);
+  --fg: #e9edf2; --fg-subtle: #a1abb8; --fg-faint: #5f6977; --fg-disabled: #6b7482;
+  --border: var(--kc-slate-0); --border-subtle: var(--kc-slate-0); --border-strong: #14171c;
+  --button-bg: var(--kc-slate-3); --button-gradient-start: var(--kc-slate-3);
+  --button-gradient-end: var(--kc-slate-3); --button-hover-border: #14171c;
+}
+html.kc-slate, html.kc-slate body { background: var(--kc-slate) !important; }
+html.kc-slate body.fancy .toolbar, html.kc-caps body.fancy .toolbar, html.kc-caps .toolbar {
+  background: transparent !important; box-shadow: none !important; backdrop-filter: none !important;
+}
+html.kc-slate body.fancy:not(.flat) .hitem, html.kc-caps body.fancy:not(.flat) .hitem { background: transparent !important; }
+
+/* --- Capsule: on the page's own colour --- */
+
+html.kc-caps { --kc-cap: color-mix(in srgb, var(--kc-cap-base) 92%, var(--kc-corner-page, var(--kc-cap-base)));
+  --kc-cap-side: __SIDE__px; --kc-cap-top: 0px; padding-left: 0 !important; padding-right: 0 !important; }
+html.kc-caps, html.kc-caps body, html.kc-caps.kc-slate body { background: var(--kc-corner-page, transparent) !important; }
+/* (the shadow ends inside the 4 px between the capsule and its page's end: further out it is cut in a line) */
+html.kc-caps { --kc-cap-edge: inset 0 .5px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px rgba(255, 255, 255, .07), 0 1px 3px rgba(0, 0, 0, .18); }
+html.kc-caps.kc-plain:not(.night-mode) { --kc-cap-edge: inset 0 0 0 .5px rgba(0, 0, 0, .07), 0 1px 3px rgba(0, 0, 0, .12); }
+@media (min-width: 640px) { html.kc-caps { --kc-cap-side: __WIDE_SIDE__;
+  --kc-cap-top: max(2px, min(__TOP_WIDE__px, calc(var(--kioku-safe-left, 0px) * 1000))); } }
+
+/* --- Classic with the phone on its side: close to the screen's ends too, past the round corners only --- */
+
+@media (min-width: 640px) { html:not(.kc-caps) { padding-left: min(30px, var(--kioku-safe-left, 0px)) !important;
+  padding-right: min(30px, var(--kioku-safe-right, 0px)) !important; } }
+
+/* --- pages behind the bars: nothing here but the capsule. A shade over the whole bar (a sheet open, Light to Dark) is the
+   capsule's alone --- */
+
+html.kc-caps.kc-float, html.kc-caps.kc-float body, html.kc-caps.kc-float.kc-slate body { background: transparent !important; }
+html.kc-caps.kc-float::before, html.kc-caps.kc-float.kc-toned::after { display: none !important; }
+html.kc-caps.kc-float.kc-toned .header, html.kc-caps.kc-float.kc-toned #kc-bar {
+  background: linear-gradient(var(--kc-veil), var(--kc-veil)), var(--kc-cap) !important; }
+html.kc-caps.kc-float body { filter: brightness(calc(1 - var(--kd-o, 0))); transition: filter .22s ease; }

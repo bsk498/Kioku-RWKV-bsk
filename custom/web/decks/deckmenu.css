@@ -1,0 +1,87 @@
+/* What opens on the deck list (deckmenu.js): a row slid aside, the held deck and its menu, the sheet, Delete's question, a
+   deck carried to another. */
+:root { --kd-bg: #f2f2f7; --kd-card: #ffffff; --kd-fg: #000; --kd-sub: #7c7c82; --kd-line: rgba(60, 60, 67, .16);
+  --kd-glass: rgba(250, 250, 252, .86); --kd-red: #e5322d; --kd-press: rgba(120, 120, 128, .18); --kd-tint: #0088ff; }
+:root.night-mode { --kd-bg: #1c1c1e; --kd-card: #2c2c2e; --kd-fg: #fff; --kd-sub: #98989f; --kd-line: rgba(235, 235, 245, .17);
+  --kd-glass: rgba(44, 44, 48, .88); --kd-red: #ff5a52; --kd-press: rgba(120, 120, 128, .34); --kd-tint: #0091ff; }
+/* a row open on its actions */
+#kd-swipe { position: absolute; z-index: 5; display: flex; overflow: hidden; }
+#kd-swipe button { all: unset; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 2px; color: #fff; font-size: 11.5px; font-weight: 500; overflow: hidden; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent; }
+#kd-swipe button:active { filter: brightness(.86); }
+#kd-swipe svg { width: 21px; height: 21px; flex: none; }
+.kd-back td { transition: transform .3s cubic-bezier(.32, .72, 0, 1); }
+#kd-swipe.kd-back { transition: width .3s cubic-bezier(.32, .72, 0, 1); }
+/* over the page: the dimmed (sheet) or blurred (menu) page, then what opened */
+#kd-over { position: fixed; z-index: 200; inset: 0; background: rgba(0, 0, 0, .26); opacity: 0; transition: opacity .22s ease;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; color: var(--kd-fg); text-align: start; }
+#kd-over.kd-blur { background: rgba(120, 120, 128, .22); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+#kd-over.kd-in { opacity: 1; }
+#kd-over button { all: unset; box-sizing: border-box; display: flex; align-items: center; width: 100%; min-height: 50px;
+  padding: 6px 18px; font-size: 17px; line-height: 1.25; -webkit-tap-highlight-color: transparent; }
+#kd-over button:active { background: var(--kd-press); }
+#kd-over button + button { box-shadow: inset 0 .5px 0 var(--kd-line); }
+#kd-over button svg { flex: none; width: 23px; height: 23px; }
+#kd-over .kd-red { color: var(--kd-red); }
+#kd-over .kd-head { display: flex; align-items: center; gap: 13px; }
+#kd-over .kd-head .kc-cover { width: 46px; height: 46px; margin: 0; border-radius: 12px; font-size: 23px; flex: none; }
+#kd-over .kd-name { font-size: 19px; font-weight: 650; line-height: 1.2; overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+#kd-over .kd-counts { margin-top: 3px; font-size: 14px; color: var(--kd-sub); font-variant-numeric: tabular-nums; }
+#kd-over .kd-counts b { font-weight: 650; }
+.kd-n { color: var(--state-new); } .kd-l { color: var(--state-learn); } .kd-r { color: var(--state-review); }
+#kd-over .kd-group { font-size: 13px; color: var(--kd-sub); padding: 14px 18px 6px; }
+/* the sheet */
+#kd-sheet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; max-height: 88%; box-sizing: border-box;
+  display: flex; flex-direction: column; border-radius: 34px 34px 0 0; background: var(--kd-bg);
+  padding-bottom: calc(var(--kc-tab-b, 20px) + 12px); transform: translateY(102%);
+  transition: transform .4s cubic-bezier(.32, .72, 0, 1); }
+.kd-in #kd-sheet { transform: none; }
+#kd-sheet .kd-grab { flex: none; width: 38px; height: 5px; margin: 7px auto 0; border-radius: 3px; background: var(--kd-sub); opacity: .5; }
+#kd-sheet .kd-head { flex: none; padding: 14px 20px 16px; }
+#kd-sheet .kd-list { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 0 16px; }
+#kd-sheet .kd-card { border-radius: 26px; overflow: hidden; background: var(--kd-card); }
+#kd-sheet .kd-card + .kd-card { margin-top: 14px; }
+#kd-sheet button svg { order: -1; margin-right: 14px; color: var(--kd-tint); }
+#kd-sheet button.kd-red svg { color: inherit; }
+/* the held deck and its menu */
+#kd-lift { position: absolute; left: 16px; right: 16px; margin: 0 auto; max-width: 560px; box-sizing: border-box; padding: 15px 17px;
+  border-radius: 26px; background: var(--kd-card); box-shadow: 0 12px 44px rgba(0, 0, 0, .22); transform: scale(.94);
+  transition: transform .3s cubic-bezier(.2, 1.1, .4, 1); }
+#kd-menu { position: absolute; width: 216px; max-height: 60%; overflow-y: auto; touch-action: pan-y; border-radius: 26px;
+  background: var(--kd-glass); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: 0 0 0 .5px var(--kd-line), 0 12px 44px rgba(0, 0, 0, .22); transform: scale(.5); opacity: 0;
+  transition: transform .3s cubic-bezier(.2, 1.1, .4, 1), opacity .16s ease; }
+.kd-in #kd-lift, .kd-in #kd-menu { transform: none; opacity: 1; }
+#kd-menu button { min-height: 46px; }
+#kd-menu button svg { order: -1; margin-right: 12px; }
+/* a deck carried to another */
+tr.deck.kd-moving td { opacity: .34; }
+html body tr.deck.kd-into td { background-color: color-mix(in srgb, var(--kd-tint) 26%, var(--kd-card)) !important; }
+#kd-ghost { position: fixed; z-index: 210; left: 0; top: 0; display: flex; align-items: center; gap: 11px; max-width: 270px;
+  box-sizing: border-box; padding: 10px 16px 10px 11px; border-radius: 22px; pointer-events: none; color: var(--kd-fg); background: var(--kd-glass);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 0 0 .5px var(--kd-line), 0 10px 34px rgba(0, 0, 0, .26);
+  text-align: start; will-change: transform; transition: opacity .18s ease; }
+#kd-ghost .kc-cover { margin: 0; flex: none; }
+#kd-ghost div { min-width: 0; }
+#kd-ghost b, #kd-ghost span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+#kd-ghost b { font-size: 16px; font-weight: 600; }
+#kd-ghost span { font-size: 13px; color: var(--kd-sub); }
+#kd-top { position: fixed; z-index: 205; top: 0; box-sizing: border-box; min-height: 48px; display: flex;
+  align-items: center; justify-content: center; border-radius: 24px; will-change: transform; font-size: 16px; font-weight: 600; color: var(--kd-tint);
+  background: var(--kd-glass); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: inset 0 0 0 1.5px var(--kd-tint), 0 6px 22px rgba(0, 0, 0, .16); }
+#kd-top.kd-into { color: #fff; background: var(--kd-tint); }
+/* Delete, asked */
+#kd-ask { position: absolute; left: 50%; top: 42%; width: 292px; box-sizing: border-box; padding: 22px 16px 16px; border-radius: 34px;
+  background: var(--kd-glass); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); transform: translate(-50%, -50%) scale(1.08);
+  transition: transform .24s cubic-bezier(.32, .72, 0, 1); }
+.kd-in #kd-ask { transform: translate(-50%, -50%); }
+:root.night-mode #kd-ask { background: rgba(58, 58, 62, .94); }
+#kd-ask h2 { margin: 0 6px 6px; font-size: 17px; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+#kd-ask p { margin: 0 6px 18px; font-size: 15px; line-height: 1.3; color: var(--kd-sub); }
+#kd-ask div { display: flex; gap: 8px; }
+#kd-ask button { flex: 1; min-height: 48px; justify-content: center; border-radius: 24px; background: var(--kd-press); font-weight: 600; box-shadow: none !important; }
+@media (prefers-reduced-motion: reduce) { #kd-sheet, #kd-lift, #kd-menu, #kd-ask, .kd-back td, #kd-swipe.kd-back { transition-duration: .01s; } }
+@media (prefers-reduced-transparency: reduce) { :root { --kd-glass: #fafafc; } :root.night-mode { --kd-glass: #2c2c30; } }

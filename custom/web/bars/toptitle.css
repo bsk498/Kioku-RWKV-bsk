@@ -1,0 +1,18 @@
+/* The top bar on the screens with the tab bar (tabbar.py): no links, and between the trays the profile's name in small, or the
+   page's once its large title has scrolled away. */
+html.kc-nb .header > .toolbar { display: none !important; }
+/* (the links' column stays, empty: RWKV and the time keep their place at the right) */
+html.kc-nb .header { grid-template-columns: auto minmax(0, 1fr) auto !important; }
+html.kc-nb .header > .left-tray { grid-column: 1 !important; }
+html.kc-nb .header > .right-tray { grid-column: 3 !important; justify-self: end; }
+#kc-name { position: absolute; left: 50%; top: 0; bottom: 2px; display: flex; align-items: center; justify-content: center;
+  width: max-content; max-width: 50%; font-size: calc(var(--kc-top-text, 14px) * 1.14); font-weight: 600; color: var(--fg);
+  pointer-events: none; opacity: 0; transform: translate(-50%, 7px); transition: opacity .2s ease, transform .2s ease; }
+#kc-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.kc-nb.kc-named #kc-name { opacity: 1; transform: translate(-50%, 0); }
+#kc-who { position: absolute; left: 50%; top: 0; bottom: 2px; display: flex; align-items: center; justify-content: center;
+  width: max-content; max-width: 50%; font-size: calc(var(--kc-top-text, 14px) * .86); font-weight: 500; color: var(--fg); pointer-events: none;
+  opacity: 0; transform: translateX(-50%); transition: opacity .2s ease; }
+#kc-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.kc-nb:not(.kc-named) #kc-who { opacity: .62; }
+@media (prefers-reduced-motion: reduce) { #kc-name, #kc-who { transition: none; } }

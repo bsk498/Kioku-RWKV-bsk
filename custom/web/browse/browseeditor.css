@@ -1,0 +1,13 @@
+@media (max-width: 640px) {
+  .note-editor { overflow-y: auto; overscroll-behavior: contain; }
+  .note-editor > * { flex: none !important; }
+  .note-editor .scroll-area-relative { height: auto !important; }
+  .note-editor .scroll-area { position: static !important; height: auto !important; overflow: visible !important; }
+  .note-editor::after { content: ''; flex: none; height: calc(100% - 160px); min-height: 60px; }
+  /* (a picture's masks are drawn by moving a finger) */
+  .note-editor:has(.io-page-wrapper)::after { display: none; }
+}
+@media (max-width: 640px) and (min-height: 200px) {
+  .note-editor .editor-toolbar { position: sticky; top: 0; z-index: 60; background: var(--canvas); }
+  .note-editor { scroll-padding-top: var(--kc-bar, 66px); }
+}

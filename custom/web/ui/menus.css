@@ -1,0 +1,103 @@
+/* Every menu: 17 px rows about 44 tall, a tick at the leading side of the chosen row, a wide grey band between
+   groups, a chevron on a row that opens a list of its own. A Qt style sheet; sheets.menus. */
+QMenu {
+    background-color: __PANEL__;
+    border: 1px solid __RIM__;
+    padding: 6px 0;
+    font-size: 17px;
+    menu-scrollable: 1;
+}
+QMenu::scroller {
+    height: 10px;
+    background: __PANEL__;
+}
+QMenu::item {
+    background-color: transparent;
+    color: __FG__;
+    padding: 11px 22px 11px 16px;
+    margin: 0;
+    border-radius: 0;
+    min-width: 96px;
+}
+QMenu[kcChecks="true"]::item {
+    padding-left: 40px;
+}
+QMenu::item:selected {
+    background-color: __PRESSED__;
+    color: __FG__;
+}
+QMenu::item:disabled {
+    color: __FAINT__;
+}
+QMenu[kcChecks="true"]::indicator {
+    width: 15px;
+    height: 13px;
+    margin-left: 15px;
+    margin-right: -30px;
+    border: none;
+    background: transparent;
+}
+QMenu[kcChecks="true"]::indicator:checked, QMenu[kcChecks="true"]::indicator:non-exclusive:checked,
+QMenu[kcChecks="true"]::indicator:exclusive:checked {
+    image: url("__CHECK__");
+    border: none;
+    background: transparent;
+}
+QMenu[kcChecks="true"]::indicator:unchecked, QMenu[kcChecks="true"]::indicator:non-exclusive:unchecked,
+QMenu[kcChecks="true"]::indicator:exclusive:unchecked {
+    image: none;
+    border: none;
+    background: transparent;
+}
+QMenu::separator {
+    height: 8px;
+    background: __BAND__;
+    margin: 6px 0;
+}
+QMenu::right-arrow {
+    image: url("__ARROW__");
+    width: 8px;
+    height: 13px;
+    margin-right: 14px;
+}
+
+/* A menu with the round panel (menupanel paints it, so the menu itself draws no background): rows inset from the
+   panel's sides, thin lines between groups. */
+QMenu[kcRound="true"] {
+    background: transparent;
+    border: none;
+    padding: __PAD__px __SHADOW__px __PAD__px __SHADOW__px;
+}
+QMenu[kcRound="true"]::item {
+    margin: 0 6px;
+    padding: 11px __END__px 11px 12px;
+    border-radius: 13px;
+    min-width: __LEAST__px;
+}
+QMenu[kcSmall="true"]::item {
+    min-width: 120px;
+}
+QMenu[kcRound="true"][kcIcons="true"]::item {
+    padding-right: __END_ICON__px;
+}
+QMenu[kcRound="true"][kcChecks="true"]::item {
+    padding-left: __CHECKS__px;
+}
+QMenu[kcRound="true"]::item:selected {
+    background-color: __HELD__;
+}
+QMenu[kcRound="true"][kcChecks="true"]::indicator {
+    margin-left: __TICK__px;
+    margin-right: -__TICK_BACK__px;
+}
+QMenu[kcRound="true"]::separator {
+    height: 1px;
+    background: __LINE__;
+    margin: 6px 18px;
+}
+QMenu[kcRound="true"]::right-arrow {
+    margin-right: 14px;
+}
+QMenu[kcRound="true"]::scroller {
+    background: transparent;
+}

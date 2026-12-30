@@ -1,0 +1,5 @@
+/* what is wider than the screen in a note stays within it */
+.tag-editor .tag-relative, .tag-editor .tag-relative > div, .tag-editor .tag { max-width: 100%; }
+.tag-editor .tag { overflow: hidden; }
+.tag-editor .tag > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.editor-field { overflow-x: auto !important; overflow-y: hidden !important; }

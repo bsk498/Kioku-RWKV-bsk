@@ -1,0 +1,5 @@
+html.kc-hold #qa {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

@@ -1,0 +1,11 @@
+/* What pulling the deck list down shows (pull.js). It floats over the Today card while it syncs: with the Undo capsule's shadow,
+   and in dark in a grey a step above the cards, so that it is told from the card under it. */
+#kc-pull { position: fixed; top: 0; left: 50%; z-index: 50; display: flex; align-items: center; gap: 7px;
+  padding: 7px 14px 7px 10px; border-radius: 18px; background: var(--canvas-elevated); color: var(--fg-subtle);
+  font-size: 13px; box-shadow: 0 2px 14px rgba(0, 0, 0, .16); opacity: 0; pointer-events: none;
+  transform: translate(-50%, -48px); transition: opacity .15s; white-space: nowrap; }
+.night-mode #kc-pull { background: #48484a; color: var(--fg); box-shadow: 0 2px 14px rgba(0, 0, 0, .5); }
+#kc-pull svg { width: 18px; height: 18px; transition: transform .2s ease; }
+#kc-pull.kc-ready svg { transform: rotate(180deg); }
+#kc-pull.kc-going svg { animation: kc-spin .8s linear infinite; }
+@keyframes kc-spin { to { transform: rotate(360deg); } }

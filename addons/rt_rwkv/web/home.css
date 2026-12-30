@@ -1,0 +1,66 @@
+/* Remaining Time: the buttons on the deck list (homebuttons.py). Lit while pressed; a hover only where there is a
+   pointer (iOS keeps a tapped button lit), and on a touch screen a fingertip's room round each 17 px icon, laid out
+   the same. */
+.rt-rwkv-home {
+  display: flex;
+  gap: 6px;
+}
+.rt-home-labels {
+  gap: 10px;
+}
+.rt-home-below {
+  justify-content: center;
+  margin: 1.1em auto 0.3em;
+}
+.rt-home-bottom-right,
+.rt-home-bottom-left,
+.rt-home-top-right {
+  position: fixed;
+  z-index: 20;
+}
+.rt-home-bottom-right,
+.rt-home-bottom-left {
+  bottom: 10px;
+}
+.rt-home-top-right {
+  top: 10px;
+}
+.rt-home-bottom-right,
+.rt-home-top-right {
+  right: 14px;
+}
+.rt-home-bottom-left {
+  left: 14px;
+}
+.rt-home-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  opacity: 0.75;
+  color: var(--fg-subtle, #6b7280);
+  font-size: 13px;
+  padding: 3px 4px;
+  border-radius: 5px;
+}
+.rt-home-btn:active {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .rt-home-btn:hover {
+    opacity: 1;
+    background: rgba(127, 127, 127, 0.12);
+  }
+}
+@media (hover: none) {
+  .rt-home-btn {
+    padding: 7px 8px;
+    margin: -4px;
+  }
+}
+.rt-home-btn svg {
+  width: 17px;
+  height: 17px;
+}
+.rt-home-btn span {
+  margin-left: 5px;
+}

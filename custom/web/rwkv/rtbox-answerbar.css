@@ -1,0 +1,5 @@
+/* In the answer bar's page: its capsule has square corners where the box is on it */
+.kc-caps.kc-join #kc-bar { margin-top: 0; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+.kc-caps.kc-join-line #kc-bar { border-top-left-radius: 0; border-top-right-radius: 0; }
+.kc-caps.kc-join-left #kc-bar { border-top-left-radius: 0; }
+.kc-caps.kc-join-right #kc-bar { border-top-right-radius: 0; }

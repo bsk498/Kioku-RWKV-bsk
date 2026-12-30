@@ -1,0 +1,42 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; }
+html, body {
+  height: 100%; overflow: hidden; background: var(--bg); color: var(--fg); overscroll-behavior: none;
+  font: 400 var(--t16)/1.25 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+}
+/* the two lists: every row, and the ones with what is typed */
+.sc {
+  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; overscroll-behavior-y: contain; touch-action: pan-y;
+}
+.sc.off { display: none; }
+.sc::-webkit-scrollbar { display: none; }
+/* (nothing iOS could scroll sideways: the script moves .all) */
+.in {
+  overflow: hidden; overflow: clip; min-height: calc(100% + 1px); padding: 2px 0 calc(40px + var(--kb, 0px));
+}
+.all { min-width: 100%; width: max-content; }
+.k.shut { display: none; }
+.lot { content-visibility: auto; contain-intrinsic-size: auto 300px auto calc(200 * var(--row)); }
+.r {
+  position: relative; z-index: 0; display: flex; align-items: center; height: var(--row); padding-right: 14px;
+  white-space: nowrap;
+}
+.r::before { content: ""; position: absolute; z-index: -1; inset: 0 6px; border-radius: 9px; }
+.r.hl::before { background: var(--pressed); }
+.r.cur::before { background: var(--chosen); }
+.r.top { height: calc(var(--row) + 4px); font-weight: 600; }
+/* a row's arrow and its icon */
+.a { flex: none; align-self: stretch; width: 24px; display: grid; place-items: center; }
+.a::before {
+  content: ""; width: 11px; height: 11px; background: var(--m-chev) center/contain no-repeat;
+  transition: transform .2s;
+}
+.open > .r > .a::before { transform: rotate(90deg); }
+.r.leaf > .a::before { content: none; }
+.i { flex: none; width: 18px; height: 18px; margin-right: 7px; background: center/contain no-repeat; }
+.i.none { display: none; }
+mark { background: none; color: var(--accent); font-weight: 600; }
+.note { padding: 14px 20px; color: var(--sub); font-size: var(--t14); white-space: normal; }
+.note.none { text-align: center; padding-top: 36px; }
+@media (prefers-reduced-motion: reduce) { .a::before { transition: none; } }

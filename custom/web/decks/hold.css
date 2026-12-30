@@ -1,0 +1,3 @@
+/* A row that is held (hold.js): no selection, no link preview; a shade as it lets go. */
+tr.deck, tr.deck * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+html body tr.deck.kc-held td { background-color: var(--kc-press) !important; }

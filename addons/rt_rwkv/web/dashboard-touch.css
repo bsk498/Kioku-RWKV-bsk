@@ -1,0 +1,13 @@
+/* On a phone: iOS 26's grouped-list colours and sizes, as Kioku's settings screens and the Settings tab. Cards have the
+   26 px corners of every card in Kioku. */
+:root { --ui-bg:#f2f2f7; --ui-card:#ffffff; --ui-fg:#000000; --ui-sub:#8a8a8e; --ui-line:#e6e6e8;
+        --ui-r:26px; --ui-text:15px; }
+:root.night-mode { --ui-bg:#000000; --ui-card:#1c1c1e; --ui-fg:#ffffff; --ui-sub:#98989f; --ui-line:#323235; }
+.card, .tile { border:0; }
+/* The page goes down to the screen's edge (window.py's _edge): its end leaves the home indicator room. --kioku-safe-…
+   comes from Kioku */
+main { padding-bottom:calc(28px + var(--kioku-safe-bottom, 0px)) !important;
+       padding-left:calc(16px + var(--kioku-safe-left, 0px)) !important;
+       padding-right:calc(16px + var(--kioku-safe-right, 0px)) !important; }
+/* as high as a finger needs, at any width */
+.btn, .seg { min-height:36px; box-sizing:border-box; padding-top:0; padding-bottom:0; }

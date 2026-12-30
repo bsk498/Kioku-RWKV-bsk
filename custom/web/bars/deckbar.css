@@ -1,0 +1,7 @@
+/* The deck list's and overview's bottom bar (deckbar.py): little padding, and like the answer bar less far into the home
+   indicator's area. */
+html { padding-bottom: max(4px, min(var(--kioku-safe-bottom, 34px), var(--kc-pad, __PAD__px))) !important; }
+#header { padding: 3px 6px !important; }
+#header button { margin: 2px 3px !important; }
+/* closed: no padding either, so no band */
+html.kc-bar-empty { padding-bottom: 0 !important; }

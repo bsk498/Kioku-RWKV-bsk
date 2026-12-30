@@ -1,0 +1,219 @@
+:root {
+  --kc-btn-h: 32px; --kc-pad: 14px; --kc-scount: 14px;
+  --kc-tsize: 14px; --kc-icon: 18px; --kc-inset: 10px; --kc-strip-h: 22px; --kc-label: 14px;
+  --kc-ivl: 12px; --kc-gap: 6px; --kc-radius: 8px; --kc-lgap: 1px;
+  --kc-scount-w: 400; --kc-side: 6px;
+  --kc-c1: #9c403d; --kc-c2: #b5803f; --kc-c3: #5ea446; --kc-c4: #3f78e6;
+}
+html { --kc-padv: max(4px, min(var(--kioku-safe-bottom, 34px), var(--kc-pad)));
+  padding-bottom: var(--kc-padv) !important; }
+body { margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
+#kc-bar { position: relative; border-top: 1px solid var(--border-subtle); padding: 0 var(--kc-side); }
+#timebox-progress { height: 2px; margin: 0 calc(-1 * var(--kc-side)); }
+#timebox-progress[hidden], .kc-no-tbline #timebox-progress { display: none; }
+#timebox-progress div { width: 100% !important; transform-origin: left center; }
+/* Text trimmed to its letters' height (cap height to baseline): centring the box centres what you see, not the
+   letters plus room for descenders. */
+#kc-strip #timebox-summary, #kc-timer #time, #middle button .kc-lab,
+#middle button .nobold { text-box: trim-both cap alphabetic; line-height: 1; }
+
+/* The strip: a corner at each screen edge (Edit, More), the counts' group in the centre. */
+#kc-strip {
+  /* The corners never shrink below their icons; the centre gives way first (the timebox's text ends in an ellipsis). */
+  display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, max-content) minmax(min-content, 1fr);
+  align-items: center; height: var(--kc-strip-h); margin: 0 calc(-1 * var(--kc-side));
+  color: var(--fg-subtle); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.kc-zone { display: flex; align-items: center; height: 100%; min-width: 0; gap: 6px; }
+#kc-l { justify-content: flex-start; }
+#kc-r { justify-content: flex-end; }
+.kc-corner { display: flex; align-items: center; height: 100%; flex: none; }
+.kc-ztext { display: flex; align-items: center; gap: 10px; min-width: 0; height: 100%; overflow: hidden; }
+.kc-ztext > #kc-counts, .kc-ztext > #kc-timer { flex: none; }
+#kc-center { display: flex; align-items: center; justify-content: center; gap: 8px; height: 100%;
+  min-width: 0; overflow: hidden; }
+#kc-center > #kc-counts, #kc-center > #kc-timer { flex: none; }
+#kc-counts { font-size: var(--kc-scount); font-weight: var(--kc-scount-w);
+  text-box: trim-both cap alphabetic; line-height: 1; }
+/* Anki underlines the queue the card comes from: a decoration, which doesn't move the text. */
+#kc-counts u { text-decoration: underline; text-decoration-thickness: 2px;
+  text-underline-offset: 3px; }
+#kc-counts u { font-weight: max(700, var(--kc-scount-w)); }
+#kc-strip #timebox-summary {
+  position: static; transform: none; max-width: none; min-width: 0; flex: 0 1 auto;
+  overflow: hidden; text-overflow: ellipsis; color: var(--state-learn); font-size: var(--kc-tsize);
+}
+#kc-timer { display: inline-flex; align-items: center; gap: .25em; color: var(--fg-subtle);
+  font-size: var(--kc-tsize); }
+#kc-timer svg { width: 1.05em; height: 1.05em; flex: none; }
+#kc-timer[hidden] { display: none; }
+#kc-timer #time { position: static; transform: none; font-size: inherit; }
+button.kc-icon {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; flex: none;
+  position: relative; height: 100%; width: calc(var(--kc-icon) + var(--kc-inset) + 14px);
+  color: var(--fg-subtle); cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+/* A taller target than the strip, without moving the icon off its line. */
+button.kc-icon::after { content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -8px; }
+/* ⋯ answers a tap 18 px further in, over the empty line beside it (not where Edit is next to it), and out to the bar's edge. */
+#kc-r #kc-more::after { left: -18px; right: calc(-1 * var(--kc-side)); }
+#kc-l #kc-more::after { right: -18px; left: calc(-1 * var(--kc-side)); }
+#kc-r #kc-edit + #kc-more::after, #kc-l #kc-edit + #kc-more::after { left: 0; }
+#kc-l button.kc-icon { justify-content: flex-start; padding-left: var(--kc-inset); }
+#kc-r button.kc-icon { justify-content: flex-end; padding-right: var(--kc-inset); }
+/* Both icons in one corner: the edge distance only for the outer one. */
+#kc-l .kc-corner button.kc-icon + button.kc-icon,
+#kc-r .kc-corner button.kc-icon:not(:last-child) {
+  padding-left: 0; padding-right: 0; width: calc(var(--kc-icon) + 14px); justify-content: center; }
+button.kc-icon svg { width: var(--kc-icon); height: var(--kc-icon); }
+/* iOS keeps :hover and :focus after a tap; Anki's button styles then draw a faint shadow edge beside the icon. */
+button.kc-icon, button.kc-icon:hover, button.kc-icon:focus, button.kc-icon:focus-visible,
+button.kc-icon:active {
+  box-shadow: none !important; border: none !important; outline: none !important;
+  background: transparent !important;
+}
+button.kc-icon:active { opacity: .5; }
+.kc-hide-edit #kc-edit, .kc-hide-more #kc-more, .kc-hide-counts #kc-counts,
+.kc-hide-timebox #timebox-summary, .kc-hide-timer #kc-timer { display: none !important; }
+.kc-no-strip #kc-strip { display: none; }
+.kc-no-strip #middle { padding-top: 4px; }
+
+/* The question side: the strip as on the answer side, and under it one Show Answer button, as tall as the answer buttons. */
+.kc-q #middle { box-sizing: border-box; height: var(--kc-btn-h); }
+.kc-q #middle #ansbut, .kc-q #middle #ansbut:hover, .kc-q #middle #ansbut:focus,
+.kc-q #middle #ansbut:focus-visible, .kc-q #middle #ansbut:active {
+  width: 100% !important; height: var(--kc-btn-h) !important; padding: 0 4px !important;
+  flex: none; overflow: visible;
+  background: rgba(127, 127, 127, .26) !important; border-radius: var(--kc-radius);
+  font-size: var(--kc-ivl) !important; font-weight: 500; color: var(--fg) !important;
+  justify-content: center; align-items: center; line-height: 1; }
+.kc-q #middle #ansbut:active { filter: brightness(.85); }
+/* Anki writes the counts in the button; the strip shows them (copyCounts). */
+#ansbut .stattxt { display: none; }
+
+/* The answer buttons. */
+#middle center, #middle table { display: block; width: 100%; margin: 0; }
+#middle tbody, #middle tr { display: flex; width: 100%; gap: var(--kc-gap); }
+#middle td { display: block; flex: 1 1 0; min-width: 0; padding: 0 !important; }
+#middle button {
+  all: unset; box-sizing: border-box; width: 100%; height: var(--kc-btn-h); margin: 0;
+  border-radius: var(--kc-radius); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: var(--kc-lgap); padding: 0 4px; overflow: hidden;
+  font-size: var(--kc-label); font-weight: 500; color: #fff; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; white-space: nowrap; touch-action: manipulation;
+}
+#middle button:active { filter: brightness(.85); transform: scale(.97); }
+/* To the screen's edges (`answer_edges`): no margin at the sides, and the outer corners square where the buttons meet the
+   edge; a press darkens without shrinking away from it. In landscape the side safe areas (Kioku's --kioku-safe-left/right,
+   0 in portrait) keep both ends 59 points in, in mid-screen: there the corners keep their rounding. */
+.kc-edges { --kc-side: 0px; --kc-rl: min(var(--kc-radius), calc(var(--kioku-safe-left, 0px) * 1000));
+  --kc-rr: min(var(--kc-radius), calc(var(--kioku-safe-right, 0px) * 1000)); }
+.kc-edges #middle td:first-child button { border-top-left-radius: var(--kc-rl); border-bottom-left-radius: var(--kc-rl); }
+.kc-edges #middle td:last-child button { border-top-right-radius: var(--kc-rr); border-bottom-right-radius: var(--kc-rr); }
+.kc-edges #middle td:first-child button:active, .kc-edges #middle td:last-child button:active { transform: none; }
+.kc-edges.kc-q #middle #ansbut, .kc-edges.kc-q #middle #ansbut:hover,
+.kc-edges.kc-q #middle #ansbut:focus, .kc-edges.kc-q #middle #ansbut:active {
+  border-radius: var(--kc-rl) var(--kc-rr) var(--kc-rr) var(--kc-rl); }
+/* The trimmed boxes end at the baseline; the padding keeps what dips below it (and the last row of pixels) inside the
+   clip, equal above and below so the centring stays. */
+#middle button .kc-lab { display: block; flex: none; padding-block: .3em; color: #fff;
+  font-size: var(--kc-label); margin-top: -.3em; }
+/* White text whatever another add-on styles the labels with (its colours on the buttons, or coloured spans inside them);
+   the fuzz stays greyed. */
+#middle button[data-ease], #middle button[data-ease] *:not(svg):not(path) { color: #fff !important; }
+#middle button[data-ease] .kc-lab * { font-size: inherit !important; }
+/* No labels: the label is bare text in the button until it is wrapped, so the button's own text size goes to 0 and only the
+   interval, which has its own size, shows; the wrapped label is hidden as well. */
+.kc-no-labels #middle button[data-ease] { font-size: 0 !important; gap: 0 !important; }
+.kc-no-labels #middle button .kc-lab { display: none !important; }
+.kc-no-labels #middle button .nobold { margin-bottom: 0; }
+#middle button .nobold {
+  position: static; transform: none; left: auto; order: -1; display: block; max-width: 100%;
+  overflow: hidden; text-overflow: ellipsis; flex: none; padding-block: .3em; margin-bottom: -.3em;
+  font-size: var(--kc-ivl);
+  font-weight: 400; color: #fff; opacity: 1;
+}
+/* The fuzz "(+3d)" stays a little greyed, the rest white. */
+#middle button .fuzz-delta { color: #fff; opacity: .7; }
+#middle button[data-ease="1"] { background: var(--kc-c1); }
+#middle button[data-ease="2"] { background: var(--kc-c2); }
+#middle button[data-ease="3"] { background: var(--kc-c3); }
+#middle button[data-ease="4"] { background: var(--kc-c4); }
+/* Show Answer (its look is above): iOS keeps :hover and :focus after a tap, where Anki's CSS gives buttons a border: none of
+   those states draws one here. */
+#middle #ansbut, #middle #ansbut:hover, #middle #ansbut:focus, #middle #ansbut:focus-visible,
+#middle #ansbut:active {
+  border: none !important; box-shadow: none !important;
+  outline: none !important; -webkit-appearance: none !important; appearance: none !important;
+}
+#middle table, #middle td, #middle center { border: none !important; background: transparent !important;
+  box-shadow: none !important; }
+/* Bar Style › Capsule (bars/barstyle.py): one capsule in the bars' colour on the card's own. Upright, Edit, the counts, the
+   clock and ⋯ stand on a line over the buttons; with the phone on its side, or on an iPad, everything is in one row across
+   the whole width. */
+/* The space under the capsule is the setting's alone, not also the home indicator's inset, which Kioku takes away and gives
+   back as bars come and go: the capsule would jump. Low enough, the capsule holds the indicator (--kc-low). */
+html.kc-caps { --kc-padv: max(3px, var(--kc-pad)); --kc-low: clamp(8px, calc(21px - var(--kc-pad)), 12px); }
+.kc-caps { --kc-side: 8px; --kc-gap: 5px; --kc-radius: 13px; --kc-end: var(--kc-end-n, 18px); --kc-inset: 8px; }
+.kc-caps #kc-bar { margin: 5px var(--kc-cap-side) 0; padding: 3px var(--kc-side) var(--kc-low); box-sizing: border-box; border-top: 0;
+  border-radius: var(--kc-cap-n, 26px); background: var(--kc-cap); box-shadow: var(--kc-cap-edge); overflow: hidden; }
+.kc-caps #kc-strip { margin: 0; }
+.kc-caps #kc-counts, .kc-caps #kc-timer { color: var(--fg); }
+.kc-caps button.kc-icon { color: var(--fg); opacity: .86; width: 44px !important; padding-top: 0; padding-bottom: 0; }
+.kc-caps button.kc-icon::after { top: -8px; bottom: -4px; }
+.kc-caps #kc-timer { font-weight: 500; opacity: .8; }
+.kc-caps #kc-counts u { text-decoration-thickness: 1.5px; }
+.kc-caps #middle button .nobold { font-weight: 600; letter-spacing: .1px; }
+.kc-caps #middle td:first-child button[data-ease] { border-bottom-left-radius: var(--kc-end); }
+.kc-caps #middle td:last-child button[data-ease] { border-bottom-right-radius: var(--kc-end); }
+.kc-caps.kc-lefty #middle td:first-child button[data-ease] { border-bottom-left-radius: var(--kc-radius); border-bottom-right-radius: var(--kc-end); }
+.kc-caps.kc-lefty #middle td:last-child button[data-ease] { border-bottom-right-radius: var(--kc-radius); border-bottom-left-radius: var(--kc-end); }
+.kc-caps.kc-q #middle #ansbut, .kc-caps.kc-q #middle #ansbut:hover,
+.kc-caps.kc-q #middle #ansbut:focus, .kc-caps.kc-q #middle #ansbut:active {
+  border-radius: var(--kc-radius) var(--kc-radius) var(--kc-end) var(--kc-end); font-weight: 600 !important; font-size: var(--kc-ivl) !important;
+  background: rgba(255, 255, 255, .15) !important; }
+.kc-caps.kc-plain:not(.night-mode).kc-q #middle #ansbut { background: rgba(120, 120, 128, .16) !important; }
+/* One row with the buttons between what is at the left and at the right, or under what is placed above them
+   (barlayout.py). --kc-sidew (the page's script): both sides as wide as the wider, so the buttons are centred; without it
+   each side has its own width. */
+@media (min-width: 640px) {
+  .kc-caps { --kc-end: var(--kc-end-w, 17px) !important; }
+  .kc-caps #kc-bar { display: grid; grid-template-columns: var(--kc-sidew, auto) minmax(0, 1fr) var(--kc-sidew, auto);
+    align-items: center; column-gap: 4px; padding: 6px; border-radius: var(--kc-cap-w, 24px); }
+  .kc-caps #kc-strip { display: contents; }
+  .kc-caps.kc-no-strip #kc-strip { display: none; }
+  .kc-caps #kc-l, .kc-caps #kc-center, .kc-caps #kc-r { height: var(--kc-btn-h); color: var(--fg-subtle); white-space: nowrap;
+    font-variant-numeric: tabular-nums; pointer-events: auto; }
+  .kc-caps #kc-l { grid-area: 2 / 1; justify-self: start; }
+  .kc-caps #kc-r { grid-area: 2 / 3; justify-self: end; }
+  .kc-caps #kc-center { grid-area: 1 / 1 / 2 / 4; justify-self: center; gap: 14px; height: 30px; margin-top: -2px; }
+  .kc-caps #kc-l .kc-ztext:not(:empty) { padding: 0 12px 0 2px; }
+  .kc-caps #kc-r .kc-ztext:not(:empty) { padding: 0 2px 0 12px; }
+  .kc-caps .kc-ztext:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+  .kc-caps #kc-center:not(:has(> :not([hidden]):not(:empty))) { display: none; }
+  .kc-caps #middle, .kc-caps.kc-q #middle, .kc-caps.kc-no-strip #middle {
+    grid-area: 2 / 2; min-width: 0; height: var(--kc-btn-h); padding: 0; }
+  .kc-caps #middle button[data-ease], .kc-caps.kc-q #middle #ansbut { border-radius: var(--kc-end) !important; }
+  .kc-caps button.kc-icon { padding: 0 !important; justify-content: center !important; }
+  .kc-caps button.kc-icon::after { top: -6px; bottom: -8px; }
+  /* The answer buttons are right beside ⋯ here: wider itself, and it reaches no further than the gap. */
+  .kc-caps #kc-more { width: 54px !important; }
+  .kc-caps #kc-r #kc-more::after { left: -2px; right: -6px; } .kc-caps #kc-l #kc-more::after { left: -6px; right: -2px; }
+  .kc-caps #kc-r #kc-edit + #kc-more::after, .kc-caps #kc-l #kc-edit + #kc-more::after { left: 0; }
+  .kc-caps #timebox-progress { position: absolute; left: 24px; right: 24px; top: 0; margin: 0; }
+}
+/* Left-Handed: Easy … Again, and Edit and ⋯ change sides (barsettings.live). */
+.kc-lefty #middle tr { flex-direction: row-reverse; }
+/* `review_progress`: how much of what was due when the review began is done. The fill grows with a transform, so nothing is
+   laid out again. */
+#kc-prog { position: absolute; z-index: 2; left: 20px; right: 20px; top: 1px; height: 2px; border-radius: 2px; overflow: hidden;
+  background: rgba(127, 127, 127, .24); pointer-events: none; display: none; }
+.kc-prog #kc-prog { display: block; }
+#kc-prog i { display: block; height: 100%; border-radius: 2px; background: var(--kc-c3); transform: translateX(-100%);
+  transition: transform .55s cubic-bezier(.32, .72, 0, 1); }
+@media (prefers-reduced-motion: reduce) { #kc-prog i { transition: none; } }
+/* `crisp_counts`: the three counts in clear, even colours (Anki's blue, red and green, in the shades iOS 26 uses for each
+   theme) and a weight that reads at a glance. */
+.kc-crisp { --state-new: #0a6cff; --state-learn: #e0282e; --state-review: #12883c; }
+.kc-crisp.night-mode { --state-new: #5aaeff; --state-learn: #ff6961; --state-review: #3ddc6c; }
+.kc-crisp #kc-counts { --kc-scount-w: 650; }

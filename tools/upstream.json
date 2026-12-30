@@ -1,0 +1,5 @@
+{
+ "source": "https://github.com/mcgrizzz/kioku-rwkv/releases/download/rwkv-latest/apps.json",
+ "bundle_id": "io.ankidesk.kioku",
+ "note": "The Kioku RWKV build this kit follows: its SideStore/AltStore source. The repository was renamed from mcgrizzz/kioku (GitHub redirects the old address, December 2026). Another Kioku build that publishes a source can go here."
+}

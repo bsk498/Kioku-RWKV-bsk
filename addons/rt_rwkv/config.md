@@ -1,0 +1,33 @@
+Use **Tools → Remaining Time → Settings**: the settings below are there, grouped by page, and a change is saved as soon as you make it. Those of where the timer was dragged to are kept by the timer itself. `bar_snap` and `bar_tuck` have their switches in Kioku's Preferences only.
+
+- `bar_enabled`: show the timer while reviewing.
+- `bar_region`: `bottom-right`, `bottom-left`, `bottom-center`, `top-right`, `top-left`, `top-center`, `left-column`, `center-column` or `right-column` (one field per line down the side of the screen), or `free-column` (one per line, where it was dropped: `bar_x`).
+- `bar_region_landscape`: the same while the card area is wider than it is tall.
+- `bar_x`, `bar_x_landscape`: for `free-column`, where the box's centre sits, in % from the left.
+- `bar_snap`: a timer dropped away from the edges goes to the nearest one instead of staying where it was dropped.
+- `bar_tuck`: the timer can be swiped off the left or right edge; a small arrow there brings it back.
+- `bar_away`, `bar_away_y`: where it is now: `left` or `right` while it is off the screen, `""` otherwise, and the arrow's height in %.
+- `column_vertical`: for the one-per-line layouts, where the column's centre sits, 5–95 (% from the top), while the card area is taller than it is wide (a phone held upright).
+- `column_vertical_landscape`: the same while the card area is wider than it is tall (a phone on its side, most desktop windows). Starts as whatever `column_vertical` was.
+- `column_background`: soft panel behind the column for readability over cards.
+- `bar_fields`: shown in this order. Any of `elapsed`, `remaining`, `eta`, `total`, `done`, `pace`, `cpm` (cards per minute: cards done ÷ the session's elapsed time, breaks included), `retention`, `retention_today`, `goal`, `today` (time studied today), `today_cards`, `streak`, `left` (cards left in the queue), `card` (time on this card / predicted), `rwkvp` (R, RWKV's recall chance for this card), `avgp`, `pagain` (RWKV's P(Again) for this card), `pred` (predicted chance you pass this card, recalibrated to your own answers), `load` (ms from answer press to next card), `refresh` (RWKV queue refresh time).
+- `bar_progress`: small progress bar: the time spent on today's deck against what is left (its colours: `prog_style`).
+- `bar_font_size`: text size in px (9–28).
+- `bar_opacity`: 20–100 (%).
+- `label_color`, `value_color`: hex colour such as `"#8b5cf6"`, or `""` for the theme colour.
+- `prog_pass_color`, `prog_again_color`, `prog_learn_color`, `prog_new_color`, `prog_track_color`: progress bar segment colours (pass, Again, learning step, new card) and the empty track; `""` = theme colour.
+- `clock_24h`: ETA as 22:15 instead of 10:15 PM.
+- `overview_estimate`: show "about … to finish" on the deck overview screen.
+- `home_buttons`: show Remaining Time buttons on the home screen.
+- `home_button_items`: which ones, in order: `dashboard`, `newsession`, `days`, `accuracy`, `settings`.
+- `home_button_style`: `icons` (like the two buttons on the timer bar) or `labels` (icon and name).
+- `home_button_position`: `below` (under the deck list), `bottom-right`, `bottom-left` or `top-right`.
+- `prog_style`: progress bar colouring, `solid` (one colour, `prog_solid_color`) or `answers` (one segment per answer).
+- `idle_new_session_minutes`: start a new session after this long without answering (0 = never). The session is saved every tenth answer and when you leave the review or Anki, and continues across Anki restarts until then.
+- `reset_shortcut`: reviewer shortcut that starts a new session.
+- `toggle_shortcut`: reviewer shortcut that hides/shows the timer.
+- `dashboard_shortcut`: global shortcut that opens the dashboard (applies after restart).
+- `daily_goal_minutes`: study-time goal for the `goal` field (0 = off).
+- `break_reminder_minutes`: tooltip after this many minutes of studying without a 5-minute break (0 = off).
+- `slow_pace_warning`: tooltip when your last 10 answers are 50% slower than predicted.
+- `save_data`: keep each answer's prediction and each finished session (`user_files/predictions.json`, `user_files/sessions.json`) for the dashboard's charts and for the predictions adjusted to you. Off, nothing new is kept and what is there stays. The review log is Anki's own and isn't affected.

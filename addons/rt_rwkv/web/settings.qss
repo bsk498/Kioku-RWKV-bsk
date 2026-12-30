@@ -1,0 +1,28 @@
+#rtSettings { background: __BG__; }
+#rtSettings #rtViewport, #rtSettings #rtPage { background: transparent; }
+
+#rtSettings QLabel { background: transparent; color: __FG__; font-size: __TEXT__px; }
+#rtSettings QLabel:disabled { color: __DIM__; }
+#rtSettings QLabel#rtSub, #rtSettings QLabel#rtNote { color: __SUB__; font-size: __SMALL__px; }
+#rtSettings QLabel#rtNote[warn="true"] { color: __DANGER__; }
+#rtSettings QLabel#rtHeader { color: __SUB__; font-size: __HEAD__px; font-weight: 600; }
+#rtSettings QLabel#rtValue { color: __SUB__; }
+#rtSettings QLabel#rtValue:disabled, #rtSettings QLabel#rtSub:disabled { color: __DIM__; }
+#rtSettings QLabel#rtPageTitle { font-size: __PAGE_TITLE__px; font-weight: 700; }
+#rtSettings QLabel#rtLargeTitle { font-size: __LARGE_TITLE__px; font-weight: 700; padding-left: __TITLE_PAD__px; }
+#rtSettings QLabel#rtHeadTitle { font-size: __TEXT__px; font-weight: 600; }
+#rtSettings QLabel#rtDanger { color: __DANGER__; }
+#rtSettings QLabel#rtLink { color: __ACCENT__; }
+
+#rtSettings QSpinBox#rtSpin {
+  border: none; background: transparent; padding: 0; margin: 0; color: __SUB__; font-size: __TEXT__px;
+  selection-background-color: __ACCENT__; selection-color: white;
+}
+#rtSettings QSpinBox#rtSpin:focus { color: __FG__; }
+#rtSettings QSpinBox#rtSpin:disabled { color: __DIM__; }
+
+#rtSettings QKeySequenceEdit#rtKeys QLineEdit {
+  border: 1px solid transparent; border-radius: __KEYS_RADIUS__px; background: __FIELD__; padding: 0 10px;
+  color: __FG__; font-size: __KEYS_TEXT__px;
+}
+#rtSettings QKeySequenceEdit#rtKeys QLineEdit:focus { border-color: __ACCENT__; }

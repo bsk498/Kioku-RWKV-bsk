@@ -1,0 +1,8 @@
+/* The box in the colour chosen, over the add-on's own rules (bar.css); once for each theme */
+__ROOT__ .rt-bar.rt-fixed { --rt-fg: __FG__; --rt-muted: __LABEL__; }
+__ROOT__ .rt-bar.rt-fixed, __ROOT__ .rt-bar .rt-value { color: __FG__ !important; }
+__ROOT__ .rt-bar .rt-btn { color: __FG__ !important; }
+__ROOT__ .rt-bar .rt-label { color: __LABEL__ !important; }
+/* what it leaves at the screen's edge when it is put away */
+__ROOT__ .rt-bar .rt-tab svg { stroke: __FG__; }
+__ROOT__ .rt-bar .rt-tab { background: color-mix(in srgb, __FILL__ 90%, transparent); }

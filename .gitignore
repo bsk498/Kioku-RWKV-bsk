@@ -1,0 +1,18 @@
+# Built apps and large binaries stay out of the repo (they live in the project files)
+*.ipa
+*.ankiaddon
+*.zip
+*.apkg
+*.colpkg
+# Build and test output
+work/
+out/
+test/out/
+test/env/aqt/reviewer.py
+test/env/kioku/webscripts.py
+__pycache__/
+*.pyc
+.DS_Store
+# Anki writes this when the add-on is installed; it holds per-user settings
+addons/rt_rwkv/meta.json
+scratch/

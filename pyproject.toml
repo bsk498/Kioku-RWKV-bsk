@@ -1,0 +1,27 @@
+# Not a package to install: Kioku runs custom/ from inside the app (patch_ipa.py puts it there). This is for the tools:
+#   ruff format && ruff check        python3 test/run.py
+[project]
+name = "kioku-custom"
+version = "0"
+requires-python = ">=3.13"
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["test", "scratch", "work", "out"]
+
+[tool.ruff.per-file-target-version]
+"patch_ipa.py" = "py39"  # (runs with a Mac's own python3)
+"tools/**" = "py39"
+"addons/**" = "py39"  # (Remaining Time also runs in Anki on a computer, whose Python may be that old)
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "PIE", "SIM", "UP", "W"]
+ignore = [
+    "B905",    # zip of two lists that are as long as each other by construction
+    "SIM105",  # try/except/pass says the same without a call, on paths that run for every card
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["kioku", "rt_rwkv"]
+known-third-party = ["anki", "aqt"]

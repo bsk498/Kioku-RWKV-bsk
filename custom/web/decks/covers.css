@@ -1,0 +1,4 @@
+/* A deck's cover in the list and on its menu's sheet (covers.py): a tile in its two colours with its initial. */
+.kc-cover { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  margin-right: 10px; border-radius: 8px; vertical-align: middle; color: #fff; font-size: 15px; font-weight: 700;
+  line-height: 1; background: linear-gradient(145deg, var(--a), var(--b)); box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .45); }

@@ -1,0 +1,45 @@
+/* Review Heatmap on the deck list and a deck's page. A card like the deck list's over it, and as wide: on the
+   page's gray the lightest days hardly show (contrast 1.15; 1.5 on the card). */
+.rh-container { box-sizing: border-box !important; width: calc(100% - 32px) !important; max-width: 760px !important;
+  margin: 14px auto 0 !important; padding: 14px 14px 13px !important; border-radius: 26px; background: var(--canvas-elevated); }
+.rh-container.rh-disable-heatmap.rh-disable-stats { display: none; }
+@media (min-width: 600px) and (max-height: 520px) { html body .rh-container { max-width: none !important; } }
+.rh-container .heatmap { display: block; }
+.rh-container svg { max-width: 100% !important; height: auto !important; margin: 0 auto; overflow: visible; }
+.rh-container svg rect { rx: 2px; ry: 2px; }
+
+/* the days with nothing in them, the names and today, on the card */
+html .rh-container .cal-heatmap-container .graph-rect:not([class*=" q"]) { fill: var(--kc-rh-none); }
+html .rh-container .cal-heatmap-container text { fill: var(--fg-subtle); }
+html .rh-container .cal-heatmap-container rect.highlight-now { stroke: var(--fg); }
+:root { --kc-rh-none: rgba(60, 60, 67, .13); } :root.night-mode { --kc-rh-none: rgba(235, 235, 245, .09); }
+
+/* the days ahead on a dark card, from the most due to the fewest: the add-on's own grays (#5d5f5f to #313232) are the
+   card's */
+html.night-mode .rh-container .cal-heatmap-container .q1 { fill: rgba(235, 235, 245, .53); }
+html.night-mode .rh-container .cal-heatmap-container .q2 { fill: rgba(235, 235, 245, .49); }
+html.night-mode .rh-container .cal-heatmap-container .q3 { fill: rgba(235, 235, 245, .45); }
+html.night-mode .rh-container .cal-heatmap-container .q4 { fill: rgba(235, 235, 245, .41); }
+html.night-mode .rh-container .cal-heatmap-container .q5 { fill: rgba(235, 235, 245, .37); }
+html.night-mode .rh-container .cal-heatmap-container .q6 { fill: rgba(235, 235, 245, .33); }
+html.night-mode .rh-container .cal-heatmap-container .q7 { fill: rgba(235, 235, 245, .29); }
+html.night-mode .rh-container .cal-heatmap-container .q8 { fill: rgba(235, 235, 245, .25); }
+html.night-mode .rh-container .cal-heatmap-container .q9 { fill: rgba(235, 235, 245, .21); }
+html.night-mode .rh-container .cal-heatmap-container .q10 { fill: rgba(235, 235, 245, .17); }
+
+/* its buttons: the app's gray, and as tall as a finger needs (the add-on's are 20 points by 19) */
+.rh-container .heatmap-controls { display: flex; align-items: center; margin: 0 0 10px; }
+.rh-container .heatmap-controls > div { float: none; width: auto; flex: 1 1 0; white-space: nowrap; }
+.rh-container .heatmap-controls > div:last-child:not(.alignright) { display: none; }
+.rh-container .hm-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  width: 42px; height: 32px; padding: 0; margin: 0 0 0 4px; border-radius: 16px; background: var(--kc-press) !important; }
+.rh-container .hm-btn:first-child { margin-left: 0; }
+.rh-container .hm-btn.opts-btn { width: 34px; }
+.rh-container .hm-btn:active { opacity: .5; }
+.rh-container .hm-btn img { position: static; width: 12px; height: 12px; }
+
+/* the four figures two to a row, none broken: the card is 760 px at most, too narrow for four in one line */
+.streak { display: grid; grid-template-columns: repeat(2, auto auto); justify-content: center;
+  column-gap: 6px; row-gap: 3px; align-items: baseline; font-size: clamp(11px, 3.4vw, 1em); }
+.streak .streak-info { margin-left: 8px; text-align: right; white-space: nowrap; }
+.streak .sstats { text-align: left; white-space: nowrap; }

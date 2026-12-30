@@ -1,0 +1,106 @@
+# Building and updating
+
+How the IPA is made, how a new Kioku RWKV build gets into it, and what is changed in the app. The [README](../README.md) has
+the install, and [ARCHITECTURE.md](ARCHITECTURE.md) how the code is built.
+
+## On a computer
+
+```sh
+python3 tools/kioku_update.py local                   # newest Kioku RWKV + these changes
+python3 tools/kioku_update.py local --ipa Kioku.ipa   # or a Kioku IPA you have
+```
+
+This writes `out/Kioku-RWKV-custom-<build>.ipa`, unsigned. Open it in BariStore, SideStore, AltStore or Sideloadly.
+
+It needs Python 3.9 or later and no packages. Python 3.13, this one or `python3.13` on the PATH (`brew install python@3.13`),
+also compiles the app's Python to bytecode. Without it the app works, but its first starts are slower.
+
+The last lines say whether every patch point was found, the places in Kioku and Anki that these changes hold on to. If an update moved
+one, only the feature that needs it switches off, and the app says which at the top of Settings. ARCHITECTURE.md says how to follow it.
+
+`patch_ipa.py` is the step in the middle, by itself:
+
+```sh
+python3 patch_ipa.py Kioku.ipa                                # writes Kioku-custom.ipa
+python3 patch_ipa.py Kioku.ipa --from Kioku-RWKV-custom.ipa   # the same, with the changes copied from an IPA that has them
+```
+
+## On GitHub
+
+`.github/workflows/build.yml` runs every six hours, when the app's files change on `main`, and by hand from the Actions tab.
+If Kioku RWKV has a new build, or something here changed, it
+
+1. downloads that build and checks it against the sha256 that Kioku RWKV publishes;
+2. puts the changes in and gives the app a version of its own, such as 26.11.19133 (build 19.133.7) for Kioku 26.11 build 19 with
+   -133 of the changes in `custom/`, so that the stores see an update;
+3. runs tests against the new build's own Anki code;
+4. publishes a release, and the source that BariStore, SideStore, AltStore and LiveContainer read:
+   `https://github.com/<owner>/<repository>/releases/download/source/apps.json`.
+
+If a patch point moved or a test failed, the build stays a pre-release, an issue lists what is wrong, and the source keeps offering
+the build before. To publish it all the same, use Run workflow with "Publish even if patch points moved or tests failed" ticked.
+
+The stores go by that version, so a change to the app is published once `VERSION` in `custom/__init__.py` is raised, with an entry at the
+top of `CHANGELOG.md`, which becomes the release's notes.
+
+**Your own copy.** Fork the repository and turn on Issues in its Settings. On the Actions tab allow workflows, open Build Kioku, enable
+it if GitHub asks, and start it once with Run workflow. Your source is at
+the address above with your name in it. For an install page of your own, set Settings › Pages to the branch `main` and the folder
+`/docs`; it finds your repository by its own address. GitHub pauses scheduled workflows after 60 days without a commit; the
+Actions tab turns them on again.
+
+To follow another Kioku build, put the address of its source into `tools/upstream.json`.
+
+## What is changed in the app
+
+- The folder `app/kioku/custom/` is added, with the Remaining Time add-on in it.
+- `app/kioku/__main__.py` gets two guarded calls: `before_anki()` right after `_setup_environment()`, and `apply()` right after
+  `patches.apply()`. If one of them fails, Kioku starts as it comes.
+- Info.plist gets the version, the other app icons, the files Kioku can open and 120 Hz.
+- The launch screen is made black.
+- A compiled protobuf is added, and the app's Python is compiled to bytecode (below).
+
+Apart from these three (`__main__.py`, Info.plist and the launch screen) no file of Kioku's is edited, and none of Anki's or the RWKV
+fork's. Everything else is patched while the app runs, and checked first.
+
+## Turning it off
+
+- In the app, ☰ › Settings… › General › All Changes. Off, the switch is at the top of Tools › Preferences › Phone. Redesigned Parts has
+  a switch for each part. Remaining Time is an add-on and stays until it is switched off in Tools › Add-ons.
+- Kioku's Start in Safe Mode (touch and hold the app icon) starts once without these changes and without add-ons.
+- A crash in Qt, WebKit or RWKV's engine can't be caught in Python. So if a new build doesn't finish starting twice in a row before
+  it has ever started fine, the third start runs without the changes and asks whether to turn them on again
+  (`custom/core/safestart.py`). A newer build tries again by itself.
+- The IPA of Kioku or Kioku RWKV goes over this one and keeps the collection.
+
+## Compiled protobuf
+
+Every call between Anki and its Rust engine packs and unpacks protobuf messages, RWKV's scheduling included. PyPI has no compiled
+protobuf for iOS, so Kioku uses the one in plain Python. `native/google._upb._message` is protobuf 7.36.2's own C module, built for
+the phone. Measured with Anki's messages, in µs, plain and compiled:
+
+| | Python | compiled |
+| --- | --- | --- |
+| scheduling states of a card | 89 | 0.6 |
+| a review queue of 50 cards | 1,777 | 6.6 |
+| a tree of some 370 decks | 2,542 | 17 |
+
+984 random messages over Anki's 25 .proto files read the same both ways. It goes in only where the app has protobuf 7.36.2 on Python
+3.13. If several starts in a row don't get as far as Anki's window with it, the next one goes back to the plain one
+(`custom/core/fastpb.py`).
+
+To build it again, for another protobuf or Python: compile protobuf's `python/` and `upb/` C sources with clang
+`--target=arm64-apple-ios13.0` against iOS headers and the app's Python headers, link with
+`-install_name @rpath/google._upb._message.framework/google._upb._message` against libSystem and the app's `Python.framework`, and
+change `PB_VERSION` in `tools/ipa/hooks.py`.
+
+## Bytecode
+
+`patch_ipa.py` compiles every .py in the app into unchecked .pyc files. The app's folder is read-only on the phone, so without them
+Python compiles each module it imports at every cold start. It takes the app's own Python version (3.13) and adds about 16 MB.
+
+## App icons
+
+`appicons/` has Anki's logo, from [Anki's repository](https://github.com/ankitects/anki) (`qt/installer/app/resources/anki.icns`),
+as a full square, and a dark and a tinted one each of Anki's and Kioku's, which `tools/make_icons.py` draws. Settings › Appearance ›
+App Icon switches between them.

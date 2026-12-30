@@ -1,0 +1,4 @@
+/* On a computer: the same shapes in the colours of Anki's theme. */
+:root { --ui-bg:var(--canvas,#f5f5f5); --ui-card:var(--canvas-elevated,#ffffff); --ui-fg:var(--fg,#1f2328);
+        --ui-sub:var(--fg-subtle,#6b7280); --ui-line:var(--border-subtle,rgba(127,127,127,.2));
+        --ui-r:14px; --ui-text:13.5px; }

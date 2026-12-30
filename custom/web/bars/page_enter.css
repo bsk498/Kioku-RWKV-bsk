@@ -1,0 +1,6 @@
+/* A page of the main view comes in (page_moves, pagemoves.py): a deck's page grows out of the row that was tapped, the deck list
+   settles back. One animation of opacity and scale, which the graphics chip runs while the page is already usable. */
+@keyframes kc-page-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes kc-page-back { from { opacity: 0; transform: scale(1.035); } to { opacity: 1; transform: none; } }
+html body > center { animation: kc-page-__WAY__ 220ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: 50% var(--kc-from, 38vh); }
+@media (prefers-reduced-motion: reduce) { html body > center { animation: none; } }

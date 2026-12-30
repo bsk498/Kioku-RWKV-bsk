@@ -1,0 +1,27 @@
+/* The buttons of Kioku's title bars: no box and no frame in any state (Anki's desktop buttons have a grey box, a
+   gradient while hovered, which iOS keeps after a tap, and a frame when Qt makes one the dialog's default), and a grey
+   highlight only while a finger is down. Text, size and weight stay Kioku's. Qt style sheet; sheets.bar_buttons. */
+QWidget#__BAR__ QPushButton,
+QWidget#__BAR__ QPushButton:hover,
+QWidget#__BAR__ QPushButton:focus,
+QWidget#__BAR__ QPushButton:checked,
+QWidget#__BAR__ QPushButton:default,
+QWidget#__BAR__ QPushButton:default:hover,
+QWidget#__BAR__ QPushButton:default:focus,
+QWidget#__BAR__ QPushButton:flat,
+QWidget#__BAR__ QPushButton:flat:hover,
+QWidget#__BAR__ QPushButton:flat:focus {
+    background: transparent;
+    border: none;
+    outline: none;
+    margin: 0px;
+}
+QWidget#__BAR__ QPushButton:pressed,
+QWidget#__BAR__ QPushButton:flat:pressed,
+QWidget#__BAR__ QPushButton:default:pressed {
+    background: __TOUCH__;
+    border: none;
+    outline: none;
+    margin: 0px;
+    border-radius: 8px;
+}

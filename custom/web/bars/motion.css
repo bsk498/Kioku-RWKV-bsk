@@ -1,0 +1,44 @@
+/* Touches and changes that move, on the main pages and the bars (motion.py). Classes on the root say which are on. */
+
+/* --- press_shrink: what is pressed gets a little smaller (`scale` adds to any transform already there; the answer bar's own
+   buttons shrink already) --- */
+
+html.kc-m-press button:not(#middle button):active, html.kc-m-press .hitem:active,
+html.kc-m-press #study:active, html.kc-m-press .kc-actions a:active,
+html.kc-m-press #kc-tools:active, html.kc-m-press [role=button]:active,
+html.kc-m-press input[type=button]:active, html.kc-m-press input[type=submit]:active { scale: .96; }
+
+/* --- card_fade, card_anim: how a card comes in. Each starts partly there: the wait between cards is no longer for it --- */
+
+@keyframes kc-fade-in { from { opacity: .3; } to { opacity: 1; } }
+html.kc-m-fade .kc-fade-in { animation: kc-fade-in 110ms ease-out both; }
+@keyframes kc-flip-in { from { opacity: 0; transform: perspective(1100px) rotateY(-82deg); }
+  40% { opacity: 1; } to { opacity: 1; transform: perspective(1100px) rotateY(0); } }
+@keyframes kc-slide-in { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+@keyframes kc-rise-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+html.kc-m-flip.kc-m-a .kc-fade-in { animation: kc-flip-in 240ms cubic-bezier(.2, .8, .2, 1) both; }
+html.kc-m-slide .kc-fade-in { animation: kc-slide-in 200ms cubic-bezier(.32, .72, 0, 1) both; }
+html.kc-m-slide.kc-m-a .kc-fade-in { animation-name: kc-rise-in; }
+
+/* --- scroll_shadow: the edge of a page that is scrolled down --- */
+
+/* Classic: a faint shadow under the flat bar */
+#kc-scroll-shadow { position: fixed; left: 0; right: 0; top: 0; height: 8px; z-index: 2147482000;
+  pointer-events: none; opacity: 0; transition: opacity .2s ease;
+  background: linear-gradient(rgba(0, 0, 0, .12), rgba(0, 0, 0, 0)); }
+.night-mode #kc-scroll-shadow, .nightMode #kc-scroll-shadow {
+  background: linear-gradient(rgba(0, 0, 0, .45), rgba(0, 0, 0, 0)); }
+html.kc-m-shadow.kc-scrolled #kc-scroll-shadow { opacity: 1; }
+/* under a capsule: the page's own colour, thinning out (a gradient of it, no mask), under the page's own floating parts
+   (z-index 79). Where the page runs on behind the capsule nothing fades. */
+html.kc-m-float #kc-scroll-shadow {
+  z-index: 79; height: 26px; --kc-e: var(--kc-edge, var(--canvas));
+  background: linear-gradient(var(--kc-e), color-mix(in srgb, var(--kc-e) 74%, transparent) 35%,
+    color-mix(in srgb, var(--kc-e) 26%, transparent) 70%, transparent) !important; }
+html.kc-float:not(.kc-home) #kc-scroll-shadow { display: none; }
+
+body:has(#qa) { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  html:root.kc-m-fade .kc-fade-in { animation: none; }
+  #kc-scroll-shadow { transition: none; }
+}

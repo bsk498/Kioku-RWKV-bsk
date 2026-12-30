@@ -1,0 +1,12 @@
+/* The usage readout in the top bar (usage/readout.py). bars/topbar.py fits the bar round it, and leaves out what doesn't fit. */
+/* a block box: on the line of its tray-item an inline one sits on the page's 15 px text line, 1 px under the bar's midline */
+#kc-usage { display: grid; align-items: center; align-self: center; padding: 0 6px;
+  font-family: inherit; font-weight: 600; font-size: var(--kc-top-text, 14px); line-height: 1;
+  font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap; cursor: pointer;
+  position: relative; text-decoration: none !important; }
+/* the text and, hidden under it in the same cell, its room: the readout is as wide as the wider, its text at the left */
+#kc-usage > span { grid-area: 1 / 1; }
+#kc-usage > .kc-u-room { visibility: hidden; }
+/* a tap anywhere near it opens the graphs */
+#kc-usage::after { content: ""; position: absolute; inset: -8px -2px; }
+#kc-usage[hidden] { display: none; }

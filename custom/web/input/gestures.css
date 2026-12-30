@@ -1,0 +1,12 @@
+/* The round Tools button in the card's corner (gestures.py). A plain translucent fill: a backdrop blur would be redrawn
+   whenever the card under it repaints (another add-on's live panel, scrolling) */
+#kc-tools { position: fixed; z-index: 2147483000; bottom: 14px; width: 42px; height: 42px;
+  border-radius: 21px; display: flex; align-items: center; justify-content: center;
+  background: rgba(120, 120, 128, .32); color: rgba(60, 60, 67, .75);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; border: none; padding: 0; }
+.nightMode #kc-tools, .night_mode #kc-tools { color: rgba(235, 235, 245, .75); }
+#kc-tools.kc-right { right: max(14px, env(safe-area-inset-right)); }
+#kc-tools.kc-left { left: max(14px, env(safe-area-inset-left)); }
+#kc-tools:active { opacity: .5; }
+#kc-tools[hidden] { display: none; }
+#kc-tools svg { width: 22px; height: 22px; }

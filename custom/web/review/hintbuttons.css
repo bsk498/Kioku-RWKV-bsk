@@ -1,0 +1,6 @@
+#qa .button-general {
+  border-radius: 999px !important; padding: .46em .75em !important; line-height: 1.2 !important;
+  height: auto !important; min-height: 0; text-box-trim: none;
+}
+/* the icon: `middle` is half an x above the line, the middle of a capital 0.09em higher */
+#qa .button-general img { vertical-align: middle; position: relative; top: -.09em; margin-top: 0; margin-bottom: 0; }

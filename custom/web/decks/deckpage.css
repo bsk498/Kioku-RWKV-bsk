@@ -1,0 +1,46 @@
+/* A deck's page as an iOS page (pagelook.py): its name as a large title, the counts as a card of rows, Study Now under them. */
+
+/* up and down only, as the deck list */
+html, html body { overflow-x: hidden !important; overscroll-behavior-x: none; touch-action: pan-y; }
+html, html body { background: var(--canvas) !important; }
+/* 28 px at the page's end, under the capsules' own 18, as on the deck list: they stay clear of the home indicator once the page
+   scrolls (on the phone's side, or under a long description) */
+html body { margin: 0 !important; min-height: 100vh; padding-bottom: 28px; box-sizing: border-box; }
+/* 792 less the 16 px a side is the deck list card's 760. No room of its own at the end: the body's keeps the page's end clear */
+html body > center { display: block; text-align: start; padding: 18px 16px 0; max-width: 792px;
+  margin: 0 auto; box-sizing: border-box; }
+/* 28 px, iOS's Title 1 */
+center > h3 { margin: 6px 4px 16px; font-size: 28px; font-weight: 700; line-height: 1.18; letter-spacing: -.2px;
+  overflow-wrap: anywhere; text-align: start; }
+center > h3 .kc-parents { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 400;
+  letter-spacing: 0; color: var(--fg-subtle); }
+center > .descfont { width: auto !important; margin: 0 4px 16px !important; padding: 0 !important;
+  font-size: 15px; text-align: start !important; }
+center > .smallLink { display: block; margin: -8px 4px 12px; font-size: 13px; }
+
+/* the counts and Study Now: a card of rows, the button under it */
+center > table { display: block !important; width: 100% !important; }
+center > table > tbody, center > table > tbody > tr { display: flex !important; flex-direction: column;
+  align-items: stretch; width: 100%; }
+center > table > tbody > tr > td { display: block !important; padding: 0 !important; width: 100%; }
+center > table table { display: table !important; width: 100% !important; border-spacing: 0 !important;
+  background: var(--canvas-elevated); border-radius: 26px; clip-path: inset(0 round 26px); padding: 4px 0; }
+center > table table td { height: 48px; padding: 0 16px !important; font-size: 17px; vertical-align: middle;
+  text-align: start; background-image: linear-gradient(var(--kc-sep), var(--kc-sep)); background-repeat: no-repeat;
+  background-size: 100% 1px; background-position: 16px 0; }
+center > table table td:last-child { text-align: end; background-size: calc(100% - 16px) 1px; background-position: 0 0; }
+center > table table tr:first-child td { background-image: none; }
+center > table table b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* nothing to do is grey, as the deck list's zeros (Anki's .zero-count) */
+center > table table .kc-zero { color: var(--fg-faint); }
+html body #study, html body #study:hover, html body #study:focus {
+  display: block; box-sizing: border-box; width: 100%; height: 50px; margin: 16px 0 0 !important; padding: 0 16px;
+  border: none !important; border-radius: 25px;
+  background: var(--kc-accent) !important; color: #fff !important; font-size: 17px; font-weight: 600;
+  box-shadow: none !important; outline: none; -webkit-tap-highlight-color: transparent; }
+html body #study:active { filter: brightness(.85); box-shadow: none !important; }
+html body #study[disabled] { background: var(--kc-press) !important; color: var(--fg-disabled) !important; }
+
+/* Review Heatmap sits inside the page's own 16 px here: as wide as the card and Study Now (heatmap.css's 16 px a side are meant for
+   the deck list), and centred as there */
+html body > center .rh-container { width: 100% !important; max-width: none !important; text-align: center; }

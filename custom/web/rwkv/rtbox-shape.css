@@ -1,0 +1,4 @@
+/* Match Bars: the box's shape */
+.rt-bar.rt-fixed .rt-row { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.rt-bar.rt-fixed.rt-col .rt-row { border-radius: 1.4em; }
+.rt-bar.rt-fixed:not(.rt-col) .rt-row { border-radius: 1.3em; padding: .55em 1.1em; }

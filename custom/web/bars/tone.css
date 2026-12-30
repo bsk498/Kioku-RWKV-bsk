@@ -1,0 +1,4 @@
+/* A shade between light and dark (tone.py): one see-through layer over everything, blended by the phone's compositor. */
+html.kc-toned::after { content: ""; position: fixed; inset: 0; z-index: 2147483600; pointer-events: none;
+  background: var(--kc-veil); }
+@media print { html.kc-toned::after { display: none; } }

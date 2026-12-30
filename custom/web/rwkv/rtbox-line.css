@@ -1,0 +1,7 @@
+/* One line in Bar Style › Capsule: no wider than the capsules above and below it. (Not the tab it leaves when it is put
+   away, which is at the screen's edge.) */
+html { --kc-join-side: __SIDE__px; }
+@media (min-width: 640px) { html { --kc-join-side: __WIDE_SIDE__; } }
+.rt-bar.rt-fixed:not(.rt-col):not(.rt-away) { max-width: calc(100vw - 2 * var(--kc-join-side)); }
+.rt-bar.rt-fixed:not(.rt-col):not(.rt-away)[class*=-right] { right: var(--kc-join-side); }
+.rt-bar.rt-fixed:not(.rt-col):not(.rt-away)[class*=-left] { left: var(--kc-join-side); }

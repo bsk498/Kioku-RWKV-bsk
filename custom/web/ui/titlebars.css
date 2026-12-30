@@ -1,0 +1,103 @@
+/* Kioku's title bar with the iOS 26 look (navbar), after barbuttons.css, and message boxes. Qt style sheet; sheets.title_bar.
+   A radius of at most half the height: Qt draws square corners over that. */
+QWidget#__BAR__ QPushButton[kcGlass="true"],
+QWidget#__BAR__ QPushButton[kcGlass="true"]:hover,
+QWidget#__BAR__ QPushButton[kcGlass="true"]:focus,
+QWidget#__BAR__ QPushButton[kcGlass="true"]:default,
+QWidget#__BAR__ QPushButton[kcGlass="true"]:default:hover,
+QWidget#__BAR__ QPushButton[kcGlass="true"]:flat,
+QWidget#__BAR__ QPushButton[kcGlass="true"]:flat:hover {
+    background: __GLASS__;
+    border: 1px solid __GLASS_RIM__;
+    border-radius: 21px;
+    outline: none;
+    margin: 0px;
+    min-height: 40px;
+    max-height: 40px;
+    min-width: 40px;
+    max-width: 40px;
+    padding: 0;
+}
+QWidget#__BAR__ QPushButton[kcCapsule="true"],
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:hover,
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:focus,
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:default,
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:default:hover,
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:flat,
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:flat:hover {
+    background: __GLASS__;
+    border: 1px solid __GLASS_RIM__;
+    border-radius: 21px;
+    outline: none;
+    margin: 0px;
+    min-height: 40px;
+    max-height: 40px;
+    padding: 0 16px;
+    font-size: 17px;
+    font-weight: 500;
+    color: __FG__;
+}
+QWidget#__BAR__ QPushButton[kcGlass="true"]:pressed,
+QWidget#__BAR__ QPushButton[kcGlass="true"]:flat:pressed,
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:pressed,
+QWidget#__BAR__ QPushButton[kcCapsule="true"]:flat:pressed {
+    background: __PRESSED__;
+    border: 1px solid __GLASS_RIM__;
+    border-radius: 21px;
+}
+/* Back: a plain chevron at the button's left (without text-align it stands in the middle of its 44 px) */
+QWidget#__BAR__ QPushButton[kcChevronBack="true"],
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:hover,
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:focus,
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:default,
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:default:hover,
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:flat,
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:flat:hover,
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:pressed,
+QWidget#__BAR__ QPushButton[kcChevronBack="true"]:flat:pressed {
+    background: transparent;
+    border: none;
+    outline: none;
+    margin: 0px;
+    min-width: 44px;
+    max-width: 44px;
+    min-height: 44px;
+    max-height: 44px;
+    padding: 0;
+    text-align: left;
+}
+QWidget#__BAR__ QLabel[kcBarTitle="true"] {
+    font-size: 17px;
+    font-weight: 600;
+    color: __FG__;
+}
+/* message boxes (Kioku shows them as cards): capsule buttons, the default one filled */
+QMessageBox QPushButton, QMessageBox QPushButton:hover, QMessageBox QPushButton:focus, QMessageBox QPushButton:flat {
+    background: __FIELD__;
+    color: __FG__;
+    border: none;
+    border-radius: 19px;
+    min-height: 38px;
+    max-height: 38px;
+    min-width: 72px;
+    padding: 0 18px;
+    font-size: 17px;
+    margin: 0px;
+    outline: none;
+}
+QMessageBox QPushButton:pressed {
+    background: __PRESSED__;
+    border: none;
+    border-radius: 19px;
+}
+QMessageBox QPushButton:default, QMessageBox QPushButton:default:hover, QMessageBox QPushButton:default:focus {
+    background: __ACCENT__;
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    border-radius: 19px;
+}
+QMessageBox QLabel {
+    font-size: 15px;
+    color: __FG__;
+}

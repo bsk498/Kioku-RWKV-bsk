@@ -1,0 +1,15 @@
+/* The page's background: a tint of one colour, with a soft light of the same colour behind the cards, which are a little
+   see-through over it (deckskin.py's SHADES). Both themes' colours: the page follows Anki's night-mode class at once, and with only one
+   theme's in it a list that was open as light turned to dark would keep its light background under white text. The light thins
+   out at the top and bottom under the page's own colour, not under a mask: the same pixels, without a layer the size of the
+   screen that has to be drawn apart and cut out. */
+:root:root:not(.night-mode) { --canvas: __BASE__ !important; --kc-g1: __G1__; --kc-g2: __G2__; --kc-card: __CARD__; __TEXT__ }
+:root:root.night-mode { --canvas: __NBASE__ !important; --kc-g1: __NG1__; --kc-g2: __NG2__; --kc-card: __NCARD__; __NTEXT__ }
+html, html:root body { background-color: var(--canvas) !important; }
+html:root body { background: transparent !important; }
+html body::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(var(--canvas), transparent 140px, transparent 65%, var(--canvas)),
+    radial-gradient(120% 60% at 20% 30%, var(--kc-g1), transparent),
+    radial-gradient(110% 60% at 100% 70%, var(--kc-g2), transparent); }
+html body table.kc-decks, #kc-today, #studiedToday, center > table table, html body .rh-container { background: var(--kc-card) !important; }
+@media (prefers-reduced-transparency: reduce) { html body::before { display: none; } }

@@ -1,0 +1,12 @@
+.kc-cursor {
+  all: unset; box-sizing: border-box; position: relative; display: inline-flex; align-items: center;
+  justify-content: center; width: 44px; height: calc(var(--buttons-size, 24px)); color: var(--fg);
+  background: var(--button-bg); border: 1px solid var(--border-subtle, var(--border)); cursor: pointer;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.kc-cursor[data-by='-1'] { border-radius: 5px 0 0 5px; border-right-width: 0; }
+.kc-cursor[data-by='1'] { border-radius: 0 5px 5px 0; }
+.kc-cursor::after { content: ''; position: absolute; inset: -2px 0 -8px; }
+.kc-cursor:active { background: var(--border); }
+.kc-cursor svg { width: 9px; height: 14px; }

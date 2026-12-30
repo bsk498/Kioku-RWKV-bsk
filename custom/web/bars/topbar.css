@@ -1,0 +1,122 @@
+/* The top bar in one row: ☰ and the readout, the links, then RWKV, the time and the battery (topbar.py).
+
+   Kioku's phone CSS makes the header a wrapping flex row under 600 px; here it is a grid of one row, upright and sideways.
+   Each side column is at least as wide as what its tray holds: when the links and the trays don't all fit, the links move
+   off centre instead of running under the clock. */
+.header { display: grid !important;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr) !important;
+  align-items: center !important; align-content: center !important; flex-wrap: nowrap !important;
+  /* the setting is the bar's height with the 2 px under it */
+  height: calc(var(--kc-top-h, 32px) - 2px) !important; box-sizing: border-box !important;
+  padding-top: 0 !important; padding-bottom: 0 !important; overflow: visible; }
+.left-tray, .right-tray { align-self: center !important; display: flex; align-items: center; min-width: 0; }
+.header > .left-tray { justify-self: start !important; }
+.header > .right-tray { justify-self: end !important; }
+.header > .toolbar { justify-self: center !important; align-self: center !important;
+  white-space: nowrap !important; }
+
+/* --- Sync --- */
+
+/* Anki's hidden spinner stands in Sync's line, 16 px high and 3 px under the text's foot, which made the row taller and every
+   link's text sit 1.5 px low. It takes no height, and the pill keeps its own by this padding. */
+.header > .toolbar { padding-block: 1.5px; }
+.header > .toolbar #sync-spinner { margin-top: -16px; }
+/* While it turns it takes the word's place, in the middle of the link, so a sync moves nothing. Only while it turns: out of the
+   flow it no longer holds the line, and an add-on's Sync icon would sit 6 px under the others. */
+.header > .toolbar #sync-spinner.spin { position: absolute; left: 50%; top: 50%; margin: -8px 0 0 -8px !important; }
+/* Kioku pins its count of the media files downloaded to the link's corner, which is where the symbol turns. Here the two stand
+   side by side in the middle. The word or an add-on's icon is hidden, not made see-through (a picture would stay under the
+   symbol); symbol and count are drawn in the links' ink, since Anki's picture is a grey that hardly shows on a dark bar. The
+   link's target still takes the taps. */
+.header > .toolbar #sync:has(> #sync-spinner.spin, > #kioku-media-count) { visibility: hidden; }
+.header > .toolbar #sync:has(> #sync-spinner.spin, > #kioku-media-count)::after { visibility: visible; }
+.header > .toolbar #sync-spinner.spin, .header > .toolbar #kioku-media-count::before { background: currentColor;
+  -webkit-mask: __SYNC__ center / contain no-repeat; mask: __SYNC__ center / contain no-repeat; }
+.header > .toolbar #sync-spinner.spin { object-position: -99px 0; }
+.header > .toolbar #sync:has(> #kioku-media-count) > #sync-spinner { visibility: hidden !important; transition: none !important; }
+.header > .toolbar:has(#kioku-media-count) { overflow: visible !important; }
+.header > .toolbar #kioku-media-count { visibility: visible; position: absolute !important; left: 50% !important; right: auto !important;
+  top: 50% !important; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 2px; padding: 0 !important;
+  background: none !important; color: inherit !important; font-size: calc(var(--kc-top-text, 14px) * .8) !important;
+  font-variant-numeric: tabular-nums; white-space: nowrap; }
+.header > .toolbar #kioku-media-count::before { content: ""; flex: none; width: 14px; height: 14px; }
+.header > .toolbar #sync:has(> #sync-spinner.spin) > #kioku-media-count::before { animation: spin 2s linear infinite; }
+
+/* --- the links --- */
+
+.hitem { padding: 4px 7px !important; font-size: var(--kc-top-text, 14px); position: relative; }
+/* a finger-sized target around each link, without changing the look */
+.hitem::after { content: ""; position: absolute; inset: -8px -2px; }
+/* each link takes the taps nearest to it: its target runs halfway to its neighbours' text or icons (topfit.js, share), above the
+   links' own boxes, which run over each other when they are drawn together */
+.header > .toolbar .hitem::after { left: var(--kc-hl, -2px); right: var(--kc-hr, -2px); z-index: 1; }
+/* RWKV's ::after is its status dot, beside the word... */
+.hitem#rwkv::after { position: static; inset: auto; }
+/* ...so its target is its ::before. No wider than the link: at its left a tap belongs to its neighbour there, and at its right
+   it would run past the row */
+.hitem#rwkv::before { content: ""; position: absolute; inset: -8px 0; }
+/* ☰ and RWKV are outside the links' pill: nothing is drawn behind them, pressed or not (Anki frames a pressed link, and its glass
+   background is a grey box behind RWKV in the dark theme). They dim while pressed, as the links do. */
+.left-tray .hitem, .right-tray .hitem, .left-tray .hitem:active, .right-tray .hitem:active {
+  background: transparent !important; box-shadow: none !important; }
+body.fancy { margin-bottom: 2px !important; }
+/* iOS keeps :hover after a tap: Anki's hover border and underline would stay on the link tapped last */
+@media (hover: none) {
+  body.fancy .hitem, body.fancy .hitem:hover { border-color: transparent !important; }
+  .hitem:hover { text-decoration: none !important; }
+}
+.hitem:active { opacity: .45; }
+body.fancy .toolbar .hitem:first-child { padding-left: 11px !important; }
+body.fancy .toolbar .hitem:last-child { padding-right: 11px !important; }
+
+/* --- the trays: ☰ and the readout at the left, RWKV at the right --- */
+
+/* three drawn lines, not the ☰ character, whose ink sits low by an amount that depends on the font */
+#kc-menu {
+  justify-content: center; padding: 4px 8px 4px 10px !important;
+  text-decoration: none !important; border: none !important; background: transparent !important;
+  -webkit-tap-highlight-color: transparent;
+}
+/* both on the bar's midline, as the links */
+#rwkv, #kc-menu { display: inline-flex !important; align-items: center !important;
+  align-self: center !important; line-height: 1 !important; margin: 0 !important; }
+.left-tray #kc-menu { padding: 4px 6px 4px 12px !important; }
+.left-tray #rwkv { padding: 4px 8px 4px 6px !important; gap: 5px; }
+/* RWKV as far in from its edge as ☰ from the other */
+.right-tray #rwkv { padding: 4px 12px 4px 8px !important; gap: 5px; }
+/* 30 px between ☰ and the readout, half on each side, so a tap there goes to the nearer; 20 on a crowded bar */
+.left-tray #kc-menu:not(:last-child) { padding-right: 17px !important; }
+html.kc-tight .left-tray #kc-menu:not(:last-child) { padding-right: 12px !important; }
+html.kc-tight .right-tray #rwkv { padding: 4px 8px 4px 4px !important; }
+.left-tray #kc-usage { padding: 0 10px 0 13px; font-weight: 600; }
+#kc-menu svg { display: block; flex: none; width: calc(var(--kc-top-text, 14px) * 1.3);
+  height: calc(var(--kc-top-text, 14px) * 0.95); }
+
+/* the due counts, where Card Counts places them in the top bar (barlayout.py) */
+#kc-tcounts { display: flex; align-items: center; align-self: center; padding: 0 6px; font-size: var(--kc-top-text, 14px); font-weight: 650;
+  line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; --state-new: #0a6cff; --state-learn: #e0282e;
+  --state-review: #12883c; }
+.night-mode #kc-tcounts { --state-new: #5aaeff; --state-learn: #ff6961; --state-review: #3ddc6c; }
+#kc-tcounts:empty { display: none; }
+#kc-tcounts > span { display: flex; gap: 7px; }
+#kc-tcounts .new-count { color: var(--state-new); } #kc-tcounts .learn-count { color: var(--state-learn); }
+#kc-tcounts .review-count { color: var(--state-review); }
+#kc-tcounts u { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+
+/* --- what a crowded bar leaves out, step by step (topfit.js, squeeze) --- */
+
+html.kc-tight #kc-usage .kc-u-word { display: none; }
+html.kc-few1 #kc-usage .kc-u-3, html.kc-few2 #kc-usage .kc-u-2, html.kc-few2 #kc-usage .kc-u-3 { display: none; }
+html.kc-tight .left-tray #kc-usage { padding: 0 6px 0 8px; }
+html.kc-tight #kc-tcounts { padding: 0 4px; } html.kc-tight #kc-tcounts > span { gap: 5px; }
+/* no room for both: the counts, not the readout */
+html.kc-noroom #kc-usage { display: none; }
+html.kc-noampm .kc-ampm { display: none; }
+
+/* --- Bar Style › Capsule: the whole bar in one, its ends half its height, whatever that is --- */
+
+html.kc-caps .header { height: calc(var(--kc-top-h, 32px) + 5px) !important; margin: var(--kc-cap-top, 2px) var(--kc-cap-side) 4px !important;
+  padding: 0 5px !important; width: auto !important; max-width: none !important; border: 0 !important; border-radius: 999px !important;
+  background: var(--kc-cap) !important; box-shadow: var(--kc-cap-edge) !important; }
+html.kc-caps .header > .toolbar { background: none !important; border: 0 !important; box-shadow: none !important; }
+html.kc-caps body.fancy { margin-bottom: 0 !important; }

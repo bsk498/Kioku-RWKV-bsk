@@ -1,0 +1,80 @@
+/* The deck list as one inset, grouped card (pagelook.py). kc-decks is the list's table, named as the page is made: "the table
+   with a .decktd in it" (:has) would be asked of the whole table again with every count that changes. */
+
+/* up and down only: nothing wider than the screen scrolls or bounces sideways */
+html, html body { overflow-x: hidden !important; overscroll-behavior-x: none; touch-action: pan-y; }
+/* the 28 px at the end are padding, as on a deck's page and the finished deck's: a margin would merge with the capsules' 18,
+   and the page would end in the home indicator's 34 */
+html body { margin: 14px 0 0 !important; padding-bottom: 28px; }
+html body center { display: block; }
+
+/* the card. Kioku's phone CSS makes the table a block as wide as its widest name, which scrolls sideways. Corners of 26 px as
+   every card in the app (ui/look.py's RADIUS). It ends with its last row, as iOS's lists: room under it would show as a white strip
+   below a shaded row */
+html body table.kc-decks {
+  display: table !important; width: calc(100% - 32px) !important; max-width: 760px !important;
+  margin: 0 auto !important; padding: 0 !important; border: none !important; border-radius: 26px !important;
+  box-shadow: none !important; background: var(--canvas-elevated) !important; border-collapse: separate;
+  border-spacing: 0; overflow: visible !important; clip-path: inset(0 round 26px);
+}
+html body table.kc-decks:hover { box-shadow: none !important; }
+
+/* column names: small and grey, as iOS's list headers */
+table.kc-decks th { font-size: 13px; font-weight: 400; color: var(--fg-subtle); border: none !important;
+  padding: 12px 4px 4px !important; text-align: end; white-space: nowrap; }
+table.kc-decks th:first-child { padding-left: 16px !important; text-align: start; }
+table.kc-decks th.count { min-width: 0 !important; width: 2.7em; }
+/* the first count's column is only as wide as its numbers: its title goes on to the left, where nothing but "Deck" is, far
+   away, and the names have the room it would take */
+table.kc-decks th.count:nth-child(2) { width: 0; max-width: 0; direction: rtl; text-align: right; }
+table.kc-decks th.optscol { width: 44px; padding: 0 !important; }
+tr.top-level-drag-row td { padding: 0 !important; height: 2px; font-size: 0; line-height: 0; border: none !important; }
+
+/* rows */
+html body tr.deck td {
+  height: 50px; padding: 0 4px !important; border: none !important; border-radius: 0 !important;
+  font-size: 17px; vertical-align: middle; background-color: transparent !important;
+  font-variant-numeric: tabular-nums; text-align: end; -webkit-tap-highlight-color: transparent;
+}
+/* the line over each row. :root, to be stronger than Anki's tr:hover rule, which iOS keeps after a tap. It goes past the cell's
+   end: one that ends there leaves a gap a dot wide between two columns */
+html:root body tr.deck td {
+  background-image: linear-gradient(var(--kc-sep), var(--kc-sep)); background-repeat: no-repeat;
+  background-size: calc(100% + 2px) 1px; background-position: 0 0;
+}
+html body tr.deck td.decktd {
+  padding-left: 12px !important; text-align: start; max-width: 0 !important; min-width: 0 !important; width: 100%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background-position: 16px 0;
+}
+html body tr.deck td.opts { width: 44px; padding: 0 8px 0 0 !important; text-align: center;
+  background-size: calc(100% - 16px) 1px; }
+/* the first row has no line above it */
+html body tr.top-level-drag-row + tr.deck td, html body tr.deck:nth-child(2) td { background-image: none; }
+/* a shade only while the finger is down: iOS keeps :hover after a tap, so Anki's hover shade would stay on the row. The current
+   deck has none, but keeps its class: Kioku's gamepad.py starts from that row */
+html body tr.deck:active td { background-color: var(--kc-press) !important; }
+html body tr.deck td span[class$="-count"] { font-size: 15px; }
+html body tr.deck .review-limit { font-size: 12px; color: var(--fg-subtle); }
+a.deck { color: var(--fg); font-size: 17px; text-decoration: none !important; min-width: 0 !important;
+  display: inline; vertical-align: middle; }
+a.deck.filtered { color: var(--kc-act, var(--kc-accent)) !important; }
+
+/* + and − as a chevron, turned down while the deck is open */
+.collapse { display: inline-block !important; width: 22px !important; height: 22px; margin-right: 4px;
+  vertical-align: middle; font-size: 0 !important; color: transparent !important; text-decoration: none; }
+a.collapse::before { content: ""; display: block; width: 100%; height: 100%;
+  background: var(--kc-chevron) center / 13px no-repeat;
+  transition: transform .2s ease; }
+a.collapse.kc-open::before { transform: rotate(90deg); }
+/* Anki's gear, on the current row only, is ⋯ on every row */
+td.opts .gears { display: none !important; }
+td.opts a { display: inline-block; width: 32px; height: 32px; vertical-align: middle;
+  background: var(--kc-more) center / 22px no-repeat; -webkit-tap-highlight-color: transparent; }
+td.opts a:active { background-image: var(--kc-more-on); }
+
+/* Anki's line about today ("Studied 312 cards in 31 minutes today"): a pill in the cards' colour (glow.css gives it theirs), as
+   wide as they are and as far from the list as they are from each other, without Anki's empty line between the two */
+#studiedToday { box-sizing: border-box; width: calc(100% - 32px); max-width: 760px; margin: 14px auto 0 !important; padding: 9px 18px;
+  border-radius: 20px; background: var(--canvas-elevated); font-size: 15px; line-height: 20px; color: var(--fg); text-align: center;
+  text-wrap: balance; font-variant-numeric: tabular-nums; }
+table.kc-decks ~ br:first-of-type { display: none; }

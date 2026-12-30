@@ -1,0 +1,31 @@
+/* The box as part of the answer bar's capsule (rtbox.js says where: data-kc-join). The card's page ends where the bar's
+   begins, so the two parts, in one colour, are one shape. */
+html[data-kc-join] .rt-bar.rt-fixed:not(.rt-dragging) {
+  top: auto !important; bottom: 0 !important; transform: none !important; opacity: 1 !important;
+}
+html[data-kc-join] .rt-bar.rt-fixed:not(.rt-dragging) .rt-row {
+  background: var(--kc-join) !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-radius: __RADIUS__px __RADIUS__px 0 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .18) !important;
+}
+/* one line across the capsule's whole width */
+html[data-kc-join=line] .rt-bar.rt-fixed:not(.rt-dragging) {
+  left: var(--kc-join-side) !important; right: var(--kc-join-side) !important;
+  width: auto !important; max-width: none !important;
+}
+html[data-kc-join=line] .rt-bar:not(.rt-dragging) .rt-row {
+  justify-content: space-evenly !important; padding: .75em __RADIUS__px .45em;
+}
+/* or the stacked box on its right or left end, with a curve where it rises from it */
+html[data-kc-join=right] .rt-bar.rt-fixed:not(.rt-dragging) { left: auto !important; right: var(--kc-join-side) !important; }
+html[data-kc-join=left] .rt-bar.rt-fixed:not(.rt-dragging) { right: auto !important; left: var(--kc-join-side) !important; }
+html[data-kc-join] .rt-bar.rt-fixed:not(.rt-dragging).rt-col .rt-row::after {
+  content: ''; position: absolute; bottom: 0; width: __CURVE__px; height: __CURVE__px; pointer-events: none;
+}
+html[data-kc-join=right] .rt-bar.rt-col .rt-row::after {
+  right: 100%; background: radial-gradient(circle at 0 0, transparent __INSIDE__px, var(--kc-join) __CURVE__px);
+}
+html[data-kc-join=left] .rt-bar.rt-col .rt-row::after {
+  left: 100%; background: radial-gradient(circle at 100% 0, transparent __INSIDE__px, var(--kc-join) __CURVE__px);
+}

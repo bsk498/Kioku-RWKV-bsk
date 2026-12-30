@@ -1,0 +1,54 @@
+/* The tab bar at the bottom of the deck list and a deck's page, and the page's large title (tabbar.py). The blue is iOS's:
+   accent.paint puts the chosen accent in its place. */
+:root { --kc-tab-fg: #3c3c43; --kc-tab-glass: rgba(252, 252, 254, .74); --kc-tab-rim: rgba(0, 0, 0, .06);
+  --kc-tab-shine: rgba(255, 255, 255, .9); --kc-tab-pill: rgba(120, 120, 128, .15); --kc-tab-on: #0088ff; }
+:root.night-mode { --kc-tab-fg: #ebebf0; --kc-tab-glass: rgba(44, 44, 47, .72); --kc-tab-rim: rgba(255, 255, 255, .08);
+  --kc-tab-shine: rgba(255, 255, 255, .16); --kc-tab-pill: rgba(120, 120, 128, .32); --kc-tab-on: #0091ff; }
+/* room for the capsule after the page's last line */
+html body { padding-bottom: calc(var(--kc-tab-b, 20px) + 84px) !important; }
+#kc-tabs { position: fixed; z-index: 90; left: 50%; bottom: var(--kc-tab-b, 20px); box-sizing: border-box;
+  display: flex; width: calc(100% - __SIDES__px); height: 56px; padding: 4px; border-radius: 28px;
+  background: var(--kc-tab-glass); color: var(--kc-tab-fg);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: inset 0 .5px 0 var(--kc-tab-shine), 0 0 0 .5px var(--kc-tab-rim), 0 6px 24px rgba(0, 0, 0, .16);
+  transform: translateX(-50%); transform-origin: 50% 100%; transition: transform .34s cubic-bezier(.32, .72, 0, 1);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#kc-tabs a { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1px; border-radius: 24px; color: inherit !important; text-decoration: none !important;
+  font-size: 10.5px; font-weight: 600; line-height: 13px; -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; transition: scale .18s ease, background-color .3s ease, color .3s ease; }
+/* (the pill is there at once and goes slowly: a quick tap is seen too) */
+#kc-tabs a:active { scale: .92; background: var(--kc-tab-pill); color: var(--kc-tab-on) !important; transition-duration: .18s, 0s, 0s; }
+#kc-tabs svg { display: block; width: 24px; height: 24px; flex: none;
+  transition: translate .34s cubic-bezier(.32, .72, 0, 1), scale .34s cubic-bezier(.32, .72, 0, 1); }
+#kc-tabs span { max-width: 100%; padding: 0 2px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; transition: opacity .16s ease; }
+/* drawn small: the symbols alone, moved to the middle of the capsule. By `translate`, not `transform`: a transform is applied
+   inside kc-tab-spin's `rotate`, which would swing the moved symbol round the place it has in the large capsule */
+html.kc-mini #kc-tabs { transform: translateX(-50%) translateY(4px) scale(.76); }
+html.kc-mini #kc-tabs span { opacity: 0; }
+html.kc-mini #kc-tabs svg { translate: 0 7px; scale: 1.12; }
+/* something to sync: a dot by the symbol (the accent: changes, red: a full sync), as the link's colour */
+#kc-tabs a.kc-wait::after { content: ""; position: absolute; top: 5px; left: calc(50% + 9px); width: 8px; height: 8px;
+  border-radius: 4px; background: var(--kc-tab-on); }
+#kc-tabs a.kc-full::after { background: #ff383c; }
+#kc-tabs a.kc-spin svg { animation: kc-tab-spin 1s linear infinite; }
+#kc-tabs a.kc-spin::after { display: none; }
+@keyframes kc-tab-spin { to { rotate: 360deg; } }
+/* the phone on its side: symbol and name in one line. Small, only the height goes: the capsule keeps the screen's width */
+@media (min-width: 600px) and (max-height: 520px) {
+  #kc-tabs { height: 44px; }
+  #kc-tabs a { flex-direction: row; gap: 5px; font-size: 12px; }
+  #kc-tabs svg { width: 20px; height: 20px; }
+  html.kc-mini #kc-tabs { transform: translateX(-50%) translateY(3px); height: 36px; }
+  html.kc-mini #kc-tabs svg { translate: none; scale: none; }
+  html #kc-large { max-width: none; }
+  html body { padding-bottom: calc(var(--kc-tab-b, 8px) + 66px) !important; } }
+@media (min-width: 640px) { #kc-tabs { width: calc(100% - __WIDE_SIDES__px); } }
+@media (prefers-reduced-transparency: reduce) {
+  :root { --kc-tab-glass: #fcfcfe; } :root.night-mode { --kc-tab-glass: #2c2c2f; }
+  #kc-tabs { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-motion: reduce) { #kc-tabs, #kc-tabs a, #kc-tabs svg, #kc-tabs span { transition: none; } }
+/* the page's large title (the deck list's; a deck's page has its own h3) */
+#kc-large { display: block; box-sizing: border-box; max-width: 792px; margin: 0 auto; padding: 4px 20px 12px;
+  font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -.3px; color: var(--fg); text-align: start; }

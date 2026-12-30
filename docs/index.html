@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Install Kioku Custom</title>
+<meta name="description" content="Anki desktop on your iPhone, made to look and work like an iPhone app. With the FSRS-7 and RWKV schedulers.">
+<meta property="og:title" content="Kioku Custom">
+<meta property="og:description" content="Anki desktop on your iPhone, made to look and work like an iPhone app.">
+<meta property="og:image" content="https://bsk498.github.io/kioku-custom-bsk/images/strip.png">
+<link rel="icon" href="images/icon.svg">
+<link rel="apple-touch-icon" href="images/icon.png">
+<style>
+  :root {
+    --bg: #f6f5f2; --fg: #1d1c1a; --muted: #6b6862; --card: #ffffff;
+    --line: #e3e0da; --accent: #2557d6; --accent-fg: #ffffff;
+    --side: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141413; --fg: #edebe6; --muted: #9a968e; --card: #1e1d1b;
+      --line: #2e2c29; --accent: #5b8cff; --accent-fg: #0b0b0a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    padding: max(24px, env(safe-area-inset-top)) var(--side) max(32px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 440px; margin: 0 auto; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  header { display: flex; gap: 14px; align-items: center; }
+  header img { width: 64px; height: 64px; flex: none; }
+  h1 { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; margin: 0; }
+  header p { color: var(--muted); font-size: 15px; margin: 2px 0 0; }
+  .sub { margin: 16px 0 0; text-wrap: pretty; }
+  h2 { font-size: 20px; letter-spacing: -0.01em; margin: 36px 0 10px; }
+
+  .phones {
+    display: flex; gap: 14px; list-style: none; padding: 4px var(--side) 12px; scroll-padding: var(--side);
+    margin: 20px calc(-1 * var(--side)) 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+  }
+  .phones li { flex: none; width: 210px; scroll-snap-align: start; }
+  .phones img {
+    display: block; width: 100%; height: auto; aspect-ratio: 462 / 1002; border-radius: 27px;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+  .phones span { display: block; color: var(--muted); font-size: 14px; text-align: center; margin-top: 8px; }
+
+  .btn {
+    display: block; width: 100%; text-align: center; text-decoration: none;
+    padding: 16px; border-radius: 14px; font-weight: 600; font-size: 18px; margin-bottom: 12px;
+  }
+  .primary { background: var(--accent); color: var(--accent-fg); }
+  .secondary { background: var(--card); color: var(--fg); border: 1px solid var(--line); }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; font-size: 15px; }
+  dl.card { margin: 0; }
+  dt { color: var(--muted); font-size: 13px; }
+  dd { margin: 0 0 8px; overflow-wrap: anywhere; }
+  dd:last-of-type { margin-bottom: 0; }
+  details { margin-top: 10px; }
+  summary { color: var(--accent); cursor: pointer; }
+  details ul { margin: 4px 0 0; }
+  details h3, details p { font-size: 15px; margin: 12px 0 0; }
+  .copy { display: flex; gap: 8px; align-items: center; padding: 10px 12px; }
+  .copy code { flex: 1; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+  .copy button {
+    font: inherit; font-weight: 600; color: var(--accent); background: none; border: 0; padding: 10px 6px; cursor: pointer;
+    min-width: 68px;
+  }
+  [hidden] { display: none; }
+  .heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .note { color: var(--muted); font-size: 14px; margin: 12px 0 0; text-wrap: pretty; }
+  ul, ol { padding-left: 22px; margin: 0; }
+  li + li { margin-top: 6px; }
+  .phones li + li { margin-top: 0; }
+  footer { border-top: 1px solid var(--line); margin-top: 36px; padding-top: 16px; color: var(--muted); font-size: 14px; }
+  footer p { margin: 0 0 8px; }
+
+  @media (min-width: 900px) {
+    body { padding: 56px max(40px, var(--side)); }
+    main { max-width: 1040px; display: grid; grid-template-columns: 440px minmax(0, 1fr); gap: 0 64px; }
+    main > * { grid-column: 1; min-width: 0; }
+    .sub { margin-bottom: 24px; }
+    .phones {
+      grid-column: 2; grid-row: 1 / span 20; display: grid; grid-template-columns: 1fr 1fr; gap: 28px;
+      align-content: start; overflow: visible; margin: 0; padding: 0;
+    }
+    .phones li { width: auto; }
+    .phones img { border-radius: 12% / 5.6%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="images/icon.svg" alt="" width="64" height="64">
+    <div>
+      <h1>Kioku Custom</h1>
+      <p>For iPhone and iPad, iOS 17 or later</p>
+    </div>
+  </header>
+  <p class="sub">Anki desktop on your iPhone, made to look and work like an iPhone app. Built on Kioku RWKV, with the
+    FSRS-7 and RWKV schedulers.</p>
+
+  <ul class="phones" tabindex="0" aria-label="Pictures of the app">
+    <li><picture><source srcset="images/decks-dark.jpg" media="(prefers-color-scheme: dark)"><img src="images/decks.jpg" width="924" height="2004" alt="The deck list, with today's counts at the top"></picture><span>Your decks</span></li>
+    <li><img src="images/card.jpg" width="924" height="2004" alt="A Japanese card with its answer, and the answer buttons at the bottom"><span>Studying</span></li>
+    <li><img src="images/session.jpg" width="924" height="2004" loading="lazy" alt="The dashboard, which says when you will be done"><span>Remaining Time</span></li>
+    <li><img src="images/settings.jpg" width="924" height="2004" loading="lazy" alt="Settings as one list with a search field"><span>Settings</span></li>
+    <li><img src="images/calibration.jpg" width="924" height="2004" loading="lazy" alt="A graph of what RWKV expected and what was remembered"><span>RWKV's calibration</span></li>
+    <li><img src="images/bars.jpg" width="924" height="2004" loading="lazy" alt="The settings of the answer bar, with a preview"><span>The answer bar, your way</span></li>
+  </ul>
+
+  <!-- The addresses are bsk498/kioku-custom-bsk's; the script below puts a fork's own in. -->
+  <div>
+    <a id="src-bs" class="btn primary" href="ashell://baristore%20open%20sourceapp%20https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json%20io.ankidesk.kioku">Add to BariStore</a>
+    <a id="src-ss" class="btn secondary" href="sidestore://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to SideStore</a>
+    <a id="src-as" class="btn secondary" href="altstore://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to AltStore</a>
+    <a id="src-lc" class="btn secondary" href="livecontainer://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to LiveContainer</a>
+    <p class="note">Each button adds this page's source to the store, which then lists Kioku Custom and offers every new
+      build as an update. LiveContainer needs version 3.7 or later. If a button does nothing, add this address under
+      Sources in the store:</p>
+    <div class="card copy" style="margin-top: 12px"><code id="src-url">https://github.com/bsk498/kioku-custom-bsk/releases/download/source/apps.json</code><button id="copy" type="button" hidden>Copy</button></div>
+    <span id="said" class="heard" role="status"></span>
+  </div>
+
+  <section>
+    <h2>Latest build</h2>
+    <dl class="card" id="info"><dt>Published</dt><dd id="build"><a id="latest" href="https://github.com/bsk498/kioku-custom-bsk/releases/latest">See it on GitHub</a></dd></dl>
+    <p class="note">On a computer? <a id="ipa" href="https://github.com/bsk498/kioku-custom-bsk/releases/latest/download/Kioku-RWKV-custom.ipa">Download the IPA</a> for Sideloadly and the like.</p>
+  </section>
+
+  <section>
+    <h2>If you have Kioku already</h2>
+    <ul>
+      <li>This goes over Kioku or Kioku RWKV, and your collection stays, if the same store and Apple ID installed both.
+        Sync first, or export a backup.</li>
+      <li>Take the Kioku RWKV source out of your store. Both offer the same app, and its next update would replace this
+        one.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>What it adds to Kioku RWKV</h2>
+    <ul>
+      <li>The deck list, a deck's page and Settings as iPhone lists</li>
+      <li>An answer bar you can reach with your thumb, with its sizes, colors and layout up to you</li>
+      <li>Swipe to grade, taps on the card, haptics and game controllers</li>
+      <li>How long the rest of the deck will take, and a dashboard of your studying</li>
+      <li>A page that compares what RWKV expected with what you remembered</li>
+      <li>Browse, the editor, menus and alerts drawn for a phone</li>
+      <li>Less battery and heat</li>
+    </ul>
+    <p class="note">Anki, its add-ons and the schedulers work as they do in Kioku RWKV. One switch in the app's own Settings
+      turns all of this off but Remaining Time, an add-on with a switch of its own.</p>
+  </section>
+
+  <footer>
+    <p><a id="readme" href="https://github.com/bsk498/kioku-custom-bsk">About the project and its source code</a></p>
+    <p><a id="issues" href="https://github.com/bsk498/kioku-custom-bsk/issues">Report a problem</a></p>
+    <p>"Anki" is a trademark of Ankitects. Kioku Custom is an independent project, not affiliated with or endorsed by
+      Ankitects, Kioku or Kioku RWKV.</p>
+  </footer>
+</main>
+<script>
+  // owner.github.io/repo/ → owner/repo, so that a fork's page offers the fork's builds
+  const at = location.hostname.endsWith(".github.io");
+  const owner = at ? location.hostname.split(".")[0] : "bsk498";
+  const repo = (at && location.pathname.split("/").filter(Boolean)[0]) || "kioku-custom-bsk";
+  const page = `https://github.com/${owner}/${repo}`;
+  const source = `${page}/releases/download/source/apps.json`; // written with each build (tools/kioku_update.py)
+  const el = id => document.getElementById(id);
+
+  const add = scheme => `${scheme}://source?url=` + encodeURIComponent(source);
+  // (BariStore runs in a-Shell: baristore/docs/how-it-works.md, "Links")
+  el("src-bs").href = `ashell://baristore%20open%20sourceapp%20${encodeURIComponent(source)}%20io.ankidesk.kioku`;
+  el("src-ss").href = add("sidestore");
+  el("src-as").href = add("altstore");
+  el("src-lc").href = add("livecontainer");
+  el("src-url").textContent = source;
+  el("readme").href = page;
+  el("issues").href = `${page}/issues`;
+  el("ipa").href = `${page}/releases/latest/download/Kioku-RWKV-custom.ipa`;
+
+  el("copy").hidden = false;
+  el("copy").onclick = () => navigator.clipboard.writeText(source).then(() => {
+    el("copy").textContent = el("said").textContent = "Copied";
+    setTimeout(() => { el("copy").textContent = "Copy"; el("said").textContent = ""; }, 1500);
+  }, () => {
+    getSelection().selectAllChildren(el("src-url"));
+    el("said").textContent = "The address is selected. Copy it from the menu.";
+  });
+
+  const latest = el("latest");
+  latest.href = `${page}/releases/latest`;
+  el("build").textContent = "Checking…";
+  fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`)
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(rel => {
+      const asset = (rel.assets || []).find(a => a.name.endsWith(".ipa"));
+      if (!asset) { throw 404; }
+      const day = new Date(asset.updated_at).toLocaleDateString(undefined, { dateStyle: "long" });
+      el("build").textContent = `${day}, ${(asset.size / 1e6).toFixed(0)} MB`;
+      const put = (name, what) => {
+        const dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = name; dd.append(what); el("info").append(dt, dd);
+      };
+      put("Version", rel.name);
+      // the notes begin with what changed ("Added", then one "- " a line), up to the line about the build itself
+      const lines = (rel.body || "").split(/^Kioku \S+ build /m)[0].split("\n").map(l => l.trim()).filter(Boolean);
+      if (!lines.length) { return; }
+      const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+      const more = document.createElement("details");
+      more.append(make("summary", "What changed"));
+      for (const line of lines) {
+        if (!line.startsWith("- ")) { more.append(make(/^(Added|Changed|Fixed|Removed)$/.test(line) ? "h3" : "p", line)); continue; }
+        if (more.lastChild.tagName !== "UL") { more.append(make("ul", "")); }
+        more.lastChild.append(make("li", line.slice(2)));
+      }
+      el("info").after(more);
+    })
+    .catch(status => {
+      if (status === 404) { el("build").textContent = "No build published yet."; return; }
+      el("build").replaceChildren(latest); // (GitHub didn't answer: its own page may)
+    });
+</script>
+</body>
+</html>

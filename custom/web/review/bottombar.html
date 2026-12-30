@@ -1,0 +1,22 @@
+<div id=kc-bar>
+<div id=kc-prog aria-hidden=true><i></i></div>
+<div id=timebox-progress__TIMEBOX_HIDDEN__><div></div></div>
+<div id=kc-strip>
+<span id=kc-l class=kc-zone><span class=kc-corner></span><span class=kc-ztext></span></span>
+<span id=kc-center><span id=timebox-summary></span><span id=kc-counts></span><span id=kc-timer hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 2h4"/></svg><span id=time></span></span></span>
+<span id=kc-r class=kc-zone><span class=kc-ztext></span><span class=kc-corner></span></span>
+</div>
+<div id=middle></div>
+<div id=kc-away hidden><button id=kc-edit class=kc-icon title="__EDITKEY__" aria-label="__EDIT__" onclick="pycmd('edit');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button id=kc-more class=kc-icon title="__MOREKEY__" aria-label="__MORE__" onclick="pycmd('more');"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>
+</div>
+<script>
+time = __TIME__;
+timerStopped = false;
+timeboxElapsed = 0;
+timeboxLimit = __TIMEBOX__;
+timeboxReps = 0;
+var kcAlways = __ALWAYS__;
+var kcLimit = __LIMIT__;
+var kcPeak = __PEAK__;
+var kcPlace = __PLACE__;
+</script>

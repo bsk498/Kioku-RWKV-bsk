@@ -1,0 +1,9 @@
+/* the handle at the card's top edge, while the top bar is away (roomy.py) */
+#kc-peek {
+  position: fixed; z-index: 80; top: 0; left: 50%; width: 120px; height: 22px; margin-left: -60px; pointer-events: none;
+}
+#kc-peek::after {
+  content: ""; position: absolute; top: 5px; left: 41px; width: 38px; height: 4px; border-radius: 2px;
+  background: rgba(127, 127, 127, .38);
+}
+#kc-peek[hidden] { display: none; }

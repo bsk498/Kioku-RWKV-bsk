@@ -1,0 +1,163 @@
+/* The dashboard's page. dashboard-touch.css or dashboard-desktop.css gives the colours that differ between a phone
+   and a computer (--ui-…) and comes after it. */
+
+/* ---- the charts (charts.py) ---- */
+/* The answers' kinds in this order, and what happened against what was predicted: told apart by a colour-blind eye too,
+   on both themes' cards */
+:root { --c-rev:#15803d; --c-new:#2f7bf0; --c-lrn:#f59e0b; --c-again:#c1272d;
+        --c-real:#e07a00; --c-accent:#6366f1; --c-muted:#a1a1aa; }
+:root.night-mode { --c-rev:#2b9d58; --c-new:#4a90ff; --c-lrn:#d18600; --c-again:#d93a40;
+        --c-real:#d98200; --c-accent:#7d7aff; --c-muted:#7c7c82; }
+svg.chart { width:100%; height:auto; display:block; overflow:visible; }
+svg.chart .grid { stroke:var(--ui-line); stroke-width:1; }
+svg.chart .ref { stroke:var(--ui-sub); stroke-width:1.5; stroke-dasharray:6 4; }
+svg.chart .line { fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+svg.chart .wash { opacity:.13; }
+svg.chart .dot { stroke:var(--ui-card); stroke-width:2; paint-order:stroke; }
+svg.chart .tap { fill:transparent; }
+svg.chart .tap.on { fill:var(--ui-fg); stroke:var(--ui-card); stroke-width:2; }
+svg.chart .dot.on { stroke:var(--ui-fg); }
+svg.chart text { fill:var(--ui-sub); font-size:11px; font-family:inherit; }
+svg.chart .ylab, svg.chart .reflab, svg.chart .end { text-anchor:end; }
+svg.chart .xlab, svg.chart .axlab { text-anchor:middle; }
+svg.chart .reflab, svg.chart .end { fill:var(--ui-fg); font-weight:600; paint-order:stroke; stroke:var(--ui-card);
+                                   stroke-width:3px; stroke-linejoin:round; }
+svg.chart .hit { fill:transparent; }
+svg.chart .hit:hover, svg.chart .hit.on { fill:rgba(127,127,127,.14); }
+.legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--ui-sub); margin:2px 0 8px; }
+.legend .lg { display:inline-flex; align-items:center; gap:6px; }
+.legend i, i.key { width:10px; height:10px; border-radius:3px; display:inline-block; flex:none; }
+.legend i.exact { width:14px; height:0; border-radius:0; border-top:2px dashed var(--ui-sub); }
+i.key { margin-right:7px; }
+i.rev { background:var(--c-rev); } i.new { background:var(--c-new); } i.lrn { background:var(--c-lrn); }
+i.muted { background:var(--c-muted); } i.real { background:var(--c-real); }
+
+/* ---- the page ---- */
+:root { --ui-field:rgba(118,118,128,.12); --ui-raised:#ffffff; --ui-accent:#0088ff; --ui-tint:rgba(0,136,255,.12);
+        --ui-shadow:0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+:root.night-mode { --ui-field:rgba(118,118,128,.24); --ui-raised:#636366; --ui-accent:#0091ff;
+        --ui-tint:rgba(0,145,255,.2); --ui-shadow:none; }
+html, body { background: var(--ui-bg); }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+       font-size:var(--ui-text); color:var(--ui-fg); }
+nav { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; padding:10px 16px;
+      background: var(--ui-bg); }
+nav .brand { display:flex; align-items:center; gap:8px; font-weight:650; font-size:15px; flex:0 0 auto; }
+nav .brand svg { width:20px; height:20px; color: var(--ui-accent); }
+/* a computer's tabs: one segmented control, which scrolls sideways when it doesn't fit */
+nav .tabs { display:flex; gap:2px; padding:2px; border-radius:999px; background:var(--ui-field); min-width:0;
+            overflow-x:auto; scrollbar-width:none; white-space:nowrap; }
+nav .tabs::-webkit-scrollbar { display:none; }
+nav .tabs button { flex:0 0 auto; border:0; background:transparent; color:var(--ui-fg); padding:6px 14px;
+                   border-radius:999px; font:inherit; font-weight:500; cursor:pointer; }
+nav .tabs button.on { background:var(--ui-raised); font-weight:600; box-shadow:var(--ui-shadow); }
+main { padding:6px 16px 28px; max-width:1100px; margin:0 auto; }
+/* A phone's: the sections in a row, the open one filled, and the gear (Settings) at the right. All of them are in
+   sight at any width: their text and the space round it follow the page's */
+nav.touch { padding:6px calc(6px + var(--kioku-safe-right, 0px)) 6px calc(10px + var(--kioku-safe-left, 0px)); gap:0; }
+nav.touch .row { display:flex; justify-content:space-between; flex:1 1 auto; min-width:0; max-width:640px;
+                 white-space:nowrap; }
+nav.touch button { flex:0 0 auto; margin:0; border:0; box-shadow:none; background:transparent; font:inherit;
+                   font-size:clamp(10px, 3.55vw, 17px); font-weight:500; color:var(--ui-sub); min-height:40px;
+                   padding:0 clamp(3px, 1.5vw, 14px); border-radius:20px; cursor:pointer;
+                   touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+nav.touch button:hover { border:0; box-shadow:none; background:transparent; }
+nav.touch button.on, nav.touch button.on:hover { background:var(--ui-tint); color:var(--ui-accent); font-weight:600; }
+nav.touch button:active { opacity:.5; box-shadow:none; }
+nav.touch .gear { display:flex; align-items:center; justify-content:center; width:40px; padding:0; margin-left:auto; }
+nav.touch .gear svg { width:22px; height:22px; }
+.tab { display:none; } .tab.on { display:block; }
+.tiles { display:grid; grid-template-columns:repeat(var(--in-a-row, 4),minmax(0,1fr)); gap:10px; margin-bottom:14px; }
+.tile { background:var(--ui-card); border:1px solid var(--ui-line); border-radius:calc(var(--ui-r) - 4px);
+        padding:11px 14px; }
+.tile .lab { font-size:12px; font-weight:500; color:var(--ui-sub); }
+.tile .val { font-size:21px; font-weight:650; margin-top:3px; }
+.tile .sub { font-size:11.5px; color:var(--ui-sub); margin-top:2px; }
+table.t th:first-child, table.t td:first-child { padding-left:0; }
+table.t th:last-child, table.t td:last-child { padding-right:0; }
+/* a name over its figures, so that all of them are in sight */
+table.t tr.name td { border-bottom:0; padding-bottom:0; white-space:normal; }
+tr.dim td { opacity:.55; }
+/* what a tab begins with: what it is of, and its buttons */
+.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; min-height:36px; margin:2px 0 12px;
+       font-size:12.5px; line-height:1.4; color:var(--ui-sub); }
+.top > span:first-child { flex:1 1 150px; min-width:0; padding-left:2px; }
+.acts { display:inline-flex; flex:0 1 auto; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+/* a card's own figures, in a row over its chart */
+.figures { display:flex; gap:10px; margin:4px 0 10px; }
+.figures > div { flex:1 1 0; min-width:0; }
+.figures .lab { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:500; color:var(--ui-sub); }
+.figures .lab i { width:10px; height:10px; border-radius:3px; flex:none; }
+.figures .lab i.exact { width:14px; height:0; border-radius:0; border-top:2px dashed var(--ui-sub); }
+.figures .val { font-size:20px; font-weight:650; margin-top:2px; white-space:nowrap; }
+@media (max-width: 340px) { .figures { flex-wrap:wrap; } .figures > div { flex:1 1 45%; } }
+/* what makes an answer slower (right) or faster (left) */
+.factor { display:flex; align-items:center; gap:10px; min-height:34px; font-size:13px; }
+.factor + .factor { border-top:1px solid var(--ui-line); }
+.factor span { flex:1 1 46%; min-width:0; }
+.factor i { position:relative; flex:1 1 34%; height:12px; }
+.factor i::before { content:""; position:absolute; left:50%; top:-4px; bottom:-4px; width:1px; background:var(--ui-line); }
+.factor b { position:absolute; top:0; bottom:0; min-width:2px; background:var(--c-accent); }
+.factor .slow b { left:50%; border-radius:0 4px 4px 0; } .factor .fast b { right:50%; border-radius:4px 0 0 4px; }
+.factor em { flex:0 0 44px; text-align:right; font-style:normal; font-variant-numeric:tabular-nums; }
+.said { margin:4px 0 6px; line-height:1.5; }
+.card { background:var(--ui-card); border:1px solid var(--ui-line); border-radius:var(--ui-r);
+        padding:14px 16px 12px; margin-bottom:14px; }
+.card header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px;
+               margin-bottom:6px; }
+.card h2 { font-size:15px; margin:2px 0; font-weight:650; }
+.note { font-size:12px; color:var(--ui-sub); margin:6px 0 2px; line-height:1.45; }
+.grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+.grid2 > *, .card { min-width:0; }
+@media (max-width: 900px) { .grid2 { grid-template-columns:minmax(0,1fr); } }
+/* (body: Anki's own page gives every button a margin, a shadow and a hover) */
+body .btn, body .seg, body .seg:hover { margin:0; border:0; }
+body .btn, body .btn:hover, body .seg:not(.on), body .seg:not(.on):hover { box-shadow:none; }
+body .btn:hover { background:var(--ui-tint); }
+body .seg:not(.on):hover { background:transparent; }
+.segs { display:inline-flex; gap:2px; padding:2px; border-radius:999px; background:var(--ui-field); }
+.seg { border:0; background:transparent; padding:4px 12px; border-radius:999px; font:inherit; font-size:12px;
+       font-weight:500; color:var(--ui-fg); cursor:pointer; }
+body .seg.on, body .seg.on:hover { background:var(--ui-raised); font-weight:600; box-shadow:var(--ui-shadow); }
+table.t { width:100%; border-collapse:collapse; font-size:12.5px; }
+table.t th { text-align:left; font-weight:600; color:var(--ui-sub); padding:6px 8px;
+             border-bottom:1px solid var(--ui-line); }
+table.t td { padding:7px 8px; border-bottom:1px solid var(--ui-line); font-variant-numeric:tabular-nums; }
+table.t tr:last-child td { border-bottom:0; }
+table.t td.num, table.t th.num { text-align:right; white-space:nowrap; }
+table.t .deck { display:inline-block; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+                vertical-align:bottom; }
+table.t tr.name .deck { max-width:100%; white-space:normal; }
+table.t td .pill { white-space:nowrap; margin-left:4px; }
+.pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11.5px; background:var(--ui-field); }
+.pill.good { background: rgba(52,199,89,.18); } .pill.bad { background: rgba(255,56,60,.16); }
+.btn { border:0; background:var(--ui-tint); color:var(--ui-accent); border-radius:999px; padding:6px 14px;
+       font:inherit; font-size:13px; font-weight:600; white-space:nowrap; flex:none; cursor:pointer; }
+.btn:active { opacity:.6; }
+.empty-msg { color:var(--ui-sub); padding:20px 4px; }
+
+/* what a tap on a chart shows (dashboard.js) */
+.rt-tip { position:fixed; z-index:50; max-width:260px; padding:7px 10px; border-radius:10px; font-size:12.5px;
+          line-height:1.4; white-space:pre-line; pointer-events:none; color:#fff; background:rgba(31,35,40,.94);
+          box-shadow:0 4px 14px rgba(0,0,0,.25); }
+/* ---- a phone, or a narrow window ----
+   Cards 16 px in from the sides and their text 16 px in from their edge, as on the kit's pages. A table spans its card
+   and scrolls sideways only when it is wider. */
+@media (max-width: 700px) {
+  nav { padding:8px 16px; gap:8px; }
+  nav .brand .bt { display:none; }
+  nav .tabs button { padding:8px 14px; }
+  main { padding:4px 16px 24px; overflow-x:hidden; }
+  .card { padding:12px 16px 10px; margin-bottom:12px; }
+  .tiles { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-bottom:12px; }
+  .tile { padding:10px 12px; }
+  .tile:last-child:nth-child(odd) { grid-column:1 / -1; }
+  .tile .val { font-size:18px; }
+  .grid2 { grid-template-columns:minmax(0,1fr); gap:0; }
+  table.t { display:block; overflow-x:auto; white-space:nowrap; }
+  table.t > tbody { display:table; width:100%; }
+  .btn { padding:8px 16px; }
+  .seg { padding:7px 14px; font-size:13px; }
+  /* a header wraps before its table has to scroll sideways */
+  table.t th, table.t th.num { white-space:normal; vertical-align:bottom; }
+}

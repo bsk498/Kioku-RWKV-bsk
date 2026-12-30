@@ -1,0 +1,8 @@
+/* What the deck list, a deck's page and the finished deck's page share. The accent is the one Preferences, the menus and the
+   alerts have (ui/look.py's palette); accent.py puts the chosen one in. kc-done is "nothing left to study", a white tick in a green
+   disc (checkmark.circle.fill), on the Today card and the finished deck's page. */
+:root { --kc-done: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Ccircle cx='17' cy='17' r='17' fill='%2334c759'/%3E%3Cpath d='M10 17.6l4.8 4.8L24.2 12.6' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+:root { --kc-sep: rgba(60, 60, 67, .16); --kc-press: rgba(120, 120, 128, .16);
+  --kc-accent: #0088ff; }
+:root.night-mode { --kc-sep: rgba(235, 235, 245, .12); --kc-press: rgba(120, 120, 128, .32);
+  --kc-accent: #0091ff; }

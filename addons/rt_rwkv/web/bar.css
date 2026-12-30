@@ -1,0 +1,226 @@
+/* The bar on the card (bar.js). Its settings' colours are --rt-label-color, --rt-value-color and --rt-prog-*-color, its
+   text size is --rt-font: every size in it is in em. */
+.rt-bar {
+  --rt-fg: var(--fg, #1f2328);
+  --rt-muted: var(--fg-subtle, #6b7280);
+  /* the answers' colours, as the settings and the dashboard's charts have them (Anki's own for a learning step is the
+     red of Again) */
+  --rt-pass: #22a55b;
+  --rt-again: #e5484d;
+  --rt-new: #3b82f6;
+  --rt-learn: #f59e0b;
+  z-index: 2147483000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: var(--rt-font, 12px);
+  line-height: 1;
+  color: var(--rt-value-color, var(--rt-fg));
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
+}
+.rt-bar.rt-fixed { position: fixed; }
+.rt-bar.rt-hidden { display: none; }
+.rt-bar.rt-turning { visibility: hidden !important; }  /* while the phone is turned */
+
+/* regions: 8 px in from the page's ends, and clear of the Dynamic Island and the home indicator. Kioku puts the safe
+   insets on every page as --kioku-safe-*; elsewhere it is env(), 0 on a computer. --rt-l and --rt-r are how far in the
+   sides are (bar.js sets them). */
+.rt-bar {
+  --rt-sl: var(--kioku-safe-left, env(safe-area-inset-left, 0px));
+  --rt-sr: var(--kioku-safe-right, env(safe-area-inset-right, 0px));
+  --rt-st: var(--kioku-safe-top, env(safe-area-inset-top, 0px));
+  --rt-l: var(--rt-sl);
+  --rt-r: var(--rt-sr);
+}
+.rt-bar.rt-r-bottom-right { bottom: 8px; right: var(--rt-r); }
+.rt-bar.rt-r-bottom-left { bottom: 8px; left: var(--rt-l); }
+.rt-bar.rt-r-bottom-center { bottom: 8px; left: 50%; transform: translateX(-50%); }
+.rt-bar.rt-r-top-right { top: calc(var(--rt-st) + 8px); right: var(--rt-r); }
+.rt-bar.rt-r-top-left { top: calc(var(--rt-st) + 8px); left: var(--rt-l); }
+.rt-bar.rt-r-top-center { top: calc(var(--rt-st) + 8px); left: 50%; transform: translateX(-50%); }
+.rt-bar.rt-r-left-column { left: var(--rt-l); top: var(--rt-vpos, 50%); transform: translateY(-50%); }
+.rt-bar.rt-r-right-column { right: var(--rt-r); top: var(--rt-vpos, 50%); transform: translateY(-50%); }
+.rt-bar.rt-r-center-column { left: 50%; top: var(--rt-vpos, 50%); transform: translate(-50%, -50%); }
+.rt-bar.rt-r-free-column { left: var(--rt-hpos, 50%); top: var(--rt-vpos, 50%); transform: translate(-50%, -50%); }
+/* A line wider than the screen (five fields or more on a phone, or pinched larger) wraps inside the border. The fields
+   are the line's own items, so the button ends the last line of them instead of taking one of its own. */
+.rt-bar.rt-fixed:not(.rt-col) {
+  width: -webkit-max-content;
+  width: max-content;
+  max-width: calc(100vw - var(--rt-l) - var(--rt-r));
+}
+.rt-bar.rt-fixed:not(.rt-col) .rt-row { flex-wrap: wrap; justify-content: center; gap: 0.45em 0.85em; }
+.rt-bar.rt-fixed:not(.rt-col) .rt-fields { display: contents; }
+/* a stack has a height of its own for a page wider than it is tall */
+@media (orientation: landscape) {
+  .rt-bar.rt-r-left-column,
+  .rt-bar.rt-r-right-column,
+  .rt-bar.rt-r-free-column,
+  .rt-bar.rt-r-center-column { top: var(--rt-vpos-land, var(--rt-vpos, 50%)); }
+}
+
+/* one line */
+.rt-bar .rt-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.45em 0.7em;
+  white-space: nowrap;
+}
+.rt-bar .rt-fields { display: inline-flex; align-items: baseline; gap: 0.85em; }
+.rt-bar .rt-field { display: inline-flex; align-items: baseline; gap: 0.3em; }
+.rt-bar .rt-label {
+  color: var(--rt-label-color, var(--rt-muted));
+  font-size: 0.82em;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.rt-bar .rt-value {
+  color: var(--rt-value-color, var(--rt-fg));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rt-bar .rt-value.rt-dim { font-weight: 400; opacity: 0.6; }
+
+/* a stack: one field on each line, its label left, its value right */
+.rt-bar.rt-col .rt-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.7em;
+  padding: 0.9em 0.8em;
+}
+.rt-bar.rt-col .rt-fields { display: flex; flex-direction: column; align-items: stretch; gap: 0.55em; }
+.rt-bar.rt-col .rt-field { display: flex; justify-content: space-between; gap: 1.2em; }
+.rt-bar.rt-col .rt-progress { width: 100%; }
+/* the panel behind it (column_background), as Kioku's cards are; its corners grow with the text, so a pinch keeps its
+   shape */
+.rt-bar.rt-col.rt-panel .rt-row {
+  background: color-mix(in srgb, var(--canvas-elevated, var(--canvas, #fff)) 88%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.22));
+  border-radius: 1.2em;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* the progress strip */
+.rt-bar .rt-progress {
+  display: inline-flex;
+  width: 6em;
+  height: 0.35em;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--rt-prog-track-color, rgba(127, 127, 127, 0.18));
+  align-self: center;
+}
+.rt-bar .rt-progress i, .rt-bar .rt-progress b { display: block; height: 100%; flex: 0 1 0; min-width: 0; }
+.rt-bar .rt-progress i.pass { background: var(--rt-prog-pass-color, var(--rt-pass)); }
+.rt-bar .rt-progress i.again { background: var(--rt-prog-again-color, var(--rt-again)); }
+.rt-bar .rt-progress i.new { background: var(--rt-prog-new-color, var(--rt-new)); }
+.rt-bar .rt-progress i.lrn { background: var(--rt-prog-learn-color, var(--rt-learn)); }
+.rt-bar .rt-progress i.solid { background: var(--rt-prog-solid-color, var(--rt-new)); }
+
+.rt-bar .rt-dot {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  margin-right: 0.3em;
+  vertical-align: 0.06em;
+}
+.rt-bar .rt-dot.hi { background: var(--rt-prog-pass-color, var(--rt-pass)); }
+.rt-bar .rt-dot.mid { background: var(--rt-prog-learn-color, var(--rt-learn)); }
+.rt-bar .rt-dot.lo { background: var(--rt-prog-again-color, var(--rt-again)); }
+/* Settings: across a stack, under the strip; a small capsule at the end of a line. A little room round it (::before) is
+   part of what can be tapped: in a stack the button is slim, its target still a finger's height. */
+.rt-bar .rt-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35em 0.9em;
+  border-radius: 99px;
+  background: rgba(127, 127, 127, 0.24);
+  color: var(--rt-value-color, var(--rt-fg));
+  font-size: 0.92em;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rt-bar .rt-btn::before { content: ""; position: absolute; inset: -0.5em -0.4em; }
+.rt-bar.rt-col .rt-btn { padding: 0.17em 0.9em; border-radius: 99px; font-size: 0.8em; }
+.rt-bar.rt-col .rt-btn::before { inset: -0.9em -0.6em -1.1em; }
+.rt-bar .rt-btn:active { background: rgba(127, 127, 127, 0.42); }
+@media (hover: hover) { .rt-bar .rt-btn:hover { background: rgba(127, 127, 127, 0.34); } }
+
+/* the card's room for a line, or for all of one that wrapped (bar.js: --rt-pad) */
+html.rt-pad-bottom body { padding-bottom: max(calc(var(--rt-font, 12px) * 2.2 + 8px), var(--rt-pad, 0px)) !important; }
+html.rt-pad-top body { padding-top: max(calc(var(--rt-font, 12px) * 2.2 + 8px), var(--rt-pad, 0px)) !important; }
+
+/* moving it (bar-touch.js): the row takes the finger. What is inside the fields and the strip is written again when a
+   number changes, and a touch whose element is gone is lost, a drag or a pinch cut short: only the elements that stay
+   get touches. */
+.rt-bar.rt-fixed .rt-row.rt-drag { pointer-events: auto; touch-action: none; -webkit-touch-callout: none; }
+.rt-bar.rt-fixed .rt-fields > *, .rt-bar.rt-fixed .rt-progress > * { pointer-events: none; }
+.rt-bar.rt-dragging {
+  transform: none !important;
+  right: auto !important;
+  bottom: auto !important;
+  transition: none;
+  opacity: .9 !important;
+}
+.rt-bar.rt-dragging .rt-row {
+  border-radius: 1.2em;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, .18);
+  background: color-mix(in srgb, var(--canvas-elevated, var(--canvas, #fff)) 90%, transparent);
+}
+
+/* Off the screen: a tab with an arrow at the very edge. Kioku's kit has rules of its own for where the bar is, some for
+   any class with "-right" in it: five classes and !important win over them. */
+.rt-bar .rt-tab { display: none; }
+.rt-bar.rt-fixed.rt-away.rt-away.rt-away {
+  top: var(--rt-away-y, 50%) !important;
+  bottom: auto !important;
+  transform: translateY(-50%) !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.rt-bar.rt-fixed.rt-away.rt-away-left.rt-away-left { left: 0 !important; right: auto !important; }
+.rt-bar.rt-fixed.rt-away.rt-away-right.rt-away-right { right: 0 !important; left: auto !important; }
+.rt-bar.rt-away .rt-row { display: none; }
+.rt-bar.rt-away .rt-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 56px;
+  border-radius: 14px 0 0 14px;
+  background: color-mix(in srgb, var(--canvas-elevated, var(--canvas, #fff)) 90%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, .22);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.rt-bar.rt-away-left .rt-tab { border-radius: 0 14px 14px 0; }
+.rt-bar .rt-tab::before { content: ""; position: absolute; inset: -6px 0 -6px -20px; }  /* a finger's width */
+.rt-bar.rt-away-left .rt-tab::before { inset: -6px -20px -6px 0; }
+.rt-bar .rt-tab svg {
+  width: 9px;
+  height: 15px;
+  fill: none;
+  stroke: var(--rt-value-color, var(--rt-fg));
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.rt-bar.rt-away-left .rt-tab svg { transform: scaleX(-1); }

@@ -1,0 +1,4 @@
+/* What comes in by itself (page_moves): the answer bar with its review, the contents of a window's page. */
+@keyframes kc-in { from { opacity: __FROM__; } }
+__WHAT__ { animation: kc-in __MS__ms ease-out; }
+@media (prefers-reduced-motion: reduce) { __WHAT__ { animation: none; } }

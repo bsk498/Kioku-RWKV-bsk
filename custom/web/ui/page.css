@@ -1,0 +1,133 @@
+/* Pages of grouped lists (Preferences, Phone, add-ons' settings, Anki's own windows): a Qt style sheet, sheets.page */
+QFrame, QAbstractScrollArea { border: none; }
+QDialog, QWidget#kcPage, QWidget#kcPageBody { background: __BG__; }
+QTabWidget::pane { border: none; background: __BG__; }
+QScrollArea { background: __BG__; border: none; }
+QScrollArea > QWidget > QWidget { background: __BG__; }
+QLabel { color: __FG__; }
+/* indent 0: with padding a QLabel counts as framed and adds half an "x" before its
+   text: titles, headers and notes would start 3-10 px right of the rows' text */
+QLabel#kcLargeTitle { font-size: 34px; font-weight: 700; color: __FG__; padding: 2px 16px 4px 16px;
+  qproperty-indent: 0; }
+QLabel#kcSection { color: __SUB__; font-size: 17px; font-weight: 600; padding: 22px 16px 7px 16px;
+  qproperty-indent: 0; }
+QLabel#kcNote, QLabel[kcFooter="true"] { color: __SUB__; font-size: 13px; padding: 7px 16px 0 16px;
+  background: transparent; qproperty-indent: 0; }
+QFrame#kcCard { background: __CARD__; border-radius: __R__px; }
+QLineEdit#kcSearch, QLineEdit#kcSearch:focus { background: __FILL__; color: __FG__; border: none;
+  border-radius: 19px; min-height: 38px; max-height: 38px; padding: 0 6px; font-size: 17px;
+  selection-background-color: __ACCENT__; qproperty-alignment: 'AlignVCenter | AlignLeft'; }
+QWidget#kcRow[kcFlash="true"], QPushButton#kcNav[kcFlash="true"], QPushButton#kcAction[kcFlash="true"],
+QWidget[kcRow="true"][kcFlash="true"], QCheckBox[kcFlash="true"], QGroupBox[kcFlash="true"] {
+  background: __FLASH__; border-radius: 12px; }
+/* Search's "No Results" (with its id: "QLabel#kcNote" above outranks the property alone) */
+QLabel#kcNote[kcNoResults="true"] { font-size: 17px; qproperty-alignment: AlignCenter; padding: 40px 16px; }
+QFrame#kcSep { background: __SEP__; border: none; max-height: 1px; min-height: 1px;
+  margin-left: __INSET__px; margin-right: __INSET__px; }
+QFrame#kcSep[kcIconSep="true"] { margin-left: 62px; }
+QWidget#kcRow, QWidget[kcRow="true"] { background: transparent; min-height: __ROW_H__px; }
+QWidget#kcRow QLabel, QLabel[kcRowLabel="true"] { font-size: 17px; background: transparent; color: __FG__; }
+/* a row that only says something is on its way ("Collecting…") */
+QWidget#kcRow QLabel[kcPending="true"] { color: __SUB__; }
+QLabel[kcSubtitle="true"] { font-size: 13px; color: __SUB__; background: transparent; }
+/* a row's second line (named by its row too: "QPushButton#kcNav QLabel" outranks the property alone) */
+QWidget#kcRow QLabel[kcSubtitle="true"], QPushButton#kcNav QLabel[kcSubtitle="true"] { font-size: 15px;
+  color: __SUB__; background: transparent; }
+QPushButton#kcNav QLabel { font-size: 17px; background: transparent; }
+QWidget#kcSwatches { font-size: 17px; }
+QLabel#kcValue, QWidget#kcRow QLabel#kcValue { color: __SUB__; font-size: 17px; }
+QLabel[kcExplain="true"] { color: __SUB__; font-size: 13px; background: transparent; }
+QLabel[kcPageNote="true"] { color: __SUB__; font-size: 13px; padding: 16px 16px 0 16px;
+  qproperty-indent: 0; }
+QPushButton#kcNav, QPushButton#kcAction { background: transparent; border: none; text-align: left;
+  min-height: __ROW_H__px; padding: 0; border-radius: __R__px; }
+QPushButton#kcNav:pressed, QPushButton#kcAction:pressed { background: __PRESSED__; }
+/* as iOS: a pressed row's highlight is square, except at the group's
+   rounded top and bottom */
+QPushButton#kcNav[kcPos="middle"], QPushButton#kcAction[kcPos="middle"] { border-radius: 0; }
+QPushButton#kcNav[kcPos="first"], QPushButton#kcAction[kcPos="first"] {
+  border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+QPushButton#kcNav[kcPos="last"], QPushButton#kcAction[kcPos="last"] {
+  border-top-left-radius: 0; border-top-right-radius: 0; }
+QPushButton#kcAction { color: __ACCENT__; font-size: 17px; padding-left: __INSET__px; }
+QPushButton#kcAction[kcDanger="true"] { color: __DANGER__; }
+QPushButton#kcAction:disabled { color: __FAINT__; }
+QPushButton[kcRowAction="true"] { text-align: left; font-size: 17px; min-height: __ROW_H__px; padding: 0 __INSET__px;
+  color: __ACCENT__; border-radius: __R__px; }
+QPushButton[kcRowAction="true"]:pressed { background: __PRESSED__; }
+QPushButton[kcRowAction="true"][kcPos="middle"] { border-radius: 0; }
+QPushButton[kcRowAction="true"][kcPos="first"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+QPushButton[kcRowAction="true"][kcPos="last"] { border-top-left-radius: 0; border-top-right-radius: 0; }
+QPushButton[kcRowAction="true"]:disabled { color: __FAINT__; }
+QPushButton[kcGlass="true"], QPushButton[kcGlass="true"]:hover,
+QPushButton[kcGlass="true"]:focus, QPushButton[kcGlass="true"]:default, QPushButton[kcGlass="true"]:default:hover,
+QPushButton[kcGlass="true"]:flat { background: __GLASS__; border: 1px solid __GLASS_RIM__;
+  border-radius: 21px; min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px; padding: 0; }
+QPushButton[kcGlass="true"]:pressed { background: __PRESSED__; }
+QPushButton[kcChevronBack="true"], QPushButton[kcChevronBack="true"]:hover, QPushButton[kcChevronBack="true"]:focus,
+QPushButton[kcChevronBack="true"]:default, QPushButton[kcChevronBack="true"]:flat,
+QPushButton[kcChevronBack="true"]:pressed { background: transparent; border: none;
+  min-width: 44px; max-width: 44px; min-height: 44px; max-height: 44px; padding: 0; text-align: left; }
+QLabel#kcTitle, QLabel[kcBarTitle="true"] { font-size: 17px; font-weight: 600; color: __FG__; }
+QWidget#kcHeader { background: __BG__; }
+/* margin-top 49: from the title to the card as on a Phone page */
+QGroupBox { background: __CARD__; border: none; border-radius: __R__px; margin-top: 49px;
+  padding: 0; font-size: 17px; font-weight: 600; }
+QGroupBox[kcEmpty="true"] { background: transparent; margin-top: 0px; }
+/* left: Qt puts a group's title 4 px past this, in line with the rows' text */
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: __TITLE_LEFT__px; top: 22px;
+  color: __SUB__; padding: 0; }
+QCheckBox { spacing: 12px; min-height: 34px; font-size: 17px; color: __FG__; background: transparent; }
+/* a row's switch has no text of its own: no space for one either, so it ends 16 px from the
+   card's edge as the chevrons, steppers and choices do */
+QWidget#kcRow QCheckBox, QWidget[kcRow="true"] QCheckBox, QPushButton#kcNav QCheckBox { spacing: 0px; }
+QCheckBox::indicator { width: __SWITCH_W__px; height: __SWITCH_H__px; border: none; background: transparent; }
+QCheckBox::indicator:unchecked { image: url("__SWITCH_OFF__"); }
+QCheckBox::indicator:checked { image: url("__SWITCH_ON__"); }
+QCheckBox::indicator:unchecked:disabled { image: url("__SWITCH_OFF_DISABLED__"); }
+QCheckBox::indicator:checked:disabled { image: url("__SWITCH_ON_DISABLED__"); }
+QCheckBox:focus { outline: none; }
+QPushButton { border: none; background: transparent; color: __ACCENT__; font-size: 17px;
+  padding: 8px 12px; outline: none; }
+QPushButton:pressed { color: __SUB__; }
+QPushButton:default, QPushButton:focus, QPushButton:hover, QPushButton:default:hover {
+  border: none; outline: none; margin: 0px; background: transparent; }
+QPushButton:disabled { color: __FAINT__; }
+QComboBox { border: none; background: transparent; color: __SUB__; font-size: 17px;
+  padding: 4px 22px 4px 4px; }
+QComboBox:disabled { color: __FAINT__; }
+/* a choice under its label starts where the label's text does */
+QComboBox[kcStacked="true"] { padding-left: 0px; }
+/* a choice beside its label: its value 10 px before the chevrons (fit.hug) */
+QComboBox[kcHug="true"] { padding-right: 0px; }
+QComboBox[kcHug="true"]::drop-down { width: 10px; }
+/* background: an editable one's (Find and Replace, Fields' Editing Font) is Qt's grey button
+   behind the chevrons otherwise, a square on the card in dark */
+QComboBox::drop-down { border: none; background: transparent; width: 18px; subcontrol-origin: padding;
+  subcontrol-position: center right; }
+/* the chevrons at the row's end, in line with switches and steppers */
+QComboBox::down-arrow { image: url("__UPDOWN__"); width: 10px; height: 16px; subcontrol-position: center right;
+  position: relative; right: -3px; }
+QFrame#kcStepper { background: __FIELD__; border-radius: __STEP_R__px; min-height: __STEP_H__px;
+  max-height: __STEP_H__px; min-width: __STEP_W__px; max-width: __STEP_W__px; }
+QPushButton#kcStep { background: transparent; border: none; min-width: 46px; max-width: 46px;
+  min-height: __STEP_H__px; max-height: __STEP_H__px; padding: 0; }
+QPushButton#kcStep:pressed { background: __PRESSED__; }
+QPushButton#kcStep[kcHalf="left"]:pressed { border-top-left-radius: __STEP_R__px;
+  border-bottom-left-radius: __STEP_R__px; }
+QPushButton#kcStep[kcHalf="right"]:pressed { border-top-right-radius: __STEP_R__px;
+  border-bottom-right-radius: __STEP_R__px; }
+QFrame#kcStepDiv { background: __DIVIDER__; min-width: 1px; max-width: 1px; min-height: 22px; max-height: 22px; }
+/* (with the row's name: "QWidget#kcRow QLabel" above outranks the id alone) */
+QLabel#kcStepValue, QWidget#kcRow QLabel#kcStepValue { color: __SUB__; font-size: 17px;
+  background: transparent; }
+QComboBox QAbstractItemView { background: __CARD__; color: __FG__; border: none; font-size: 17px;
+  selection-background-color: __PRESSED__; selection-color: __FG__; outline: none; }
+QSpinBox { border: none; background: __FIELD__; color: __FG__; border-radius: 10px;
+  padding: 5px 8px; font-size: 17px; }
+QSpinBox[kcSpin="true"] { background: transparent; color: __SUB__; padding: 0 2px; border-radius: 0; }
+QLineEdit { border: none; background: __FIELD__; color: __FG__; border-radius: 10px;
+  padding: 6px 10px; font-size: 17px; }
+QLineEdit[kcField="true"] { background: transparent; color: __SUB__; padding: 0 2px; border-radius: 0; }
+QLineEdit[kcField="true"]:focus { color: __FG__; }
+QLineEdit[kcStacked="true"] { padding-left: 0px; }
