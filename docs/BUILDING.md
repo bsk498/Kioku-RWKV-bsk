@@ -37,6 +37,8 @@ If Kioku RWKV has a new build, or something here changed, it
 4. publishes a release, and the source that BariStore, SideStore, AltStore and LiveContainer read:
    `https://github.com/<owner>/<repository>/releases/download/source/apps.json`.
 
+A private repository skips all of this, since the stores can't read its releases.
+
 If a patch point moved or a test failed, the build stays a pre-release, an issue lists what is wrong, and the source keeps offering
 the build before. To publish it all the same, use Run workflow with "Publish even if patch points moved or tests failed" ticked.
 

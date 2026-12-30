@@ -30,10 +30,11 @@ concurrency:
 
 jobs:
   build:
+    if: github.event.repository.private != true  # (the stores can't read a private repository's releases)
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false  # (nothing after this uses git)
 
@@ -51,7 +52,7 @@ jobs:
 
       - name: Python of the app (bytecode must match it)
         if: steps.check.outputs.build == 'yes'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ steps.fetch.outputs.python }}
 
