@@ -388,7 +388,9 @@ def real_section(tmp: str, source: str, label: str) -> None:
     modes = [n for n in si if n in oi and si[n].external_attr >> 16 != oi[n].external_attr >> 16]
     check(f"{label}: every entry keeps its mode and type", not modes, modes[:5])
     kit = (APP + "app/kioku/custom/", *(APP + p for p in ("AnkiIcon", "AnkiDarkIcon", "AnkiTintedIcon", "KiokuDarkIcon", "KiokuTintedIcon")), APP + "Frameworks/google._upb._message.framework/",
-           APP + "app_packages/google/_upb/")
+           APP + "app_packages/google/_upb/",
+           # (-135: GitHub also starts from the build before, in which these two are as patch_ipa writes them)
+           APP + "app/kioku/__main__.py", APP + "LaunchScreen.storyboardc/")
     moved = [n for n in si if n in oi and not n.endswith("/") and si[n].CRC == oi[n].CRC
              and si[n].date_time != oi[n].date_time and not n.startswith(kit) and not n.endswith(".pyc")]
     check(f"{label}: unchanged files keep their dates", not moved, moved[:5])

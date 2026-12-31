@@ -15,14 +15,16 @@ the kit changes on main, and when started by hand):
     check     is there a new Kioku RWKV build, or a changed kit?
     fetch     download it (checked against the sha256 its source gives)
     build     patch_ipa.py: the kit, the hook, the build number
-    test      the kit's tests against the new build's own Anki code
+    test      all of the kit's tests against the new build's own Anki code,
+              and those that fail against the build offered before
     publish   a release with the IPA; then, if every patch point was found
-              and the tests passed, the source for BariStore, SideStore,
-              AltStore and LiveContainer (releases/download/source/apps.json)
-              offers it as an update.
+              and no test holds it back (judge() has the rule), the source
+              for BariStore, SideStore, AltStore and LiveContainer
+              (releases/download/source/apps.json) offers it as an update.
               Otherwise the IPA is a pre-release and an issue says why; a run
               started by hand builds that combination again (and publishes
-              it with "Publish even if…" ticked).
+              it with "Publish even if…" ticked). With "Only build and test"
+              nothing is published.
 
 Upstream is the source Kioku RWKV publishes (tools/upstream.json). Nothing
 here needs more than the Python standard library and, on GitHub, `gh`.
@@ -47,6 +49,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 import patch_ipa  # noqa: E402
+from tools.ipa import archive as ipa_archive  # noqa: E402
 from tools.ipa import kit as ipa_kit  # noqa: E402
 
 WORK = os.path.join(ROOT, "work")
@@ -54,14 +57,17 @@ OUT = os.path.join(ROOT, "out")
 UPSTREAM_CONFIG = os.path.join(HERE, "upstream.json")
 SOURCE_TAG = "source"  # the release that holds apps.json and state.json
 RELEASE_PREFIX = "kioku-"
-KEEP_RELEASES = 3
+KEEP_RELEASES = 3  # builds that were offered: the newest and the two before
 IPA_NAME = "Kioku-RWKV-custom.ipa"
 NAME = "Kioku Custom"
 SCREENSHOTS = ("decks", "card", "settings", "session", "calibration", "decks-dark")  # of docs/images
 # the kit's own files: a change to any of them is a new build
 KIT_PATHS = ("custom", "addons", "native", "appicons", "patch_ipa.py", os.path.join("tools", "ipa"))
-# run on GitHub against each new build (KIOKU_APP + KIOKU_REAL); see test/README.md
-CI_TESTS = ("t127_core.py", "t32_real.py", "t32_apply.py", "t32_typed.py", "t40.py", "t41.py", "t42.py")
+# these have to pass whatever the build before did: the app's start, RWKV's saved state, the answer bar, this tool
+ESSENTIAL = ("t127_core", "t32_real", "t32_apply", "t32_typed", "t40", "t41", "t42")
+TEST_LIMIT = 5 * 60  # seconds for one test (the longest takes 1 to 2 minutes)
+TEST_TOTAL = 25 * 60  # for all of them (some 10 minutes on GitHub)
+OLDER_TOTAL = 10 * 60  # for those tried again with the build before
 
 
 # --- small helpers ---------------------------------------------------------------------------
@@ -69,6 +75,21 @@ CI_TESTS = ("t127_core.py", "t32_real.py", "t32_apply.py", "t32_typed.py", "t40.
 
 def log(text: str) -> None:
     print(text, flush=True)
+
+
+ASKED = ("FORCE", "PUBLISH_ANYWAY", "ONLY_TEST")  # what can be ticked in Run workflow; build.yml sets them
+
+
+def asked(name: str) -> bool:
+    return os.environ.get(name, "").lower() in ("1", "true", "yes")
+
+
+def summary(text: str) -> None:
+    """For the page of this run on GitHub."""
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(text + "\n\n")
 
 
 def output(**values: str) -> None:
@@ -224,10 +245,12 @@ def cmd_check(args: argparse.Namespace) -> None:
     v = up["version"]
     kit = kit_fingerprint()
     state = state_published()
-    force = str(os.environ.get("FORCE", "")).lower() in ("1", "true", "yes") or args.force
+    save("state.json", state)  # (the test and publish steps go by it too)
     reasons = []
-    if force:
+    if asked("FORCE") or args.force:
         reasons.append("asked for")
+    if asked("ONLY_TEST"):
+        reasons.append("only to test it")
     if not _same_upstream(state, v):
         reasons.append(
             f"Kioku {v.get('version')} build {v.get('buildVersion', '?')} ({'new' if state else 'first build'})"
@@ -239,11 +262,9 @@ def cmd_check(args: argparse.Namespace) -> None:
         # "Run workflow" on a build that was held back tries it again (and publishes it
         # with "Publish even if…" ticked, as the issue says)
         reasons.append(f"build {state.get('built', '?')} was held back; run by hand")
-    output(
-        build="yes" if reasons else "no",
-        reason="; ".join(reasons) or f"nothing new (Kioku build {v.get('buildVersion', '?')}, kit {kit})",
-        kit=kit,
-    )
+    said = "; ".join(reasons) or f"nothing new (Kioku build {v.get('buildVersion', '?')}, kit {kit})"
+    output(build="yes" if reasons else "no", reason=said, kit=kit)
+    summary(f"{'Building' if reasons else 'No build'}: {said}.")
 
 
 def _same_number(state: dict) -> bool:
@@ -299,21 +320,27 @@ def cmd_build(args: argparse.Namespace) -> None:
     output(bundle_version=report["bundle_version"], moved=str(len(report["moved"])))
 
 
-def cmd_test(args: argparse.Namespace) -> None:
-    """The kit's tests with the new build's own anki/aqt (and a stock Linux
-    engine of the same Anki version). Results in work/tests.json."""
-    report = load("report.json")
-    app_root = os.path.join(WORK, "app")
+# --- the tests -------------------------------------------------------------------------------
+
+
+class NoTestFolder(Exception):
+    pass
+
+
+def test_folder(ipa: str, where: str, build_from: str) -> tuple[dict, str]:
+    """An IPA made ready for test/run.py, in where: its own anki and aqt with a stock Linux engine of the same Anki.
+    Returns the variables that name it (test/paths.py), and which engine it is. build_from: the IPA that the tests of
+    patch_ipa.py start from."""
+    app_root, real = os.path.join(where, "app"), os.path.join(where, "real")
     shutil.rmtree(app_root, ignore_errors=True)
-    with zipfile.ZipFile(os.path.join(OUT, IPA_NAME)) as z:
+    with zipfile.ZipFile(ipa) as z:
         z.extractall(app_root)
-    apps = [d for d in os.listdir(os.path.join(app_root, "Payload")) if d.endswith(".app")]
-    app = os.path.join(app_root, "Payload", apps[0])
-    real = os.path.join(WORK, "real")
-    stock = (report.get("anki") or "").split("+")[0]
-    env = dict(os.environ, KIOKU_APP=app, KIOKU_REAL=real, QT_QPA_PLATFORM="offscreen")
-    results: dict = {"passed": [], "failed": [], "env": ""}
-    made = None
+    app = ipa_archive.app_dir(app_root)
+    stock = patch_ipa.anki_version(app)["anki"].split("+")[0]
+    # nothing of this run on GitHub: some tests try the steps of this tool themselves
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GITHUB_", "GH_", "ACTIONS_", "RUNNER_", *ASKED))}
+    env.update(KIOKU_APP=app, KIOKU_REAL=real, KIOKU_IPA=build_from, QT_QPA_PLATFORM="offscreen")
+    said = ""
     for version in ([stock] if stock else []) + [""]:
         made = subprocess.run(
             ["sh", os.path.join(ROOT, "test", "make_real.sh"), app, real],
@@ -323,62 +350,165 @@ def cmd_test(args: argparse.Namespace) -> None:
             stderr=subprocess.STDOUT,
         )
         if made.returncode == 0:
-            results["env"] = f"stock Anki {version or 'latest'} engine"
-            break
-    if made is None or made.returncode != 0:
-        results["failed"].append("test setup (make_real.sh): " + (made.stdout[-800:] if made else ""))
-        save("tests.json", results)
-        log(results["failed"][0])
-        return
-    for name in CI_TESTS:
-        path = os.path.join(ROOT, "test", name)
-        if not os.path.exists(path):
-            log(f"{name}: not in the kit, skipped")
-            continue
+            return env, f"stock Anki {version or 'latest'} engine"
+        said = made.stdout[-800:]
+    raise NoTestFolder(f"make_real.sh: {said}")
+
+
+def run_tests(env: dict, out: str, total: int, names: list[str] | None = None) -> dict:
+    """test/run.py on all tests or these: their names in passed, alone, failed and unfinished. Its logs go into out."""
+    shutil.rmtree(out, ignore_errors=True)
+    limits = ["--limit", str(TEST_LIMIT), "--total", str(total)]
+    run = [sys.executable, os.path.join(ROOT, "test", "run.py"), "--out", out, *limits, *(names or [])]
+    subprocess.run(run, env=env)
+    with open(os.path.join(out, "results.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def older_folder() -> tuple[dict, str]:
+    """The build that the stores offer now, made ready like the new one: its variables and its number."""
+    source = fetch_json(f"https://github.com/{repo()}/releases/download/{SOURCE_TAG}/apps.json")
+    offers = source["apps"][0]["versions"][0]
+    where = os.path.join(WORK, "older")
+    ipa = os.path.join(where, IPA_NAME)
+    download_checked(offers, ipa)
+    env, _engine = test_folder(ipa, where, ipa)
+    return env, offers["buildVersion"]
+
+
+def offered(state: dict) -> dict:
+    """What the build that the source offers was made from, and which tests failed with it. (A state.json from before
+    -135 knows only the last build, whether it was offered or held back.)"""
+    return state.get("offered") or (state if state.get("published") else {})
+
+
+def judge(failed: list[str], before: dict, kit: str, same_kioku: bool, older: dict | None) -> dict[str, dict]:
+    """Which of the tests that failed hold a new build back: {name: {"holds": yes or no, "why": …}}.
+
+    - The ESSENTIAL ones have to pass.
+    - One that passes with the build the stores offer now (before) holds the new one back, whatever changed.
+    - One that fails there too is GitHub's machine or an old fault, if only Kioku changed: it doesn't. If the kit
+      changed, that may be why, and both builds would show it. So it holds the build back, unless it had failed when
+      the build before was published (state.json keeps the names). A new name stops a build once; "Publish even if…"
+      makes it a known one.
+    - If the build before can't be tried, every failure counts.
+
+    older: what run_tests said of the build before, None if it couldn't be tried. Not asked for if both are made from
+    the same Kioku (same_kioku), whose Anki code would do the same again."""
+    said = {}
+    for name in failed:
+        holds, why = True, "new since the build before"
+        if name in ESSENTIAL:
+            why = "has to pass"
+        elif not same_kioku and older is None:
+            why = "the build before couldn't be tried"
+        elif not same_kioku and name in older["unfinished"]:
+            why = "no time was left to try the build before"
+        elif not same_kioku and name not in older["failed"]:
+            why = "passes with the build before"
+        elif before.get("kit") == kit:
+            holds, why = False, "the same app as before" if same_kioku else "fails with the build before too"
+        elif name in before.get("failed", ()):
+            holds, why = False, "failed when the build before was published too"
+        said[name] = {"holds": holds, "why": why}
+    return said
+
+
+def try_all(env: dict, report: dict, logs: str) -> dict:
+    """All tests on the new build, and those that fail on the build before."""
+    new = run_tests(env, os.path.join(logs, "new"), TEST_TOTAL)
+    before = offered(load("state.json", {}))
+    same_kioku = _same_upstream(before, load("upstream.json")["version"])
+    older, number, note = None, before.get("built", ""), ""
+    if not same_kioku and set(new["failed"]) - set(ESSENTIAL):
+        log("\nThe tests that failed, with the build that the stores offer now:")
         try:
-            run = subprocess.run(
-                [sys.executable, path],
-                cwd=os.path.join(ROOT, "test"),
-                env=env,
-                text=True,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT,
-                timeout=900,
-            )
-            code, text = run.returncode, run.stdout
-        except subprocess.TimeoutExpired as e:
-            out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
-            code, text = -1, f"timed out after 900 s\n{out}"
-        ok = _passed(code, str(text))
-        tail = "\n".join(str(text).strip().splitlines()[-12:])
-        (results["passed"] if ok else results["failed"]).append(name if ok else f"{name}:\n{tail}")
-        after = f" (then exit code {code}, after its result)" if ok and code else ""
-        log(f"{name}: {'ok' if ok else 'FAILED'}{after}")
-        if not ok:
-            log(tail)
-    save("tests.json", results)
+            older_env, number = older_folder()
+            older = run_tests(older_env, os.path.join(logs, "older"), OLDER_TOTAL, new["failed"])
+        except (NoTestFolder, SystemExit, OSError, ValueError, LookupError) as e:
+            note = f"The build before couldn't be tried, so every failure counts ({str(e) or type(e).__name__})."
+            log(note)
+    failed = judge(new["failed"], before, report.get("kit_fingerprint", ""), same_kioku, older)
+    failed.update({n: {"holds": True, "why": "didn't end in time"} for n in new["unfinished"]})
+    ran = {*new["passed"], *failed}
+    failed.update({n: {"holds": True, "why": "has to pass, but wasn't run"} for n in ESSENTIAL if n not in ran})
+    for name in failed:
+        failed[name]["tail"] = _tail(os.path.join(logs, "new"), name)
+    return {"passed": new["passed"], "alone": new["alone"], "failed": failed, "before": number, "note": note}
 
 
-_RESULT = re.compile(r"(?:t\w+: )?(\d+)(?: of |/)(\d+)\b")
+def _tail(out: str, name: str) -> str:
+    """What a test said went wrong and its last lines, each cut to a length that a page can show."""
+    for file in (f"{name}.log", f"{name}.first.log"):
+        try:
+            with open(os.path.join(out, file), encoding="utf-8", errors="replace") as f:
+                said = f.read().strip().splitlines()
+            # (what Qt says of every window, without a screen)
+            lines = [line[:200] for line in said if not line.startswith("This plugin does not support")]
+            return "\n".join([line for line in lines[:-10] if line.startswith("FAIL")][:8] + lines[-10:])
+        except OSError:
+            continue
+    return ""
 
 
-def _passed(code: int, text: str) -> bool:
-    """Exit code 0; or the segmentation fault Qt's offscreen platform sometimes
-    has at interpreter exit (the suite counts it as noise too), once the
-    test printed its result ("OK", "t42: ok", "55 of 55 checks", "57/57") with
-    no FAIL line."""
-    if code == 0:
-        return True
-    if code not in (-11, 139):
-        return False
-    lines = [line.strip() for line in text.splitlines()]
-    if any(line.startswith("FAIL") for line in lines):
-        return False
-    for line in lines:
-        found = _RESULT.match(line)
-        if line == "OK" or line.endswith(": ok") or (found and found.group(1) == found.group(2)):
-            return True
-    return False
+def cmd_test(args: argparse.Namespace) -> None:
+    """All of the kit's tests with the new build's own anki and aqt. Results in work/tests.json, logs in out/tests."""
+    report = load("report.json")
+    tests: dict = {"passed": [], "failed": {}, "env": ""}
+    try:
+        env, engine = test_folder(os.path.join(OUT, IPA_NAME), WORK, os.path.join(WORK, "Kioku-upstream.ipa"))
+        tests = {**try_all(env, report, os.path.join(OUT, "tests")), "env": engine}
+    except (NoTestFolder, OSError, ValueError) as e:  # (the last two: run.py left no results)
+        tests["failed"]["setup"] = {"holds": True, "why": "the tests couldn't be run", "tail": str(e)}
+    save("tests.json", tests)
+    held = holding(report, tests)
+    for name, f in tests["failed"].items():
+        log(f"\n::{'error' if f['holds'] else 'notice'}::{name}: {f['why']}\n{f['tail']}")
+    log("\n" + (f"held back by {', '.join(held)}" if held else "nothing holds it back"))
+    lines = [f"## Kioku {report['kioku']} build {report['kioku_build']} with {report['kit']}", *moved_lines(report)]
+    lines += test_lines(tests)
+    if asked("ONLY_TEST"):
+        lines += ["", f"**Nothing was published.** This build would be {'held back' if held else 'offered'}."]
+    summary("\n".join(lines))
+    output(held="yes" if held else "no")
+
+
+def holding(report: dict, tests: dict) -> list[str]:
+    """What keeps a build from being offered. Nothing, if all is well."""
+    if not tests.get("passed") and not tests.get("failed"):
+        return ["no test ran"]
+    return [*report["moved"], *(name for name, f in (tests.get("failed") or {}).items() if f["holds"])]
+
+
+def moved_lines(report: dict) -> list[str]:
+    if not report["moved"]:
+        return ["Every patch point found."]
+    return ["Patch points that moved (those features switch themselves off):", *(f"- {m}" for m in report["moved"])]
+
+
+def test_lines(tests: dict) -> list[str]:
+    """How the tests went, for the release's notes, the issue and the run's page on GitHub."""
+    passed, failed = tests.get("passed") or [], tests.get("failed") or {}
+    if not passed and not failed:
+        return ["The tests didn't run."]
+    engine = f" ({tests['env']})" if tests.get("env") else ""
+    lines = [f"Tests: {len(passed)} of {len(passed) + len(failed)} passed{engine}."]
+    count = {name: f for name, f in sorted(failed.items()) if f["holds"]}
+    if count:
+        lines += ["", "Failed:", *(f"- {name} ({f['why']})" for name, f in count.items())]
+        for name, f in list(count.items())[:8]:  # (a page holds only so much)
+            lines += ["", f"{name}:", "```", *f["tail"].replace("```", "").splitlines(), "```"]
+    others = {name: f for name, f in sorted(failed.items()) if not f["holds"]}
+    if others:
+        lines += ["", "Failed, but not because of this build:"]
+        lines += [f"- {name} ({f['why']})" for name, f in others.items()]
+    if failed and tests.get("before"):
+        lines += ["", f"The build before is {tests['before']}."]
+    if tests.get("note"):
+        lines += ["", tests["note"]]
+    if tests.get("alone"):
+        lines += ["", f"Passed only at the second try: {', '.join(tests['alone'])}."]
+    return lines
 
 
 def _ipa_info(ipa: str) -> dict:
@@ -467,17 +597,9 @@ def release_notes(up: dict, report: dict, tests: dict | None, short: bool = Fals
         f"(build number {report['bundle_version']}). Anki {report['anki']} ({report['anki_hash']}).",
         "",
     ]
-    if report["moved"]:
-        lines.append("Patch points that moved (those features switch themselves off):")
-        lines += [f"- {m}" for m in report["moved"]]
-    else:
-        lines.append("Every patch point found.")
+    lines += moved_lines(report)
     if tests is not None:
-        if tests.get("failed"):
-            lines.append(f"Tests: {len(tests['failed'])} failed ({tests.get('env', '')}):")
-            lines += ["```", *[t for f in tests["failed"] for t in f.splitlines()], "```"]
-        else:
-            lines.append(f"Tests: {len(tests.get('passed', []))} passed ({tests.get('env', '')}).")
+        lines += [*test_lines(tests), ""]
     lines.append(f"{report['fastpb']}; {report['bytecode']}.")
     # (without the @ of its thanks: GitHub would call those people here)
     upstream_notes = re.sub(r"(?<![\w/])@(?=\w)", "", v.get("localizedDescription") or "").strip()
@@ -489,14 +611,10 @@ def release_notes(up: dict, report: dict, tests: dict | None, short: bool = Fals
 def cmd_publish(args: argparse.Namespace) -> None:
     up = load("upstream.json")
     report = load("report.json")
-    # no results (the test step didn't run) or none passed holds a build back too
-    tests = load(
-        "tests.json", {"passed": [], "failed": ["the tests didn't run (no work/tests.json)"], "env": "not run"}
-    )
-    anyway = str(os.environ.get("PUBLISH_ANYWAY", "")).lower() in ("1", "true", "yes")
-    if not tests.get("passed") and not tests.get("failed"):
-        tests["failed"] = ["no test ran"]
-    ok = (not report["moved"] and not tests.get("failed")) or anyway
+    tests = load("tests.json", {})  # (nothing there, as the test step didn't run, holds a build back too)
+    held = holding(report, tests)
+    ok = not held or asked("PUBLISH_ANYWAY")
+    before = offered(load("state.json", {}))
     ipa = os.path.join(OUT, IPA_NAME)
     info = _ipa_info(ipa)
     tag = RELEASE_PREFIX + report["bundle_version"]
@@ -505,16 +623,17 @@ def cmd_publish(args: argparse.Namespace) -> None:
     url = f"https://github.com/{me}/releases/download/{tag}/{IPA_NAME}" if me else IPA_NAME
     notes = "\n\n".join(filter(None, (whats_new(), release_notes(up, report, tests))))
     source = source_json(up, report, info, url, owner)
-    state = {
+    made_from = {
         "upstream_url": up["version"].get("downloadURL"),
         "upstream_sha256": up["version"].get("sha256"),
         "upstream_build": up["version"].get("buildVersion"),
         "upstream_date": up["version"].get("date"),
         "kit": report.get("kit_fingerprint", kit_fingerprint()),
         "built": report["bundle_version"],
-        "published": ok,
         "date": report["built"],
+        "failed": sorted(tests.get("failed") or []),  # (judge() asks for them when the next build is tested)
     }
+    state = {**made_from, "published": ok, "offered": made_from if ok else before}
     files = {**({"apps.json": source} if ok else {}), "state.json": state}
     if args.dry_run:
         for name, data in files.items():
@@ -523,8 +642,13 @@ def cmd_publish(args: argparse.Namespace) -> None:
             f.write(notes)
         log(f"dry run: {'published' if ok else 'held back'}; files in {args.dry_run}")
         return
+    if asked("ONLY_TEST"):
+        log("only a test: nothing is published")
+        return
     if not me:
         raise SystemExit("publish needs GITHUB_REPOSITORY (it runs on GitHub)")
+    if not ok and before.get("built") == report["bundle_version"]:  # (the run that published it, started again)
+        raise SystemExit(f"held back ({'; '.join(held)}), and {tag} is what the stores offer already: left as it is")
     with tempfile.TemporaryDirectory() as tmp:
         notes_file = os.path.join(tmp, "notes.md")
         with open(notes_file, "w", encoding="utf-8") as f:
@@ -549,23 +673,29 @@ def cmd_publish(args: argparse.Namespace) -> None:
             gh("release", "upload", SOURCE_TAG, write_json(os.path.join(tmp, name), data), "--repo", me, "--clobber")
     if ok:
         log(f"published {tag}; the source offers it")
+        summary(f"**Offered to the stores** as build {report['bundle_version']}." + (" Asked for." if held else ""))
         _prune(me, keep=tag)
     else:
         log(f"::warning::held back {tag} (a pre-release, its notes say why); the source still offers the build before")
+        summary(f"**Held back.** {tag} is a pre-release, and the stores still offer the build before.")
         _issue(me, report, tests, tag, notes)
 
 
 def _prune(me: str, keep: str) -> None:
-    listed = gh("release", "list", "--repo", me, "--limit", "100", "--json", "tagName,createdAt", check=False)
+    """Once a new build (keep) is offered: the older ones go, but for the last KEEP_RELEASES that were offered, and
+    those that were held back before it too."""
+    fields = "tagName,createdAt,publishedAt,isPrerelease"
+    listed = gh("release", "list", "--repo", me, "--limit", "100", "--json", fields, check=False)
     try:
         releases = json.loads(listed or "[]")
     except ValueError:
         return
-    ours = sorted(
-        (r for r in releases if r["tagName"].startswith(RELEASE_PREFIX)), key=lambda r: r["createdAt"], reverse=True
-    )
-    for r in ours[KEEP_RELEASES:]:
-        if r["tagName"] != keep:
+    # (createdAt is the date of the commit, which several builds of one kit share)
+    releases.sort(key=lambda r: r.get("publishedAt") or r["createdAt"], reverse=True)
+    ours = [r for r in releases if r["tagName"].startswith(RELEASE_PREFIX)]
+    stay = {keep, *[r["tagName"] for r in ours if not r.get("isPrerelease")][:KEEP_RELEASES]}
+    for r in ours:
+        if r["tagName"] not in stay:
             gh("release", "delete", r["tagName"], "--repo", me, "--yes", "--cleanup-tag", check=False)
 
 

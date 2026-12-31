@@ -54,6 +54,7 @@ KIT = os.path.dirname(HERE)
 sys.path[:0] = [KIT, os.path.join(KIT, "tools")]
 import kioku_update  # noqa: E402
 import patch_ipa  # noqa: E402
+import run  # noqa: E402
 from paths import APP, IPA  # noqa: E402
 from tools.ipa import archive, hooks, infoplist, kit as ipa_kit, points  # noqa: E402
 
@@ -490,7 +491,9 @@ def real_section(tmp: str) -> None:
     # compressed again, with the kit's date (a CRC alone doesn't prove a file unchanged)
     kit_areas = ("Payload/Kioku.app/app/kioku/custom/", *(f"Payload/Kioku.app/{p}" for p in infoplist.ICON_PREFIXES),
                  "Payload/Kioku.app/Frameworks/google._upb._message.framework/",
-                 "Payload/Kioku.app/app_packages/google/_upb/")
+                 "Payload/Kioku.app/app_packages/google/_upb/",
+                 # (-135: GitHub also starts from the build before, in which these two are as patch_ipa writes them)
+                 "Payload/Kioku.app/app/kioku/__main__.py", "Payload/Kioku.app/LaunchScreen.storyboardc/")
     put_again = [i.filename for i in alike if si[i.filename].date_time != i.date_time]
     check(f"real IPA: the {len(put_again)} files the kit put in again (same content) are all the kit's",
           all(n.startswith(kit_areas) for n in put_again), [n for n in put_again if not n.startswith(kit_areas)])
@@ -591,7 +594,7 @@ def update_section(tmp: str) -> None:
     check("kit fingerprint: Finder's files don't change it, a kit file does",
           same and finder and kioku_update.kit_fingerprint(kit) != fp)
 
-    passed = kioku_update._passed
+    passed = run.passed  # (-135: every test is run by run.py on GitHub too, so the rule moved there)
     check("tests: exit 0 passes", passed(0, ""))
     check("tests: the crash at exit after a passing result passes (t42: ok, OK, 57/57, 55 of 55 checks)",
           all(passed(c, t) for c, t in ((-11, "55 of 55 checks\nt42: ok\n"), (139, "hooks registered\nOK\n"),
@@ -653,12 +656,12 @@ if sys.argv[1:3] in (["release", "list"], ["issue", "list"]):
           upload and any(a.endswith("apps.json") for a in upload[0]), calls)
     os.environ.pop("GITHUB_REPOSITORY")
 
-    # the tests the workflow runs: there, and runnable with Qt offscreen alone (no browser)
-    missing = [t for t in kioku_update.CI_TESTS if not os.path.isfile(os.path.join(HERE, t))]
-    browser = [t for t in kioku_update.CI_TESTS if t not in missing
-               and "playwright" in open(os.path.join(HERE, t), encoding="utf-8").read()]
-    check("CI tests: each in test/, none needs a browser (the workflow installs Qt's libraries only)",
-          not missing and not browser, (missing, browser))
+    # the tests that hold a build back whatever the build before did (-135: the workflow runs all the others too): there,
+    # and runnable with Qt offscreen alone (no browser, whose fault it could be)
+    missing = [t for t in kioku_update.ESSENTIAL if not os.path.isfile(os.path.join(HERE, f"{t}.py"))]
+    browser = [t for t in kioku_update.ESSENTIAL if t not in missing
+               and "playwright" in open(os.path.join(HERE, f"{t}.py"), encoding="utf-8").read()]
+    check("essential tests: each in test/, none needs a browser", not missing and not browser, (missing, browser))
     yml = open(os.path.join(KIT, ".github", "workflows", "build.yml"), encoding="utf-8").read()
     steps = set(re.findall(r"tools/kioku_update\.py (\w+)", yml))
     subs = {"check", "fetch", "build", "test", "publish", "local"}

@@ -19,6 +19,8 @@ IPA = os.environ.get("KIOKU_IPA") or max(
     glob.glob(os.path.join(WORK, "Kioku-upstream-*.ipa")), key=os.path.getmtime, default=os.path.join(WORK, "none.ipa")
 )
 os.environ.update(KIOKU_APP=APP, KIOKU_REAL=REAL, KIOKU_IPA=IPA)  # (for tests and what they start that ask there)
+# no test asks the internet: what a site says that day would change what is tested (the fork asks one at each start)
+os.environ.update(HTTPS_PROXY="http://127.0.0.1:9", https_proxy="http://127.0.0.1:9")
 
 
 def need_app() -> str:

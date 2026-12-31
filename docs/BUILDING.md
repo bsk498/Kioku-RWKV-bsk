@@ -33,23 +33,45 @@ If Kioku RWKV has a new build, or something here changed, it
 1. downloads that build and checks it against the sha256 that Kioku RWKV publishes;
 2. puts the changes in and gives the app a version of its own, such as 26.11.19133 (build 19.133.7) for Kioku 26.11 build 19 with
    -133 of the changes in `custom/`, so that the stores see an update;
-3. runs tests against the new build's own Anki code;
+3. runs all of the [tests](../test/README.md) against the new build's own Anki code;
 4. publishes a release, and the source that BariStore, SideStore, AltStore and LiveContainer read:
    `https://github.com/<owner>/<repository>/releases/download/source/apps.json`.
 
 A private repository skips all of this, since the stores can't read its releases.
 
-If a patch point moved or a test failed, the build stays a pre-release, an issue lists what is wrong, and the source keeps offering
-the build before. To publish it all the same, use Run workflow with "Publish even if patch points moved or tests failed" ticked.
+If a patch point moved or a test holds it back, the build stays a pre-release, an issue lists what is wrong, and the source keeps
+offering the build before. To publish it all the same, use Run workflow with "Publish even if patch points moved or tests failed"
+ticked. The page of each run says how many tests passed and what came of it. The last three builds that were offered stay among the
+releases.
 
 The stores go by that version, so a change to the app is published once `VERSION` in `custom/__init__.py` is raised, with an entry at the
 top of `CHANGELOG.md`, which becomes the release's notes.
 
-**Your own copy.** Fork the repository and turn on Issues in its Settings. On the Actions tab allow workflows, open Build Kioku, enable
-it if GitHub asks, and start it once with Run workflow. Your source is at
-the address above with your name in it. For an install page of your own, set Settings › Pages to the branch `main` and the folder
-`/docs`; it finds your repository by its own address. GitHub pauses scheduled workflows after 60 days without a commit; the
-Actions tab turns them on again.
+**Which failures hold a build back.** Many tests measure time or sizes, so one may fail only because of GitHub's machine. Each is
+tried twice, and those that still fail are run with the build that the stores offer now as well:
+
+| The test | The new build |
+| --- | --- |
+| is one of the seven essential ones (`ESSENTIAL` in `tools/kioku_update.py`) | is held back |
+| passes with the build before | is held back |
+| fails with the build before too, and only Kioku RWKV changed | is offered |
+| fails with the build before too, and something here changed | is held back, unless that test had failed when the build before was published |
+| can't be tried with the build before | is held back |
+
+`state.json`, beside `apps.json` in the release "source", keeps the names of the tests that failed when a build was published. So a
+test that fails for the first time after a change here stops the build once, and publishing it anyway makes it a known one. This goes
+by a test's name: something new that breaks in a test known to fail isn't noticed.
+
+**To try it first,** use Run workflow with "Only build and test, publish nothing" ticked. It builds in any case, on any branch, also in
+a private repository, and touches neither releases nor issues. What the tests said is under Artifacts on the run's page for a week,
+as it is for a build that was held back.
+
+**Your own copy.** Fork the repository and turn on Issues in its Settings. On the Actions tab allow workflows, open Build Kioku,
+enable it if GitHub asks, and start it once with Run workflow. Your source is at the address above with your name in it. The first
+build has none before it to compare with, so any test that fails on GitHub's machine holds it back: read the issue, and publish it
+anyway if that is all. For an install page of your own, set Settings › Pages to the branch `main` and the folder `/docs`; it finds
+your repository by its own address. GitHub pauses scheduled workflows after 60 days without a commit; the Actions tab turns them on
+again.
 
 To follow another Kioku build, put the address of its source into `tools/upstream.json`.
 

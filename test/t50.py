@@ -236,7 +236,7 @@ if not hasattr(aqt.utils, "_kioku_tooltip"):  # Kioku's patch, as on the phone
 env.mw.resize(462, 1002)
 env.mw.show()
 env.settle()
-aqt.utils.tooltip("Card buried.", period=200, parent=env.mw)
+aqt.utils.tooltip("Card buried.", period=1000, parent=env.mw)  # (-135: was 200, up before a slower computer looked at it)
 env.settle()
 lab = aqt.utils._tooltipLabel
 check("a capsule, not Anki's yellow box", toast.is_toast(lab))
@@ -246,7 +246,7 @@ check("capsule: centred on the screen", abs(lab.x() + lab.width() / 2 - (screen.
 check("capsule: Kioku's fitting left it alone (not moved to the left edge)", lab.x() > 40, lab.x())
 QTest.qWait(toast.FADE_IN_MS + 60)
 check("capsule: faded in", abs(lab.windowOpacity() - 1.0) < 0.01, lab.windowOpacity())
-QTest.qWait(200 + toast.FADE_OUT_MS + 150)
+QTest.qWait(1000 + toast.FADE_OUT_MS + 150)
 check("capsule: fades out and closes when its time is up", aqt.utils._tooltipLabel is None)
 aqt.utils.tooltip("Note suspended.", period=3000, parent=env.mw)
 env.settle()

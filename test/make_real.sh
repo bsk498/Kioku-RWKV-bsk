@@ -16,5 +16,5 @@ sed -i "s/handle._backend = self._backend.new_collection_handle()/handle._backen
 # the engine checks that its build matches the Python's
 HASH=$(python3 -c "import sys; sys.path.insert(0, '$OUT/wheel'); from anki import _rsbridge; print(_rsbridge.buildhash())")
 sed -i "s/^buildhash = .*/buildhash = '$HASH'/" "$OUT/site/anki/buildinfo.py"
-pip install --break-system-packages -q PyQt6 PyQt6-WebEngine orjson decorator flask-cors send2trash waitress markdown beautifulsoup4 requests protobuf
+pip install --break-system-packages -q -r "$(dirname "$0")/requirements.txt"
 echo "made $OUT/site (engine $HASH)"

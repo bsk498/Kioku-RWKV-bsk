@@ -10,15 +10,17 @@ On Linux, with Python 3.13, node and gcc:
 ```sh
 python3 tools/kioku_update.py local                      # leaves the newest Kioku RWKV in work/ (and a build in out/)
 unzip -q work/Kioku-upstream-*.ipa -d work/app
-sh test/make_real.sh work/app/Payload/Kioku.app          # work/real: the fork's aqt with a stock engine
-pip install playwright pillow && playwright install chromium
+sh test/make_real.sh work/app/Payload/Kioku.app          # work/real: the fork's aqt with a stock engine (and requirements.txt)
+playwright install chromium
 ```
 
 The tests look there; `KIOKU_APP`, `KIOKU_REAL` and `KIOKU_IPA` name other places.
 
-On a bare Linux container Qt also wants `libegl1 libgl1 libxkbcommon0 libnss3 libasound2t64 fonts-dejavu-core`,
-and if `make_real.sh` stops at "Cannot uninstall blinker", `pip install --ignore-installed blinker` first. Tests that open a page
-use Playwright: its WebKit where there is one, its Chromium otherwise. `t70_tooling.py` builds a real IPA.
+On a bare Linux container Qt also wants `libegl1 libgl1 libxkbcommon0 libnss3 libasound2t64 fonts-dejavu-core`, and
+`playwright install --with-deps chromium` brings the browser's libraries. Tests that measure texts count on `fonts-inter` with
+`env/fonts.conf` as `~/.config/fontconfig/fonts.conf`. If `make_real.sh` stops at "Cannot uninstall blinker",
+`pip install --ignore-installed blinker` first. Tests that open a page use Playwright: its WebKit where there is one, its Chromium
+otherwise. `t70_tooling.py` builds a real IPA.
 
 ## Run
 
@@ -29,10 +31,14 @@ cd test && python3 t94.py           # one by itself, with all it says
 ```
 
 Each test is a script that prints `ok` or `FAIL` for every check and ends with 1 if one failed. A test that fails among others is
-run again by itself before it counts, because some measure time. `t57_watcher.py` and `t57_remeasure.py` need a checkout of
-Kioku's own source and are left out.
+run again by itself before it counts, because some measure time, and one that hangs is stopped (`--limit`). `t57_watcher.py` and
+`t57_remeasure.py` need a checkout of Kioku's own source and are left out.
 
 Run them at one pixel a point (no `UI39_DPR`), and without `UI39_SCREEN` except where a test's docstring says otherwise.
+
+GitHub runs all of them on every new build, and again those that fail on the build before (docs/BUILDING.md, "Which failures hold a
+build back"). So a test must not count on one computer: no paths outside this folder but temporary ones, and nothing it needs that
+isn't in `requirements.txt` or the workflow.
 
 ## What there is
 
