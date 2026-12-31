@@ -24,12 +24,12 @@ def keep_size(value: str) -> None:
 
 
 def keep_away(value: str) -> str:
-    """Swiped off the screen ("left:40": the side, and its tab's height in %) or called back (":40"). Returns the
-    side, "" for back."""
+    """Swiped off the screen ("left:40": the side, and its tab's height in %, 100 at the bottom) or called back
+    (":40"). Returns the side, "" for back."""
     side, _, y = value.partition(":")
     changes: dict = {"bar_away": side if side in ("left", "right") else ""}
     try:
-        changes["bar_away_y"] = _between(5, y, 95)
+        changes["bar_away_y"] = _between(5, y, 100)
     except ValueError:
         pass
     config.change(**changes)

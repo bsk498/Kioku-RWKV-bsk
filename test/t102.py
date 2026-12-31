@@ -113,7 +113,7 @@ rtconf = types.SimpleNamespace(get=lambda: {**CONF, "bar_away": "left", "bar_awa
 back = []
 rt = types.SimpleNamespace(config=rtconf, addon=types.SimpleNamespace(bar=types.SimpleNamespace(hidden=False), _away=back.append, tab_y=y))
 aqt.mw = types.SimpleNamespace(state="review", mapToGlobal=lambda p: QPointF(p),
-                               web=types.SimpleNamespace(height=lambda: 393, mapFromGlobal=lambda p: p))
+                               web=types.SimpleNamespace(height=lambda: 393, mapFromGlobal=lambda p: p, eval=lambda js: None))
 rtbox.addon, touch._front_window = lambda: rt, lambda: None
 check("a swipe from the edge there brings the box back", rtbox.pulled_in(4, 393 * y / 100) and back == [""])
 check("... and not where it was saved", not rtbox.pulled_in(4, 393 * .5) and back == [""])

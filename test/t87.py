@@ -210,7 +210,7 @@ for off in ({"rt_join": False}, {"bar_style": "classic"}, {"rt_look": "panel"}):
     fresh(**off)
     check(f"not joined with {off}", not rtbox.joins() and "data-kc-join" not in rtbox.css())
 fresh(rt_look="panel")
-check("the add-on's own card, as the theme: nothing of the kit's", rtbox.css() == "")
+check("the add-on's own card, as the theme: no colours of the kit's", rtbox.css() == rtbox.PAGE_ENDS)
 fresh(rt_look="panel", rt_tone="dark")
 check("... always dark: its card and its text", "#2c2c2e" in rtbox.css() and "#f5f5f7" in rtbox.css())
 fresh()

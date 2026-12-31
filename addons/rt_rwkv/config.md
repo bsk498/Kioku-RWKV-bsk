@@ -6,7 +6,7 @@ Use **Tools → Remaining Time → Settings**: the settings below are there, gro
 - `bar_x`, `bar_x_landscape`: for `free-column`, where the box's centre sits, in % from the left.
 - `bar_snap`: a timer dropped away from the edges goes to the nearest one instead of staying where it was dropped.
 - `bar_tuck`: the timer can be swiped off the left or right edge; a small arrow there brings it back.
-- `bar_away`, `bar_away_y`: where it is now: `left` or `right` while it is off the screen, `""` otherwise, and the arrow's height in %.
+- `bar_away`, `bar_away_y`: where it is now: `left` or `right` while it is off the screen, `""` otherwise, and the arrow's height in %, `100` for the bottom.
 - `column_vertical`: for the one-per-line layouts, where the column's centre sits, 5–95 (% from the top), while the card area is taller than it is wide (a phone held upright).
 - `column_vertical_landscape`: the same while the card area is wider than it is tall (a phone on its side, most desktop windows). Starts as whatever `column_vertical` was.
 - `column_background`: soft panel behind the column for readability over cards.

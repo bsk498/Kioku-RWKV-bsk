@@ -6,6 +6,7 @@ const EDGE = 8;  // px of border all round
 const REGIONS = ["bottom-right", "bottom-left", "bottom-center", "top-right", "top-left",
                  "top-center", "left-column", "center-column", "right-column", "free-column"];
 const LOWEST = 5, HIGHEST = 95;  // a height in %, as the settings keep it
+const TAB_END = 100;  // the tab's, for as far down as it goes on a page of any height
 const SMALLEST = 9, LARGEST = 28;  // the text size, in px
 const ISLAND_HALF = 80;  // px: half the Dynamic Island's length, with room, about the middle of its side
 const STRAIGHT_FROM = 48;  // px: from there the screen's side is straight, near enough (its corners are 55 pt)
@@ -157,11 +158,10 @@ class Place {
   // say how far the screen goes on behind them.
   tabAt(side) {
     const h = window.innerHeight, at = this.bar.conf.bar_away_y;
-    const over = this.px("--kc-out-t"), under = this.px("--kc-out-b"), top = this.safe("top"), notch = this.safe(side);
-    const corner = (notch || top ? STRAIGHT_FROM : 0) + TAB_HALF;
-    const least = Math.max(top + TAB_HALF + EDGE, corner - over);
-    const most = Math.min(h - TAB_HALF - EDGE, h + under - corner);
+    const over = this.px("--kc-out-t"), under = this.px("--kc-out-b"), notch = this.safe(side);
+    const { least, most } = this.tabEnds(side);
     if (least > most) return h / 2;
+    if (at === TAB_END) return most;  // also where it is a little level with the island: it isn't at the top then
     const y = between(least, h * (at == null ? 50 : at) / 100, most);
     const middle = (h + under - over) / 2, clear = ISLAND_HALF + TAB_HALF;
     const other = side === "left" ? "right" : "left";
@@ -169,6 +169,24 @@ class Place {
     const above = middle - clear, below = middle + clear;
     if (above < least && below > most) return middle - least > most - middle ? least : most;  // as far as it goes
     return below > most || (y < middle && above >= least) ? above : below;
+  }
+  tabEnds(side) {
+    const h = window.innerHeight, top = this.safe("top");
+    const corner = (this.safe(side) || top ? STRAIGHT_FROM : 0) + TAB_HALF;
+    return { least: Math.max(top + TAB_HALF + EDGE, corner - this.px("--kc-out-t")),
+             most: Math.min(h - TAB_HALF - EDGE, h + this.px("--kc-out-b") - corner) };
+  }
+  // the height to keep for it, in %, by where it is drawn
+  tabHeight(side) {
+    const y = this.tabAt(side);
+    return y > this.tabEnds(side).most - 1 ? TAB_END : Math.round(100 * y / window.innerHeight);
+  }
+  // Its middle under the finger, at y, or as near to that as it can be: the bottom, or where the island lets it.
+  moveTab(y) {
+    const conf = this.bar.conf, side = this.away();
+    conf.bar_away_y = Math.round(between(LOWEST, 100 * y / window.innerHeight, HIGHEST));
+    if (this.tabEnds(side).most - y <= Math.abs(y - this.tabAt(side))) conf.bar_away_y = TAB_END;
+    this.placeTab(true);
   }
   placeTab(moving) {
     const side = this.away(), h = window.innerHeight;

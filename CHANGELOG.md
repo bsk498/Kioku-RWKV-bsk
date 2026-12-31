@@ -3,6 +3,19 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -134 (2026-12-30)
+
+### Changed
+
+- **Remaining Time:** swiped off the screen from the bottom, its box leaves the arrow at the bottom as well, where the box's lower end
+  was. Until now the arrow was level with the box's middle, as it still is for a box higher up. A tap on it puts the box back where it was.
+- The arrow can be dragged down to the bottom on a screen of any height and stays there when the phone is turned.
+
+### Fixed
+
+- With the phone on its side, a box that is part of the answer bar can be flicked off the screen at either side, as it can upright.
+- Pulled back in from the left edge within three seconds of being swiped off, the box stayed away.
+
 ## -133 (2026-12-30)
 
 ### Added

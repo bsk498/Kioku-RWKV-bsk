@@ -9,6 +9,16 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-134 · December 30",
+        [
+            (
+                "Remaining Time",
+                "Swipe its box off the screen from the bottom, and the arrow waits at the bottom too. A tap on it puts "
+                "the box back where it was. With the phone on its side, a flick takes the box off at either edge.",
+            ),
+        ],
+    ),
+    (
         "-133 · December 30",
         [
             (

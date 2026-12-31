@@ -148,7 +148,7 @@ me._away = lambda text: kind._away(me, text)
 me._away("left:40")
 check("swiped off: kept, nothing drawn again", (saved["bar_away"], saved["bar_away_y"], drawn) == ("left", 40, []), saved)
 me._away("up:400")
-check("nonsense: on the screen, within bounds", (saved["bar_away"], saved["bar_away_y"], drawn) == ("", 95, [1]))
+check("nonsense: on the screen, within bounds", (saved["bar_away"], saved["bar_away_y"], drawn) == ("", 100, [1]))
 me._away(":40")
 check("back: drawn at once, the tab's height kept", (saved["bar_away"], saved["bar_away_y"], drawn) == ("", 40, [1, 1]))
 
@@ -164,7 +164,7 @@ check("away: the estimate goes on without today's reads, the page gets no number
 
 # a swipe back that begins on the tab
 mw = env.mw
-page = types.SimpleNamespace(height=lambda: 800, mapFromGlobal=lambda p: p)
+page = types.SimpleNamespace(height=lambda: 800, mapFromGlobal=lambda p: p, eval=lambda js: None)
 stand = types.SimpleNamespace(state="review", web=page, mapToGlobal=lambda p: QPointF(p), moveToState=lambda s: told.append(s))
 rt = types.SimpleNamespace(config=rtconf, addon=me)
 with mock.patch.object(aqt, "mw", stand), mock.patch.object(rtbox, "addon", lambda: rt), \

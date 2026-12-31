@@ -76,10 +76,15 @@ def joins() -> bool:
 # --- its style in the card's page -------------------------------------------------------------------
 
 
+# A page that doesn't run on behind the bars ends over the screen's round corner, at the answer bar or iOS's own strip:
+# the box's arrow may go down to its end (bar-place.js). For a page that does, floating.js says how far it reaches.
+PAGE_ENDS = "html:not(.kc-float) { --kc-out-b: 40px !important; }"  # (floating.js leaves its own on the page)
+
+
 def css() -> str:
     if not on("enabled"):
         return ""
-    return _look_css() + ("" if on("rt_button") else ".rt-bar .rt-btn { display: none !important; }")
+    return PAGE_ENDS + _look_css() + ("" if on("rt_button") else ".rt-bar .rt-btn { display: none !important; }")
 
 
 def _look_css() -> str:
@@ -230,6 +235,7 @@ def pulled_in(x: float, y: float) -> bool:
     at = getattr(rt.addon, "tab_y", None)
     if x < 0 or abs(here.y() - mw.web.height() * (conf["bar_away_y"] if at is None else at) / 100) > TAB_REACH:
         return False
+    mw.web.eval("window.rtBar && rtBar.calledBack && rtBar.calledBack();")
     rt.addon._away("")
     return True
 

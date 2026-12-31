@@ -114,7 +114,7 @@ class Drag {
   // The side it leaves the screen by, or "". Thrown across to a side it docks there, so a throw counts only at the side
   // it sat at. Pushed out by half its width it leaves anyway; not a line, which is dragged sideways to become a stack.
   thrownTo(held) {
-    const FAST = 0.4, SAT_AT = 24, OUT = 12;  // px a ms; px from the side; px over the edge
+    const FAST = 0.4, SAT_AT = 40, OUT = 12;  // px a ms; px from the side (a part of the answer bar: 32); px over the edge
     const { conf, el, place } = this.bar;
     if (!conf.bar_tuck) return "";
     const room = place.room(), left = held.x - held.dx, sat = held.fromX - held.dx;
@@ -133,12 +133,22 @@ class Drag {
     if (last.length < 2 || to[0] - from[0] <= 16) return [0, 0];  // it takes more than one frame to have a speed
     return [(to[1] - from[1]) / (now - from[0]), (to[2] - from[2]) / (now - from[0])];
   }
+  // The tab is level with the middle of where the bar was; for one at the bottom of the page it is at the bottom too.
   throwOut(side, held) {
     const middle = Math.round(100 * (held.y - held.dy + held.h / 2) / window.innerHeight);
+    const height = this.atBottom(held) ? TAB_END : between(LOWEST, middle, HIGHEST);
     this.bar.slide(side, "out", () => {
       this.release();
-      this.bar.tab.tuck(side, between(LOWEST, middle, HIGHEST));
+      this.bar.tab.tuck(side, height);
     });
+  }
+  // let go at the bottom, or thrown from there: a thumb's swipe to the side goes up a little
+  atBottom(held) {
+    const NEAR = 24, DRIFT = 72;  // px from the page's end
+    const { place } = this.bar, under = (y) => window.innerHeight - (y - held.dy + held.h);
+    // (a stack of a line or two ends a little higher on a tall page: its middle is no lower than HIGHEST)
+    const sat = under(held.fromY) < NEAR || (place.stacked() && place.height() >= HIGHEST);
+    return under(held.y) < NEAR || (sat && under(held.y) < Math.max(DRIFT, held.h / 2));
   }
 }
 
@@ -217,11 +227,11 @@ class Tab {
     this.held = null;
     if (e.touches && e.touches.length > 1) return;
     const [x, y] = pointOf(e);
-    this.held = { x: x, y: y, at: this.bar.conf.bar_away_y, moved: false };
+    this.held = { x: x, y: y, at: this.bar.place.tabAt(this.bar.place.away()), moved: false };
     e.stopPropagation();
   }
   move(e) {
-    const held = this.held, conf = this.bar.conf;
+    const held = this.held, place = this.bar.place;
     if (!held) return;
     const [x, y] = pointOf(e), dx = x - held.x, dy = y - held.y;
     e.preventDefault();
@@ -230,13 +240,12 @@ class Tab {
       if (Math.abs(dx) + Math.abs(dy) < DRAG_FROM) return;
       if (Math.abs(dx) >= Math.abs(dy)) {  // pulled in, or further out, which does nothing
         this.held = null;
-        if ((dx > 0) === (this.bar.place.away() === "left")) this.untuck();
+        if ((dx > 0) === (place.away() === "left")) this.untuck();
         return;
       }
       held.moved = true;
     }
-    conf.bar_away_y = Math.round(between(LOWEST, held.at + 100 * dy / window.innerHeight, HIGHEST));
-    this.bar.place.placeTab(true);
+    place.moveTab(held.at + dy);
   }
   end(e) {
     const held = this.held;
@@ -251,9 +260,7 @@ class Tab {
   keep(side) {
     const { conf, place } = this.bar;
     conf.bar_away = side;
-    if (side && window.innerHeight) {  // the height it is drawn at
-      conf.bar_away_y = Math.round(100 * place.tabAt(side) / window.innerHeight);
-    }
+    if (side && window.innerHeight) conf.bar_away_y = place.tabHeight(side);
     this.kept = { side: side, y: conf.bar_away_y, until: Date.now() + HOLD_MS };
     place.tabSaid = "";
     tell("away:" + side + ":" + conf.bar_away_y);

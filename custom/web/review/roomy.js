@@ -3,7 +3,7 @@
 (function () {
   if (window.kcBars) { return; }
   var c = {top: false, bottom: false, mode: "off"}, s = null, hint = null;
-  var TAPPED = "a, button, input, textarea, select, audio, video, [onclick], [role=button]";
+  var TAPPED = "a, button, input, textarea, select, audio, video, [onclick], [role=button], .rt-tab";
   window.kcBars = function (n) {
     c = n;
     if (!hint && n.top) {

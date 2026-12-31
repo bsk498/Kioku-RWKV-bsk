@@ -69,9 +69,10 @@ class Bar {
     this.stopTick();
   }
 
-  // ---- what Kioku's kit calls, when the phone is turned
+  // ---- what Kioku's kit calls: the phone is turned; a swipe from the screen's edge calls the bar back
   turned() { this.replace(); }
   turning() { return !!this.turn; }
+  calledBack() { if (this.tab) this.tab.kept = null; }  // (kept since it went off, against updates made before that)
 
   take(data, conf) {
     if (!this.el) this.build();

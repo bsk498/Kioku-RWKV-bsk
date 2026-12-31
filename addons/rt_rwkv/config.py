@@ -80,7 +80,7 @@ _LIMITS = {
     "column_vertical_landscape": (5, 95),
     "bar_x": (0, 100),
     "bar_x_landscape": (0, 100),
-    "bar_away_y": (5, 95),
+    "bar_away_y": (5, 100),  # (100: as far down as the arrow goes)
     "daily_goal_minutes": (0, 1440),
     "break_reminder_minutes": (0, 600),
 }
