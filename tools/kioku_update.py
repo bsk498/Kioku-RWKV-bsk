@@ -65,8 +65,8 @@ SCREENSHOTS = ("decks", "card", "settings", "session", "calibration", "decks-dar
 KIT_PATHS = ("custom", "addons", "native", "appicons", "patch_ipa.py", os.path.join("tools", "ipa"))
 # these have to pass whatever the build before did: the app's start, RWKV's saved state, the answer bar, this tool
 ESSENTIAL = ("t127_core", "t32_real", "t32_apply", "t32_typed", "t40", "t41", "t42")
-TEST_LIMIT = 5 * 60  # seconds for one test (the longest takes 1 to 2 minutes)
-TEST_TOTAL = 25 * 60  # for all of them (some 10 minutes on GitHub)
+TEST_LIMIT = 10 * 60  # seconds for one test (the longest takes 5 minutes: some wait by the real clock)
+TEST_TOTAL = 25 * 60  # for all of them (not quite 20 minutes on GitHub)
 OLDER_TOTAL = 10 * 60  # for those tried again with the build before
 
 

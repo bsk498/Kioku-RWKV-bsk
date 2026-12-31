@@ -79,7 +79,7 @@ jobs:
           python -m pip install -q -r test/requirements.txt
           python -m playwright install --with-deps --only-shell chromium
 
-      # some 10 minutes; the tool stops a test that hangs, and gives up on the rest long before this limit
+      # not quite 20 minutes; the tool stops a test that hangs, and gives up on the rest long before this limit
       - name: Test against the new build's Anki code
         id: test
         if: steps.check.outputs.build == 'yes'
