@@ -67,6 +67,8 @@ _OWN = {
     "Phone Layout…": "sliders",
     "Settings…": "sliders",
     "Review Settings…": "gear",
+    "Unmark Note": "star",
+    "Edit Previous Card": "pencil",
 }
 # Anki's rows, by the names of their translations
 _ANKI = {
@@ -322,6 +324,18 @@ def _pencil(p: QPainter) -> None:
     p.drawRoundedRect(QRectF(-2.6, -8.6, 5.2, 13.2), 1.2, 1.2)
     _shape(p, (-2.6, 4.6), (0, 8.8), (2.6, 4.6))
     _line(p, -2.6, -5.6, 2.6, -5.6)
+
+
+@_symbol("flag")
+def _flag(p: QPainter) -> None:
+    _line(p, -6.2, -8.4, -6.2, 8.8)
+    p.setBrush(p.pen().color())
+    cloth = QPainterPath(QPointF(-6.2, -7.6))
+    cloth.cubicTo(-2.4, -9.6, 0.6, -5.4, 7.2, -7.4)
+    cloth.lineTo(7.2, 1.6)
+    cloth.cubicTo(0.6, 3.6, -2.4, -0.6, -6.2, 1.4)
+    cloth.closeSubpath()
+    p.drawPath(cloth)
 
 
 @_symbol("share")

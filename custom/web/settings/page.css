@@ -54,7 +54,7 @@ h2 { font-size: var(--t17); font-weight: 600; color: var(--sub); padding: 22px 1
 .nav { flex-wrap: nowrap; }
 .s { font-size: var(--t15); color: var(--sub); margin-top: 1px; } .two .s { font-size: var(--t13); }
 .nav.two, .row.two { padding-top: 10px; padding-bottom: 10px; }
-.v { color: var(--sub); text-align: right; max-width: 100%; }
+.v { color: var(--sub); text-align: right; max-width: 100%; } .v.bad { color: var(--danger); }
 .row.act { color: var(--accent); } .row.act.danger { color: var(--danger); }
 .row.say .t { font-size: var(--t13); color: var(--sub); } .wait .t { color: var(--sub); }
 .badge { width: 30px; height: 30px; flex: none; margin-right: 6px; }

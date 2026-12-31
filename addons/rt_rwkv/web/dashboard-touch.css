@@ -11,3 +11,9 @@ main { padding-bottom:calc(28px + var(--kioku-safe-bottom, 0px)) !important;
        padding-right:calc(16px + var(--kioku-safe-right, 0px)) !important; }
 /* as high as a finger needs, at any width */
 .btn, .seg { min-height:36px; box-sizing:border-box; padding-top:0; padding-bottom:0; }
+/* (the dashboard's px are 0.85 points at the usual Text Size: 52 of them are iOS's 44) */
+.seg, .more .btn { position:relative; }
+.seg::after, .more .btn::after { content:""; position:absolute; inset:-8px 0; }
+.rows:not(.split) td { height:52px; box-sizing:border-box; }
+.rows.split tr.name td { padding-top:10px; }
+.rows.split tr:not(.name) td { padding-top:3px; padding-bottom:10px; }

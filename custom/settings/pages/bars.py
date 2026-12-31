@@ -64,7 +64,7 @@ def _shown(page: Any, phone: Any) -> None:
     )
     _size(card, phone, "timer_size", *barsettings.SIZE_ROWS["Show"]["timer_size"])
     phone.switch(card, "review_progress", "Session Progress")
-    phone.switch(card, "undo_toast", "Undo After Answering")
+    phone.switch(card, "undo_toast", "Undo and Edit After Answering")
 
 
 def _timebox(page: Any, phone: Any) -> None:

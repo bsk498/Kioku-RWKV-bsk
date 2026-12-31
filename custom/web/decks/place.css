@@ -1,0 +1,5 @@
+/* Back on the deck list (place.js): nothing is drawn before it is where it was, and the row of the deck just left has the shade of
+   a finger on it for a moment. */
+html.kc-wait-place body { clip-path: inset(100%); }  /* (visibility or "body > *" would style every row a second time) */
+html body tr.deck.kc-lit td { background-color: var(--kc-press) !important; }
+html body tr.deck.kc-lit.kc-unlit td { background-color: transparent !important; transition: background-color .8s ease; }

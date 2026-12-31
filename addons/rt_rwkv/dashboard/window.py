@@ -21,7 +21,7 @@ from ..device import TOUCH
 from ..files import WEB
 from ..formats import esc
 from ..tasks import in_background, log
-from . import accuracy_tab, charts, days_tab, hours_tab, page, resets, rwkv_tab, session_tab, speed_tab
+from . import accuracy_tab, cards_part, charts, days_tab, hours_tab, page, resets, rwkv_tab, session_tab, speed_tab
 from .page import Tab
 from .parts import empty
 
@@ -49,7 +49,7 @@ TABS = [
         background=True,
         short="Hours",
     ),
-    Tab("speed", "Speed", speed_tab.html, lambda d: (d.mw.col, d.ranges["speed"]), background=True),
+    Tab("speed", "Speed", speed_tab.html, lambda d: (d.mw.col, d.ranges["speed"], d.speed), background=True),
     Tab("accuracy", "Accuracy", accuracy_tab.html, lambda d: (d,)),
     Tab(
         "rwkv",
@@ -84,6 +84,7 @@ class Dashboard:
         self.panel = None
         self.tab = "session"
         self.ranges = {"days": 30, "hours": 90, "speed": 30}
+        self.speed = speed_tab.View()
         self.today: tuple[float, int] | None = None  # session_tab.read_today
         self._nav_height = 52
         self._built: set[str] = set()  # tabs whose content is on the page, or on its way there
@@ -92,6 +93,9 @@ class Dashboard:
             "size": self._measured,
             "tab": self._tab_opened,
             "range": self._range_picked,
+            "decksby": self._decks_sorted,
+            "morecards": lambda: cards_part.show_all(self),
+            "browse": self._browse,
             "opensettings": lambda: self.open_settings(),
             "retrain": self._retrain,
             "reset": lambda: self.tracker.reset(),
@@ -142,6 +146,7 @@ class Dashboard:
 
         dialog, web = self.dialog, self.web
         self.dialog = self.web = self.panel = None
+        self.speed = speed_tab.View(self.speed.by)
         # each by itself: with no profile open the size can't be kept, and the view has to let go all the same
         for close in (lambda: saveGeom(dialog, GEOMETRY), lambda: web.cleanup()):
             try:
@@ -317,6 +322,17 @@ class Dashboard:
     def _range_picked(self, tab: str, days: str) -> None:
         self.ranges[tab] = int(days)
         self._fill(tab)
+
+    def _decks_sorted(self, by: str) -> None:
+        """On the page they are already."""
+        self.speed.by = by
+
+    def _browse(self, card: str) -> None:
+        """Over this window, which is there again once Browse is closed."""
+        import aqt
+
+        if self.mw.col is not None:
+            aqt.dialogs.open("Browser", self.mw, search=(f"cid:{int(card)}",))
 
     def _retrain(self) -> None:
         self.est.trainer.retrain(force=True, on_done=lambda _model: self.rebuild("accuracy"))

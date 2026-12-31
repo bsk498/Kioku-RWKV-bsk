@@ -101,6 +101,8 @@ LIVE_GESTURES = frozenset(
         "swipes",
         "swipe_left",
         "swipe_right",
+        "swipe_grade",
+        "edge_back",
         "tools_overlay",
         "tools_position",
     }
@@ -118,6 +120,8 @@ DECK_PAGES = frozenset(
         "deck_hold",
         "deck_sheet",
         "deck_drag",
+        "deck_search",
+        "due_only",  # (Reset All, and an undo of it: else it is tapped on the page itself)
         "crisp_counts",
         "page_moves",
         "ios_pages",

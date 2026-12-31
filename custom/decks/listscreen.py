@@ -11,7 +11,7 @@ import time
 from typing import Any
 
 from ..core import guard, patch
-from . import covers, deckread, inplace
+from . import covers, deckfind, deckread, inplace
 from .deckfacts import enabled, facts, last_counts
 from .pageparts import LIST, is_heat, is_scripted, pieces
 
@@ -112,6 +112,7 @@ def _patch() -> None:
         if inplace.on_screen(LIST):
             inplace.view.shown.stale = True  # type: ignore[union-attr]
         plain(self)
+        deckfind.counted(self)
 
     @patch.around(module, "set_current_deck")
     def set_current_deck(plain: Any, *, deck_id: Any, **more: Any) -> Any:

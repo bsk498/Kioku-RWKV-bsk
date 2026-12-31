@@ -127,7 +127,7 @@ var kinds = {
   },
   val: function () {
     var e = el('span', 'v'), c = { e: e, sent: 0 };
-    c.set = function (d) { c.d = d; e.textContent = d.t; };
+    c.set = function (d) { c.d = d; e.textContent = d.t; flag(e, 'bad', d.bad); };
     return c;
   }
 };

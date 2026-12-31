@@ -437,7 +437,7 @@ card_page.js.clear()
 undotoast._up = False
 undotoast._hide()
 check("no capsule shown: the page isn't told to put it away", card_page.js == [], card_page.js)
-undotoast._answered(rev, None, 3)
+undotoast._answered(rev, types.SimpleNamespace(id=1), 3)
 undotoast._hide()
 undotoast._hide()
 check("one shown: told once, however long ago it was", [("Hide" in js) for js in card_page.js] == [False, True], card_page.js)

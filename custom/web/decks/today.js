@@ -23,6 +23,7 @@
       learn += num(rows[i], "learn-count");
       fresh += num(rows[i], "new-count");
     }
+    if (window.kcCounting && !(due + learn + fresh)) { waiting = true; }  // (deckfind.py: the last counts' zeros)
     var card = document.getElementById("kc-today");
     if (!card) {
       card = document.createElement("div");

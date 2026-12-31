@@ -4,8 +4,9 @@ The same pages, links and counts, by Anki's own markup and handlers, in the kit'
 
 - The deck list (web/decks/decklist.css and .js) is one inset, grouped card: rows of 50 px with hairlines, a tap
   anywhere on one opens its deck, a chevron turns down when a deck is open, ⋯ at the end of every row has the deck's
-  options, which a hold opens too (hold.js). Over it the counts of today in one card (`today_card`, today.js); pulled
-  down it syncs (`pull_sync`, pull.js).
+  options, which a hold opens too (hold.js). Over it a field that finds a deck and Due Only (`deck_search`,
+  deckfind.py), and the counts of today in one card (`today_card`, today.js); pulled down it syncs (`pull_sync`,
+  pull.js). Come back to, it is where it was (keepplace.py).
 - A deck's page (deckpage.css and .js): its name as a large title under its parents', the counts as the rows of a card,
   Study Now as wide as that.
 - Both have the links of Anki's bottom bar at their end when that is closed (capsules.py), and the background, spacing
@@ -27,7 +28,7 @@ from typing import Any
 from ..bars import accent
 from ..config import on
 from ..core import assets, pages
-from . import capsules, deckskin, tablename
+from . import capsules, deckfind, deckskin, keepplace, tablename
 
 logger = logging.getLogger(__name__)
 
@@ -130,7 +131,7 @@ def _no_dragging(content: Any) -> None:
     content.body = NO_DRAGGING + content.body
 
 
-def _deck_list(content: Any, _browser: Any) -> None:
+def _deck_list(content: Any, browser: Any) -> None:
     if not active():
         return
     from . import deckmenu
@@ -140,6 +141,7 @@ def _deck_list(content: Any, _browser: Any) -> None:
         _icons(*_greys()),
         assets.load("decks/decklist.css"),
         assets.load("decks/hold.css"),
+        assets.load("decks/place.css"),
     ]
     js = [
         assets.load("decks/decklist.js"),
@@ -152,6 +154,8 @@ def _deck_list(content: Any, _browser: Any) -> None:
             content.body = content.body.replace(tablename.NAMED, TODAY + tablename.NAMED, 1)
         css.append(assets.load("decks/today.css"))
         js.append(assets.load("decks/today.js"))
+    if named and deckfind.wanted():  # (after the Today card: it stands over it)
+        deckfind.put(content, browser, css, js)
     if on("pull_sync"):
         css.append(assets.load("decks/pull.css"))
         js.append(assets.load("decks/pull.js"))
@@ -160,7 +164,8 @@ def _deck_list(content: Any, _browser: Any) -> None:
         js.append(capsules.script())
         content.body += capsules.row(capsules.for_list())
     head = _head("DeckBrowser", css, js)
-    content.head += head if named else tablename.without(head)
+    content.head += (head if named else tablename.without(head)) + keepplace.head(content, browser)
+    content.body += keepplace.foot()  # (last: nothing after it changes how high the page is)
 
 
 # --- a deck's page, and both -----------------------------------------------------------------------------------

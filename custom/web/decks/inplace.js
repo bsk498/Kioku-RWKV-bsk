@@ -1,5 +1,6 @@
 // The page on the screen made into another one of the same kind, part by part (inplace.py; pageparts.py says what p holds).
-// kcMark, kcTidy, kcToday and kcShut are what decklist.js, deckpage.js, today.js and deckmenu.js do to a page's rows as it opens.
+// kcMark, kcSift, kcTidy, kcToday and kcShut are what decklist.js, dueonly.js, deckpage.js, today.js and deckmenu.js do to a page's
+// rows as it opens; kcRoom takes away the room place.js left for what comes under them.
 (function (p) {
   function no(why) { pycmd("kcplace:" + why + ":" + p.page); }
   if (p.page && window.kcPage !== p.page) { return no("late"); }  // (another page, still or already)
@@ -20,6 +21,8 @@
   function rows() {  // the deck list's; false: they aren't the ones that were sent
     var there = Array.prototype.slice.call(table.querySelectorAll("tr.deck")), i;
     if (there.length !== p.n) { return false; }
+    // (place.js: Due Only may hide some of them, or show others, over those in view)
+    var back = window.kcHold && document.documentElement.classList.contains("kc-due-only") && window.kcHold(), moved = [];
     (p.swap || []).forEach(function (s) {
       var row = made(s[1]).firstElementChild;
       there[s[0]].replaceWith(row);
@@ -34,7 +37,7 @@
     });
     if (p.cut) {
       var next = there[p.cut[0] + p.cut[1]] || there[there.length - 1].nextSibling, body = there[0].parentNode;
-      for (i = 0; i < p.cut[1]; i++) { there[p.cut[0] + i].remove(); }
+      for (i = 0; i < p.cut[1]; i++) { moved.push(there[p.cut[0] + i].id); there[p.cut[0] + i].remove(); }
       body.insertBefore(made(p.cut[2]), next);
     }
     if (p.current !== undefined) {
@@ -45,7 +48,9 @@
       if (window.kcMark) { window.kcMark(); }
       if (window.jQuery && window.jQuery.ui && window.init) { window.init(); }  // (a tablet's: decks dragged with a pointer)
     }
+    if (window.kcSift) { window.kcSift(); }
     if (window.kcToday) { window.kcToday(); }
+    if (back) { back(false, moved); }
     return true;
   }
 
@@ -115,6 +120,7 @@
   } else if (p.rows !== undefined) { counts(); }
   if (p.acts !== undefined && !capsules()) { return no("capsules"); }
   if (p.under && !under()) { return no("under"); }
+  if (window.kcRoom) { (window.kcScripts || Promise.resolve()).then(function () { setTimeout(window.kcRoom, 400); }); }
   if (p.late && document.body.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     late.forEach(function (x) { x.animate([{opacity: 0}, {opacity: 1}], {duration: 160, easing: "ease-out"}); });
   }

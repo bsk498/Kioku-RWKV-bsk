@@ -12,8 +12,60 @@ function rtTab(name) {
 
 function rtSet(id, html) {
   var el = document.getElementById(id);
-  if (el) el.innerHTML = html;
+  if (!el) return;
+  el.innerHTML = html;
+  if (el.querySelector('#speed-decks')) rtDecks();
 }
+
+/* The Speed tab's decks (decks_part.py): each row is there, and says which deck it is in and its place in either order.
+   It shows while the decks it is in are open. What was opened or closed stays so when the tab is built again. */
+var rtOpen = new Map(), rtWhole = new Set();  // by deck: opened or closed by hand; its long list shows whole
+
+function rtDecks() {
+  var table = document.getElementById('speed-decks');
+  var open = new Map([['', true]]), before = new Map(), most = new Map();
+  if (!table) return;
+  var rows = Array.from(table.tBodies);
+  rows.forEach(function (row) {
+    var d = row.dataset;
+    if (d.first && !rtWhole.has(d.in)) most.set(d.in, +d.first);
+  });
+  rows.forEach(function (row) {  // (a deck comes before what is in it)
+    var d = row.dataset, there = open.get(d.in);
+    if (d.first) {
+      there = there && most.has(d.in);
+    } else {
+      before.set(d.in, (before.get(d.in) || 0) + 1);
+      there = there && before.get(d.in) <= (most.get(d.in) || Infinity);
+      open.set(d.id, there && (rtOpen.has(d.id) ? rtOpen.get(d.id) : d.open === '1'));
+      if (d.open) row.querySelector('button').setAttribute('aria-expanded', open.get(d.id));
+    }
+    row.hidden = !there;
+  });
+}
+
+function rtDecksBy(order) {
+  var table = document.getElementById('speed-decks');
+  if (!table) return;
+  Array.from(table.tBodies).sort(function (a, b) { return a.dataset[order] - b.dataset[order]; })
+    .forEach(function (row) { table.appendChild(row); });
+  rtDecks();
+  pycmd('rt:decksby:' + order);
+}
+
+document.addEventListener('click', function (e) {
+  var row = e.target && e.target.closest ? e.target.closest('.rows tbody') : null, d = row && row.dataset;
+  if (!d) return;
+  if (d.card) {
+    pycmd('rt:browse:' + d.card);
+  } else if (d.open) {
+    rtOpen.set(d.id, row.querySelector('button').getAttribute('aria-expanded') !== 'true');
+    rtDecks();
+  } else if (d.first && e.target.closest('button')) {
+    rtWhole.add(d.in);
+    rtDecks();
+  }
+});
 
 /* A chart's values show on hover with a mouse. A tap or a click shows them in a small box, the only way to read
    them on a touch screen. */
@@ -76,7 +128,10 @@ function rtSet(id, html) {
 /* The range tapped is lit at once: its figures come once they are read */
 document.addEventListener('click', function (e) {
   var seg = e.target && e.target.closest ? e.target.closest('.seg') : null;
-  if (seg) seg.parentNode.querySelectorAll('.seg').forEach(function (b) { b.classList.toggle('on', b === seg); });
+  if (seg) seg.parentNode.querySelectorAll('.seg').forEach(function (b) {
+    b.classList.toggle('on', b === seg);
+    b.setAttribute('aria-pressed', b === seg);
+  });
 });
 
 /* How tall the tabs are (over the settings, which are the window's own controls, only they are left of the page), how

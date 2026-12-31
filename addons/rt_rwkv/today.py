@@ -177,8 +177,9 @@ def read_stats(col, since: int) -> tuple[float, int, float | None]:
 
 
 def read_streak(col, start_today: int) -> int:
-    """Consecutive study days ending today (or yesterday if not yet today). Each day is one indexed look-up that
-    stops at the first review found, instead of a read of every review of all that time."""
+    """Consecutive study days ending today (or yesterday if not yet today): days with an answer. What Set Due Date,
+    Forget and rescheduling write to the review log is none. Each day is one indexed look-up that stops at the first
+    answer found, instead of a read of every review of all that time."""
     oldest = (start_today - STREAK_DAYS * DAY) * 1000
 
     def studied(day: int) -> bool:
@@ -187,7 +188,9 @@ def read_streak(col, start_today: int) -> int:
         if end <= oldest:
             return False
         return (
-            col.db.scalar("select 1 from revlog where id >= ? and id < ? and id > ? limit 1", start, end, oldest)
+            col.db.scalar(
+                f"select 1 from revlog where id >= ? and id < ? and id > ? and {RATED_SQL} limit 1", start, end, oldest
+            )
             is not None
         )
 

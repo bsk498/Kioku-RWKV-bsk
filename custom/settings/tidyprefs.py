@@ -38,7 +38,7 @@ AUDIO = ("showPlayButtons", "interrupt_audio")
 TIMEBOX = ("label_30", "timeLimit")  # Answer Bar › Timebox
 COUNTS = "showProgress"  # Answer Bar › Due Counts
 SCALE = ("uiSizeLabel", "uiScale")  # Appearance › Text Size, which draws no stray lines (textsize.py)
-BACKUPS = ("minutes_between_backups", "label_7")  # Start and Sync › Back Up Every, or General (`battery`)
+BACKUPS = ("minutes_between_backups", "label_7")  # Start and Sync › Back Up Every (`battery`)
 
 NAMES = {
     "label_9": "Language",
@@ -80,7 +80,7 @@ TITLES = {
 }
 TEXTS = {
     "backup_explanation": "Older backups are removed over time to free up space.",
-    "openBackupFolder": "To restore a backup, choose File › Switch Profile.",
+    "openBackupFolder": "To restore or share a backup, go to Phone › Start and Sync.",
     "label_4": "Pictures and audio aren't included in these backups.",
 }
 # the rows of the sync server on Kioku's Advanced page that show while it runs
@@ -216,7 +216,10 @@ def _name(prefs: Any, form: Any) -> None:
         w = getattr(form, name, None)
         if w is not None and w.title():
             w.setTitle(text)
-    if onelist.wanted():  # (one row under a header of its own; Backups' header is over Back Up Every)
+    if onelist.wanted():  # (one row under a header of its own; Backups' header is over the kit's rows)
+        where = getattr(form, "openBackupFolder", None)
+        if where is not None:
+            where.setText("To restore or share a backup, choose Restore or Share above.")
         for name in ("generalGroup", "updatesGroup", "groupBox_8"):
             w = getattr(form, name, None)
             if w is not None:

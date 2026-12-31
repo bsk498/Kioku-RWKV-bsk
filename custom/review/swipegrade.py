@@ -8,7 +8,9 @@ as usual, without grades.
 
 The first swipe grades nothing: it asks whether swipes may (`swipe_grade_asked`), since the same swipe can also be set
 to go back to the decks. The grade goes through the same call as the buttons, so Undo, haptics and add-ons work as
-before.
+before. While this is on, a swipe to the right on the question shows the answer (gestures.swipe). A second one right
+behind it doesn't grade what nobody has read: it counts once the answer has been on the screen for a moment, and no
+swipe does that began before it was there.
 """
 
 from __future__ import annotations
@@ -63,8 +65,11 @@ def _ask() -> None:
     from aqt.utils import ask_user_dialog
 
     def chosen(button: int) -> None:
+        from ..input import gestures
+
         save({"swipe_grade_asked": True, "swipe_grade": button == 0})
         apply()
+        gestures.push_config()  # (Swipe Right goes by it)
 
     ask_user_dialog(
         "Grade cards by swiping?\n\nSwipe right for Good, further for Easy. Swipe left for Again, further "

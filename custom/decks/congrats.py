@@ -4,7 +4,8 @@ now.").
 Anki loads it by its address, so it isn't made by stdHtml and nothing that dresses pages (core/pages.py) sees it: a
 page loaded that way gets Anki's theme, and in the main window with a deck's page showing it is this one. It gets a
 deck page's background, inset, type and accent, the news in the middle under a mark as iOS shows an empty screen, and
-the deck page's capsules at its end when Anki's bottom bar is closed.
+the deck page's capsules at its end when Anki's bottom bar is closed. Over them is the button that goes on to the next
+deck (nextdeck.py).
 """
 
 from __future__ import annotations
@@ -15,18 +16,20 @@ from typing import Any
 from ..bars import accent
 from ..config import on
 from ..core import assets, guard, pages
-from . import capsules, deckskin, pagelook
+from . import capsules, deckskin, nextdeck, pagelook
 
 logger = logging.getLogger(__name__)
 
 
-def look(links: list[tuple[str, str]] | None) -> str:
-    """The page's look, and the capsules (None: Anki's own bar has the links)."""
+def look(links: list[tuple[str, str]] | None, following: str = "") -> str:
+    """The page's look, the capsules (None: Anki's own bar has the links), and the script of the button for the next
+    deck."""
     from ..bars import tabbar
 
     css = [
         assets.load("decks/colours.css"),
         assets.load("decks/congrats.css", FONT=pagelook.FONT),
+        nextdeck.css(),
         deckskin.glow_css(),
     ]
     if links is not None:
@@ -40,6 +43,7 @@ if (/\\/congrats$/.test(location.pathname) && !document.getElementById("kc-congr
     document.head.appendChild(style);
   }})();
   {capsules.late(links) if links is not None else ""}
+  {following}
   {tabbar.congrats_js()}
 }}
 """
@@ -54,7 +58,8 @@ def _styled(web: Any) -> None:
     mw = aqt.mw
     if mw is None or web is not getattr(mw, "web", None) or getattr(mw, "state", None) != "overview":
         return
-    web.eval(look(capsules.for_deck(mw.overview) if capsules.wanted("overview") else None))
+    links = capsules.for_deck(mw.overview) if capsules.wanted("overview") else None
+    web.eval(look(links, nextdeck.for_page()))
 
 
 def _made(_content: Any, context: Any) -> None:

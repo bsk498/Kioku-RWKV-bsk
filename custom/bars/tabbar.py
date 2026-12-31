@@ -50,6 +50,8 @@ SYMBOLS = {
 class _Title:
     name: str = ""  # of the page on the screen
     gone: bool = False  # its large title has scrolled away
+    list_gone: bool = False  # the deck list's has, or had when the list was left: it comes back there (keepplace.py)
+    opens: bool = False  # the page made last opens with it gone
     told: list[Any] | None = None  # what the top bar's page has (_now); None: nothing
 
 
@@ -165,6 +167,13 @@ def _title(name: str) -> str:
         return ""
 
 
+def _comes_scrolled(name: str) -> bool:
+    """The page for this screen opens where the last one was, which had its large title out of view."""
+    from ..decks import keepplace
+
+    return name == "DeckBrowser" and _s.list_gone and keepplace.returns()
+
+
 def _page_content(web_content: Any, context: Any) -> None:
     from ..decks import inplace
 
@@ -173,6 +182,7 @@ def _page_content(web_content: Any, context: Any) -> None:
     name = type(context).__name__
     title = _title(name)
     large = f'<h1 id="kc-large">{html.escape(title)}</h1>' if name == "DeckBrowser" else ""
+    scrolled = _s.opens = _comes_scrolled(name)
     web_content.head += (
         f'<style id="kc-tabs-style">{style()}</style>'
         f'<style id="kc-now-space">{_space_css()}</style>'  # (push_space tells the page of a new one)
@@ -182,9 +192,10 @@ def _page_content(web_content: Any, context: Any) -> None:
         + web_content.body
         + tabs_html()
         + f'<script id="kc-now-sync">kcNow={json.dumps(_sync_now())};</script>'
+        + ('<script id="kc-now-title">kcGone=true;</script>' if scrolled else "")  # (what the top bar shows by then)
         + f"<script>{_script(name, False)}</script>"
     )
-    _name(title, inplace.may_stay(inplace.LIST if name == "DeckBrowser" else inplace.DECK))
+    _name(title, inplace.may_stay(inplace.LIST if name == "DeckBrowser" else inplace.DECK), scrolled)
 
 
 def congrats_js() -> str:
@@ -235,15 +246,15 @@ def _tell_top() -> None:
     web.eval(f"window.kcBar && kcBar({', '.join(map(json.dumps, now))});")
 
 
-def _name(title: str, may_stay: bool = False) -> None:
-    """A page of these is being made: its name, and its large title in view again (a page that goes in place of the
-    one on the screen leaves it as far down as it was: `_loaded` when it didn't)."""
-    _s.name, _s.gone = title, _s.gone and may_stay
+def _name(title: str, may_stay: bool = False, scrolled: bool = False) -> None:
+    """A page of these is being made: its name, and its large title in view again, unless the page opens `scrolled` (a
+    page that goes in place of the one on the screen leaves it as far down as it was: `_loaded` when it didn't)."""
+    _s.name, _s.gone = title, _s.gone and may_stay or scrolled
     _tell_top()
 
 
 def _loaded() -> None:
-    _s.gone = False
+    _s.gone = _s.opens
     _tell_top()
 
 
@@ -252,7 +263,8 @@ def _state_changed(new: str, old: str) -> None:
     if new not in SCREENS:
         _s.gone = False
     elif new == "deckBrowser" != old:
-        _s.name, _s.gone = _title(SCREENS[new]), False  # (as its page, a moment later, says)
+        name = SCREENS[new]
+        _s.name, _s.gone = _title(name), _comes_scrolled(name)  # (as its page, a moment later, says)
     _tell_top()
 
 
@@ -260,9 +272,13 @@ def _heard(what: str, _context: Any) -> None:
     """From a page: "title:1", the large title has scrolled away (0: it is back); "tab:decks", a tap."""
     import aqt
 
+    from ..decks import deckfind
+
     what, _, value = what.partition(":")
     if what == "title":
         _s.gone = value == "1"
+        if aqt.mw.state == "deckBrowser" and not deckfind.searching():  # (that takes the title away: not for good)
+            _s.list_gone = _s.gone
         _tell_top()
     elif what == "tab":
         toolbar = aqt.mw.toolbar

@@ -25,8 +25,8 @@
   }
   function hide() { if (tag) { tag.style.opacity = "0"; tag.dataset.state = ""; } }
   document.addEventListener("touchstart", function (e) {
-    // (not under a deck's sheet or menu, which is dragged down to close it)
-    var over = e.target.closest && e.target.closest("#kd-over, #kd-swipe");
+    // (not under a deck's sheet or menu, which is dragged down to close it, nor while a deck is searched for, which ends so)
+    var over = e.target.closest && e.target.closest("#kd-over, #kd-swipe, .kc-finding");
     start = (!busy && !over && e.touches.length === 1 && (document.scrollingElement || document.body).scrollTop <= 0)
       ? e.touches[0].clientY : null;
     pulled = 0;

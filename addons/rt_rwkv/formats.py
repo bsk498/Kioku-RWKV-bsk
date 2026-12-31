@@ -13,13 +13,15 @@ def esc(text) -> str:
     return html.escape(str(text), quote=True)
 
 
-def duration(seconds: float | None) -> str:
-    """ "45s", "12m", "1h 05m" """
+def duration(seconds: float | None, exact: bool = False) -> str:
+    """ "45s", "12m", "1h 05m". exact: "12m 08s", where a few minutes are much."""
     if seconds is None:
         return NONE
     seconds = max(0.0, float(seconds))
     if seconds < 60:
         return f"{round(seconds)}s"
+    if exact and round(seconds) < 3600:
+        return "{}m {:02d}s".format(*divmod(round(seconds), 60))
     if seconds < 3600:
         return f"{round(seconds / 60)}m"
     h, m = divmod(round(seconds / 60), 60)

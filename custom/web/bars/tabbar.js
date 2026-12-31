@@ -15,7 +15,7 @@
   function scrolled() {
     var e = el(), y = e.scrollTop, d = y - last, end = e.scrollHeight - e.clientHeight;
     last = y;
-    if (y < 0 || y > end) { return; }  // (the rubber band at either end)
+    if (y < 0 || y > end || y > 16 && y === window.kcAt) { return; }  // (the rubber band at either end; put there by place.js)
     run = (d > 0) === (run > 0) ? run + d : d;
     var now = y < 16 || run < -20 ? false : run > 20 ? true : mini;
     if (now !== mini) { mini = now; root.classList.toggle("kc-mini", now); }
@@ -39,8 +39,9 @@
       pycmd("kcnb:tab:" + a.getAttribute("data-tab"));
     });
     var title = document.getElementById("kc-large") || document.querySelector("center > h3, .congrats h1");
+    last = window.kcAt || 0;  // (place.js: a page that opens where it was hasn't been scrolled)
     if (title && window.IntersectionObserver) {
-      var gone = false;
+      var gone = !!window.kcGone;  // (what Python takes it to be)
       new IntersectionObserver(function (seen) {
         var now = !seen[seen.length - 1].isIntersecting;
         if (now !== gone) { gone = now; pycmd("kcnb:title:" + (now ? 1 : 0)); }

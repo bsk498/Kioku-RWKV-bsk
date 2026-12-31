@@ -76,13 +76,19 @@ def button(label: str, message: str, tip: str = "") -> str:
     return f'<button class="btn" onclick="pycmd(\'{message}\')"{title}>{esc(label)}</button>'
 
 
-def range_picker(tab: str, current: int, options: Sequence[int] = (30, 90, 365)) -> str:
-    """How many days the tab looks back."""
+def segments(options: Iterable[tuple[str, str, bool]]) -> str:
+    """One of a few, as the range is chosen: (its name, what a tap does in the page's script, whether it is on)."""
     buttons = "".join(
-        f'<button class="seg{" on" if o == current else ""}" onclick="pycmd(\'rt:range:{tab}:{o}\')">{o}d</button>'
-        for o in options
+        f'<button class="seg{" on" if on else ""}" aria-pressed="{str(on).lower()}" onclick="{action}">{esc(name)}'
+        "</button>"
+        for name, action, on in options
     )
     return f'<div class="segs">{buttons}</div>'
+
+
+def range_picker(tab: str, current: int, options: Sequence[int] = (30, 90, 365)) -> str:
+    """How many days the tab looks back."""
+    return segments((f"{o}d", f"pycmd('rt:range:{tab}:{o}')", o == current) for o in options)
 
 
 def pill(text: str, tone: str = "") -> str:
@@ -103,6 +109,27 @@ def table(names: Sequence[str], rows: Iterable[Sequence[str]], words: int = 1, o
             out.append(f'<tr class="name {cls}"><td colspan="{len(names) - words}">{said}</td></tr>')
         out.append(_row("td", cells[words:] if split else cells, 1 if split else words, cls))
     return f'<table class="t">{"".join(out)}</table>'
+
+
+def grouped(
+    names: Sequence[str], rows: Iterable[tuple[str, Sequence[str]]], width: int, attributes: str = "", cls: str = ""
+) -> str:
+    """A table whose rows can be tapped, or hidden: each is a tbody. The first cell of a row is words, and stands over
+    the others where the card isn't wide. rows: (the tbody's attributes, its cells, or a single one that takes the
+    row). width: of the card inside, px. HTML."""
+    split = width < ROOMY
+    out = []
+    for own, cells in rows:
+        if len(cells) == 1:
+            made = f'<tr><td colspan="{len(names) - split}">{cells[0]}</td></tr>'
+        elif split:
+            made = f'<tr class="name"><td colspan="{len(names) - 1}">{cells[0]}</td></tr>{_row("td", cells[1:], 0)}'
+        else:
+            made = _row("td", cells, 1)
+        out.append(f"<tbody {own}>{made}</tbody>")
+    classes = " ".join(filter(None, ("t rows", "split" if split else "", cls)))
+    head = _row("th", names[1:] if split else names, 0 if split else 1)
+    return f'<table class="{classes}" {attributes}><thead>{head}</thead>{"".join(out)}</table>'
 
 
 def _row(tag: str, cells: Sequence[str], words: int, cls: str = "") -> str:

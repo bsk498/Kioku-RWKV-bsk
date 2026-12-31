@@ -49,6 +49,8 @@ isn't in `requirements.txt` or the workflow.
   it. `UI39_SCREEN=WxH` and `UI39_SAFE=top,bottom` make it another device.
 - `ui43.py`, `browse84.py`, `pages45.py`, `web94.py`: the same for Anki's windows, Browse, the review and deck pages in a
   browser, and Settings as a web page. `undo130.py`: that page beside a real collection, for Undo.
+- `board135.py`: Remaining Time's dashboard, its window and page beside a collection with some months of answers.
+- `main135.py`: Anki's own main window with Anki's own engine, for what closes the profile and opens it again.
 - `pictures.py`: the pictures of the README and the install page, in `docs/images`.
 - `screens84.py OUT`, `audit39.py OUT`, `ui43.py OUT light`: pictures of every screen. `audit44.py` and `t85_overlap.py` look for
   parts that overlap or are cut off.

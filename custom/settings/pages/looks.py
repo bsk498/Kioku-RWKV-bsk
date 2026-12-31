@@ -99,11 +99,13 @@ def decks(page: Any, phone: Any) -> None:
     card = page.section("List")
     phone.choice(card, "density", "Row Spacing", deckskin.DENSITY)
     phone.switch(card, "today_card", "Today at the Top")
+    phone.switch(card, "deck_search", "Search and Due Only")
     card = page.section("Actions")
     phone.switch(card, "deck_swipe", "Swipe a Deck")
     phone.switch(card, "deck_hold", "Hold a Deck")
     phone.switch(card, "deck_drag", "Drag a Deck onto Another")
     phone.switch(card, "deck_sheet", "Options in a Sheet")
+    phone.switch(card, "next_deck", "Next Deck When Finished")
     if sidebar.tablet():
         card = page.section("iPad")
         phone.switch(card, "side_by_side", "Decks Beside Cards")

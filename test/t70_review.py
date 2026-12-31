@@ -313,9 +313,9 @@ other = len(said) - once - again
 anki.lang.current_lang = real_lang
 undotoast.anki_text = real_tr
 undotoast._words.clear()
-check("Undo capsule: its names looked up once (4 buttons and Undo), then kept", once == 5 and again == 0,
+check("Undo capsule: its names looked up once (4 buttons, Undo and, since -135, Edit), then kept", once == 6 and again == 0,
       (once, again))
-check("... and again in another language", other == 5, other)
+check("... and again in another language", other == 6, other)
 
 # =============================================================================================
 # 2. the bar: its settings read once while a side is drawn, sent only when different

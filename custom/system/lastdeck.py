@@ -19,7 +19,8 @@ CHOICES = {"off": "Deck List", "page": "Last Deck", "cards": "Last Deck's Cards"
 SETTLE_MS = 150  # after the deck's page, before its cards
 
 _first = True  # the start's move to the deck list hasn't come yet
-_study = False  # the deck's page is to go on to its cards
+_study = False  # the deck's page that comes next is to go on to its cards
+_next = False  # ...which that deck has, as the finished deck's Next said
 
 
 def choice() -> str:
@@ -64,21 +65,36 @@ def _patch() -> None:
         return plain(self, state, *args)
 
 
+def on_to_cards() -> None:
+    """The deck's page asked for now goes on to its cards by itself (the finished deck's Next, nextdeck.py)."""
+    global _study, _next
+    _study = _next = True
+
+
 def _state(new: str, _old: str) -> None:
     global _study
     import aqt
 
-    if _study and new == "overview":
-        _study = False
+    study, _study = _study, False  # (another screen came instead: not from there)
+    if study and new == "overview":
         aqt.mw.progress.single_shot(SETTLE_MS, _cards)
 
 
 def _cards() -> None:
-    """Unless a sync's question or a tap elsewhere came first: then the deck's page is where to stay."""
+    """Unless a sync's question or a tap elsewhere came first: then the deck's page is where to stay.
+
+    Until RWKV has scored the deck its queue holds only what is due by date, which may be nothing. So after Next it
+    isn't asked: the review waits for RWKV, as after Study Now. Unless that deck, too, has shown its finished page."""
+    global _next
     import aqt
 
+    from ..decks.deckfacts import facts
+
+    known, _next = _next, False
     mw = aqt.mw
-    if mw.state == "overview" and mw.col is not None and any(mw.col.sched.counts()):
+    if mw.state != "overview" or mw.col is None:
+        return
+    if int(mw.col.decks.get_current_id()) not in facts.finished if known else any(mw.col.sched.counts()):
         mw.overview._linkHandler("study")
 
 

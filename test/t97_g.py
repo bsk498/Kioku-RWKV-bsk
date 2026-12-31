@@ -159,7 +159,7 @@ check("a hidden switch leaves no name behind", "Generate LaTeX images (security 
 check("nothing failed", not webprefs._s["failed"] and not b.host.web.errors, b.host.web.errors)
 
 # a tap saves at once, and once; the row says what it is now
-for page, title in (("Cards and Review", "Smaller Gaps in Cards"), ("Answer Bar", "Undo After Answering"), ("Appearance", "Animations")):
+for page, title in (("Cards and Review", "Smaller Gaps in Cards"), ("Answer Bar", "Undo and Edit After Answering"), ("Appearance", "Animations")):
     b.tap(page)
     now, rev = row(title)["c"][0]["v"], kc.config.revision
     finger(title, "set", not now)

@@ -3,6 +3,59 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -135 (2026-12-31)
+
+### Added
+
+- **Search Decks**, over the deck list: finds a deck by words of its name or its parents, in any order and without regard to
+  accents, also inside folded decks. Results show their counts, and a tap opens the deck.
+- **Due Only**, beside the search field, hides the decks with nothing to do today and is remembered. Settings › Decks › Search and
+  Due Only hides the line.
+- **Next deck:** the page of a finished deck has a button for the next one with cards due, which goes straight to its first card,
+  also with B on a controller. Settings › Decks › Next Deck When Finished turns it off.
+- **Edit Previous Card:** the capsule after an answer has Edit beside Undo, and the review's ⋯ › Card has Edit Previous Card. Both
+  open the answered card's note in Anki's Edit window. The grade stays, and Back returns to the card on the screen as it was; only
+  a card of the same note is drawn again, with the new text.
+- **Flags and Mark** in the menu of a held card: Anki's seven flags in one row, where a tap on the current one takes it off, and
+  Mark Note or Unmark Note. With VoiceOver on, and where the screen is too low, the flags are a list.
+- **Taps on the answer and swipes** can also be Red Flag, Mark Note, Edit Note, Bury Card, Replay Audio or Card Info, and swipes
+  Show Answer. None is set until you choose it, except Swipe Right (see Changed).
+- **Remaining Time:** the Speed tab shows Cards That Take the Most Time in the last 7, 30 or 90 days, ten or fifty of them, and
+  what share of the study time they took. A tap opens a card in Browse, and Back returns to the dashboard as it was.
+- **Backups in Settings › Sync and Backups:** when the last one was made and how large it is, in red with a short note when Kioku
+  skipped the last automatic one for lack of memory or when there has been none for days although there were changes that AnkiWeb
+  doesn't have either. Back Up Now makes one. A list of all of them shares one through iOS's share sheet or restores it in Anki's
+  own way, with a question that says which changes will be lost.
+- **Builds:** “Only build and test, publish nothing” in Run workflow, and a short result on the page of each run.
+
+### Changed
+
+- Coming back to the deck list, it opens where it was, with the deck just left in view. It starts at the top after a start of the
+  app, for another profile and when Decks is tapped on the list itself.
+- **A swipe to the right on the question shows the answer** while Swipe to Grade is on and nothing was chosen for Swipe Right. It
+  went to the deck list before, so that a second swipe made a moment late left the review. A second swipe right behind the one
+  that shows the answer grades nothing. A swipe from the left edge and the one on a deck's page still go back, and a choice made
+  in Settings stays.
+- The capsule after an answer stays while a finger is on it, and its buttons are 44 points high for the finger.
+- Undo After Answering in Settings › Answer Bar is now Undo and Edit After Answering, and Edit Current in the menu of a held card
+  is Edit Note.
+- **Remaining Time:** Decks by Study Time is now By Deck. Subdecks are added up into their top decks, a tap opens a deck to its
+  subdecks, and the list sorts by Time or by Weakest (lowest retention first, from 50 reviews on). It no longer stops at 12 decks,
+  and a card studied in a filtered deck counts for its own deck.
+- The dashboard's segmented controls have a larger touch area and tell VoiceOver which part is selected.
+- The deck list beside the cards on an iPad follows Due Only and brings a newly opened deck into view.
+- Back Up Every is with the backups in Start and Sync also when Settings isn't one list. It was in General.
+- **Builds:** GitHub runs all of the tests on a new build before the stores are offered it, not seven of them. One that fails is
+  tried with the build before as well, so that a real fault holds the update back and a hiccup of GitHub's machine doesn't.
+
+### Fixed
+
+- **Remaining Time's streak** counted days that held only Set Due Date, Forget or rescheduling. It counts days with an answer, so
+  the number can be lower than before.
+- RWKV Calibration no longer makes Review Heatmap read the whole review history again the next time it is shown.
+- VoiceOver reads the current value of a row in the plain Settings when the value has changed since the page was made.
+- Builds that were held back no longer push the last good ones out of the releases.
+
 ## -134 (2026-12-30)
 
 ### Changed

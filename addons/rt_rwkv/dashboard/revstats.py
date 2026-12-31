@@ -7,7 +7,7 @@ Anki's own, which stops at 60 seconds or what the deck's options say.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from ..revlog import KIND_SQL, RATED_SQL, REVIEW_LIKE_SQL, answer_kind, first_answers
 
@@ -16,6 +16,9 @@ CAP_MS = 60000
 DAY = 86400
 REVIEW = 1  # KIND_SQL's
 FEWEST_IN_HOUR = 20  # answers, and a hundredth of all of them, to say how an hour goes
+FEWEST_OF_CARD = 3  # answers, for a card to be among those that took the most time: one left open counts 60 s
+ENOUGH_REVIEWS = 50  # of a deck, to say its retention
+NO_SUBDECK = "Not in a Subdeck"
 
 
 def _since(col, days: int) -> int:
@@ -160,32 +163,89 @@ def distribution(col, days: int = 30, bin_s: int = 3) -> tuple[list[str], dict[s
 
 
 @dataclass
-class DeckTime:
-    name: str
+class CardTime:
+    id: int
     answers: int
     seconds: float
-    retention: float | None
+    again: int  # answers
 
 
-def by_deck(col, days: int = 30, top: int = 12) -> list[DeckTime]:
-    """The decks the most time went to."""
+@dataclass
+class DeckTime:
+    """A deck together with its subdecks."""
+
+    path: str  # its full name
+    name: str  # the last part of it
+    answers: int = 0
+    seconds: float = 0.0
+    reviews: int = 0
+    passed: int = 0
+    inside: list[DeckTime] = field(default_factory=list)
+
+    @property
+    def retention(self) -> float | None:
+        return _share(self.passed, self.reviews, ENOUGH_REVIEWS)
+
+    def add(self, answers: int, seconds: float, reviews: int, passed: int) -> None:
+        self.answers += answers
+        self.seconds += seconds
+        self.reviews += reviews
+        self.passed += passed
+
+
+@dataclass
+class Spent:
+    """Where the time went."""
+
+    seconds: float  # all of it, that of cards deleted since too
+    cards: list[CardTime]  # those that took the most, the first of them the most
+    decks: list[DeckTime]  # the top decks, the first the one that took the most
+
+
+def spent(col, days: int = 30, cards: int = 50) -> Spent:
+    """By card and by deck, from one pass over the review log. A card in a filtered deck is counted in its own deck."""
     rows = col.db.all(
-        "select c.did, sum(a.n), sum(a.ms), sum(a.reviews), sum(a.passed) from "
-        f"(select cid, count(*) n, sum(min(time, {CAP_MS})) ms, sum({REVIEW_LIKE_SQL}) reviews, "
+        "with a as (select cid, count() n, "
+        f"sum(min(time, {CAP_MS})) ms, sum(ease = 1) again, sum({REVIEW_LIKE_SQL}) reviews, "
         f"sum({REVIEW_LIKE_SQL} and ease > 1) passed from revlog "
-        f"where id > ? and {RATED_SQL} and time > 0 group by cid) a "
-        "join cards c on c.id = a.cid group by c.did order by sum(a.ms) desc limit ?",
+        f"where id > ? and {RATED_SQL} and time > 0 group by cid), "
+        "b as (select a.*, case when c.odid then c.odid else c.did end deck from a left join cards c on c.id = a.cid) "
+        "select 0, deck, sum(n), sum(ms), sum(again), sum(reviews), sum(passed) from b group by deck "
+        "union all select * from (select 1, cid, n, ms, again, reviews, passed from b "
+        "where deck is not null and n >= ? order by ms desc, cid limit ?)",
         _since(col, days),
-        top,
+        FEWEST_OF_CARD,
+        cards,
     )
-    return [
-        DeckTime(_deck_name(col, did), n, ms / 1000.0, _share(passed, reviews, 10))
-        for did, n, ms, reviews, passed in rows
-    ]
+    names = {int(d.id): d.name for d in col.decks.all_names_and_ids()}
+    by_name: dict[str, list] = {}
+    for _, did, n, ms, _, reviews, passed in (r for r in rows if r[0] == 0 and r[1] is not None):
+        by_name[names.get(did, str(did))] = [n, ms / 1000.0, reviews, passed]
+    return Spent(
+        seconds=sum(r[3] for r in rows if r[0] == 0) / 1000.0,
+        cards=[CardTime(cid, n, ms / 1000.0, again) for kind, cid, n, ms, again, _, _ in rows if kind],
+        decks=topics(by_name),
+    )
 
 
-def _deck_name(col, did: int) -> str:
-    try:
-        return col.decks.name(did)
-    except Exception:
-        return str(did)
+def topics(by_name: dict[str, list]) -> list[DeckTime]:
+    """The top decks with their subdecks in them and added up. by_name: what DeckTime.add takes, by a deck's full name,
+    of the cards in that deck itself. Of a deck with subdecks those have a row of their own among them (its path ends
+    in "::"), so that the rows add up."""
+    top = DeckTime("", "")
+    at = {"": top}
+    for path in sorted(by_name):
+        parts, above = path.split("::"), top
+        for i, name in enumerate(parts):
+            here = "::".join(parts[: i + 1])
+            if here not in at:
+                at[here] = DeckTime(here, name)
+                above.inside.append(at[here])
+            above = at[here]
+            above.add(*by_name[path])
+    for path, figures in by_name.items():
+        if at[path].inside:
+            at[path].inside.append(DeckTime(f"{path}::", NO_SUBDECK, *figures))
+    for deck in at.values():
+        deck.inside.sort(key=lambda d: (-d.seconds, d.name))
+    return top.inside

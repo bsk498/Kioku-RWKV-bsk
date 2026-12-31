@@ -144,15 +144,20 @@ class Decks(QListWidget):
         qconnect(self.itemClicked, clicked)
 
     def fill(self, rows: list[dict[str, Any]], current: int) -> None:
+        come = current != self.current
         self.current = current
-        where = self.verticalScrollBar().value()
+        where, here = self.verticalScrollBar().value(), None
         self.clear()
         for d in rows:
             item = QListWidgetItem()
             item.setData(DATA, d)
             item.setData(Qt.ItemDataRole.AccessibleTextRole, f"{d['name']}, {d['due']} due, {d['new']} new")
             self.addItem(item)
+            if d["id"] == current:
+                here = item
         self.verticalScrollBar().setValue(where)
+        if come and here is not None:  # another deck than before: in view, and else the list stays where it is
+            self.scrollToItem(here)
 
 
 class Dock(QDockWidget):

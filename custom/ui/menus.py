@@ -24,8 +24,9 @@ from aqt.qt import QAction, QMenu, QPoint, Qt, QTimer
 from ..config import on
 from ..core import patch
 from ..core.state import is_night, unmarked
-from . import menupanel, menuplace, menutouch, sheets
+from . import menupalette, menupanel, menuplace, menutouch, sheets
 from .look import NO_LIMIT, ROUND
+from .menupalette import Palette
 from .sheets import polish
 
 logger = logging.getLogger(__name__)
@@ -63,6 +64,7 @@ def show(
     - (text, function), then as far as needed: ticked (True, False or None), now, (from, to). now runs as the row is
       tapped, function once the menu is off the screen; the two colours make a square at the row's end;
     - (text, [items]): a list that opens in place of this one;
+    - a Palette (menupalette.py): choices side by side in one row;
     - None: a separator.
 
     back is what the Back row at the top runs, title names the list there. align_right: the menu's right edge at pos (a
@@ -91,9 +93,11 @@ class _List:
     def open(self, in_place: bool) -> None:
         """in_place: where another list was, at once (iOS swaps them, no fade)."""
         menu, kept = _menu_for(self.parent)
-        self._head(menu)
-        for item in _tidy(self.items):
-            self._add(menu, item)
+        items = _tidy(self.items)
+        self._fill(menu, items)
+        if any(isinstance(item, Palette) for item in items) and not menupalette.fits(menu):
+            menu.clear()
+            self._fill(menu, [item.as_list() if isinstance(item, Palette) else item for item in items])
         if any(a.isCheckable() for a in menu.actions()):
             menu.setProperty("kcChecks", True)  # room for the tick at the leading side
         menutouch.back(menu, self.back)
@@ -112,6 +116,11 @@ class _List:
             at = menuplace.place(menu, self.pos, self.align_right)
         menutouch.attach(menu)  # (here too: _opening leaves menus alone while every change of the kit's is off)
         menu.popup(at)
+
+    def _fill(self, menu: QMenu, items: list[Any]) -> None:
+        self._head(menu)
+        for item in items:
+            self._add(menu, item)
 
     def _head(self, menu: QMenu) -> None:
         back = self.back
@@ -145,6 +154,8 @@ class _List:
             row.triggered.connect(lambda _checked=False: _run(now, act))
             if colours:
                 menupanel.swatch(menu, row, colours)
+        elif isinstance(item, Palette):
+            item.put(menu, lambda run: _run(None, run))
         elif item.menu() is not None:
             row = menu.addAction(_no_mnemonic(item.text()) + "\t›")
             row.setEnabled(item.isEnabled())
@@ -160,7 +171,7 @@ def _tidy(items: list[Any]) -> list[Any]:
         if item is None or isinstance(item, QAction) and item.isSeparator():
             if out and out[-1] is not None:
                 out.append(None)
-        elif isinstance(item, tuple) or item.isVisible():
+        elif isinstance(item, (tuple, Palette)) or item.isVisible():
             out.append(item)
     while out and out[-1] is None:
         out.pop()

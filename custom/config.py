@@ -39,7 +39,7 @@ DEFAULTS: dict[str, Any] = {
     "color_good": "#5ea446",
     "color_easy": "#3f78e6",
     "review_progress": True,  # barsettings.py: the review's progress along the top of the bar
-    "undo_toast": True,  # undotoast.py: Undo for a moment after each answer
+    "undo_toast": True,  # undotoast.py: Undo and Edit for a moment after each answer
     # what is in it, and where (barlayout.py for the counts and the timer: above / left / right, the counts also top,
     # which is the top bar; "" is the bar style's own place)
     "strip_counts": True,  # the due counts, on the answer side too
@@ -112,7 +112,10 @@ DEFAULTS: dict[str, Any] = {
     "ios_pages": True,  # pagelook.py: both as iOS lists, and the system font on Anki's pages
     "in_place": True,  # inplace.py: both at once, then kept up to date in place
     "today_card": True,  # pagelook.py: Today at the top of the deck list: due, learning, new
+    "deck_search": True,  # deckfind.py: Search Decks and Due Only over the deck list
+    "due_only": False,  # deckfind.py: Due Only is on, as last tapped there
     "pull_sync": True,  # pagelook.py: pull the deck list down to sync
+    "next_deck": True,  # nextdeck.py: the finished deck's page offers the next one with cards due
     "density": "standard",  # deckskin.py: compact / standard / roomy rows
     "page_tint": "accent",  # deckskin.py: the color behind the decks (TINTS, OTHER_TINTS)
     "page_depth": "medium",  # deckskin.py: how deep it is: soft / medium / deep
@@ -134,7 +137,7 @@ DEFAULTS: dict[str, Any] = {
     "card_anim": "fade",  # motion.py: fade / flip / slide
     "tight_cards": True,  # cardspace.py: blank lines in a card take a third of a line
     "hide_ankihub_link": True,  # motion.py: AnkiHub's "View Note on AnkiHub" left out of the cards
-    "card_hold": True,  # cardhold.py: hold a card for Edit, Bury, Suspend
+    "card_hold": True,  # cardhold.py: hold a card for its flags, Mark, Edit, Bury, Suspend
     "card_audio": False,  # quietaudio.py: Kioku's sound players
     "card_edge": True,  # cardedge.py: the card view's color behind the page (no light line over the bar)
     "card_was": [],  # cardedge.py: the last card's color, light and dark; a review opens on it
@@ -155,7 +158,7 @@ DEFAULTS: dict[str, Any] = {
     "tap_right": "none",
     "swipes": True,
     "swipe_left": "none",
-    "swipe_right": "decks",
+    "swipe_right": "",  # "": Show Answer while Swipe to Grade is on, else back to the deck list (gestures.swipe)
     "tools_overlay": True,  # the round ⋯ on the card
     "tools_position": "right",
     "flip_tick": True,  # haptics.py: a soft haptic as the answer shows
@@ -236,6 +239,7 @@ DEFAULTS: dict[str, Any] = {
     "app_icon": "kioku",  # appicon.py: the Home Screen's icon, kioku / anki
     "auto_sync": True,  # autosync.py: sync when Kioku leaves the screen and comes back
     "backup_hours": 3,  # battery.py: hours between Anki's automatic backups
+    "backup_skipped": None,  # backups.py: the last automatic one had no room in memory (when, and which profile's)
     "open_in": True,  # openin.py: decks and add-ons from the share sheet
     "history_reads": True,  # history.py: Review Heatmap's history read is kept and topped up
     "recover_pages": True,  # recover.py: Anki draws a page again when iOS ended its process

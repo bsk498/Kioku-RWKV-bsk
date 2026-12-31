@@ -24,6 +24,7 @@ SLOW_S = 0.25
 KINDS = 12  # of slow reads named; an add-on's always
 LINES = 6
 HERE = (__file__, patch.__file__)
+WRITES = ("insert", "update", "delete", "replace")
 
 _history: Any = None  # history.py's, from the add-on's first read on (its patterns take 2 ms to make)
 _slow: dict[tuple[str, str], list[float]] = {}  # (who, the start of the query) -> the seconds of each
@@ -68,6 +69,15 @@ def _say() -> None:
             logger.info("slow reads: %d times, %.1f s in all, asked by %s: %s", len(times), sum(times), who, head)
 
 
+def _may_write(sql: str) -> bool:
+    """Anything but a read. "with …" can begin either: Remaining Time and RWKV Calibration read so."""
+    head = sql.lstrip()[:6].lower()
+    if head.startswith("with"):
+        lower = sql.lower()
+        return any(word in lower for word in WRITES)
+    return head != "select"
+
+
 def _heatmaps(plain: Any, db: Any, sql: str) -> Any:
     global _history
     if threading.current_thread() is not threading.main_thread():
@@ -98,7 +108,7 @@ def _patch() -> None:
                     rows = _heatmaps(plain, self, sql)
                     if rows is not None:
                         return rows
-                elif _history is not None and _history.entries and sql.lstrip()[:6].lower() != "select":
+                elif _history is not None and _history.entries and _may_write(sql):
                     _history.forget()  # something wrote to the review history from Python
             return plain(self, sql, *args, first_row_only=first_row_only, **kwargs)
         finally:

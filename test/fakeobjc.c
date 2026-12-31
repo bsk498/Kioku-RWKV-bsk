@@ -259,10 +259,12 @@ static void arr_add(id o, SEL s, id v) { long n = (long)o->p[1]; o->p[0] = reall
 static unsigned long arr_count(id o, SEL s) { return (unsigned long)o->p[1]; }
 static id arr_at(id o, SEL s, unsigned long i) { return ((id *)o->p[0])[i]; }
 static void arr_dealloc(id o, SEL s) { for (long i = 0; i < (long)o->p[1]; i++) objc_release_(((id *)o->p[0])[i]); free(o->p[0]); o_dealloc(o, s); }
+static id arr_one(Class c, SEL s, id v) { id o = pooled(new(MutArrayC)); arr_add(o, 0, v); return o; }
 static id null_null(Class c, SEL s) { static id n; if (!n) { n = new(NullC); n->rc = 1 << 20; } return n; }
 id fo_null(void) { return null_null(NullC, 0); }
 id fo_url(const char *u) { id o = new(URLC); o->p[0] = strdup(u); return pooled(o); }
 static id url_make(Class c, SEL s, id t) { return fo_url(text(t)); }
+static id url_path(Class c, SEL s, id t) { char u[2048]; snprintf(u, sizeof u, "file://%s", text(t)); return fo_url(u); }
 static id url_file(Class c, SEL s, id t, int d) { return fo_url(text(t)); }
 static int url_isfile(id o, SEL s) { return !strncmp(text(o), "file:", 5); }
 static id url_abs(id o, SEL s) { return fo_string(text(o)); }
@@ -387,6 +389,25 @@ long fo_navigate(id web, id delegate, int step, const char *url, long type, int 
   return 1;
 }
 
+/* iOS's share sheet (t135_backups): what it was given, where its popover comes from, what is presented */
+static Class SheetC, PopoverC, PresenterC;
+int fo_ipad;   /* 1: a sheet has a popover */
+void fo_set_ipad(int on) { fo_ipad = on; }
+static id fo_presented, fo_popover; static char *last_shared;
+static double popover_at[4];
+const char *fo_last_shared(void) { return last_shared ? last_shared : ""; }
+int fo_sheet(int what) { return what == 0 ? fo_presented != NULL : what == 1 ? fo_popover && fo_popover->p[0] != NULL : fo_popover ? (int)(long)fo_popover->p[1] : -1; }
+double fo_popover_at(int i) { return popover_at[i]; }
+int fo_sheet_alive(void) { return fo_presented ? fo_presented->rc : 0; }
+id fo_presenter(void) { id o = new(PresenterC); o->p[0] = new(ViewC); return o; }
+static id sheet_init(id o, SEL s, id items, id own) { keep(&last_shared, text(((id *)items->p[0])[0])); return o; }
+static id sheet_popover(id o, SEL s) { if (!fo_ipad) return NULL; if (!o->p[0]) { o->p[0] = fo_popover = new(PopoverC); fo_popover->p[1] = (void *)15; } return o->p[0]; }
+static void pop_view(id o, SEL s, id v) { o->p[0] = objc_retain_(v); }
+static void pop_rect(id o, SEL s, CGRect r) { popover_at[0] = r.x; popover_at[1] = r.y; popover_at[2] = r.w; popover_at[3] = r.h; }
+static void pop_arrows(id o, SEL s, unsigned long on) { o->p[1] = (void *)on; }
+static id pres_view(id o, SEL s) { return o->p[0]; }
+static void pres_show(id o, SEL s, id sheet, int animated, void *then) { fo_presented = objc_retain_(sheet); }
+
 /* a system that lacks a method (put 1: has it again) */
 void fo_lacks(const char *cls, const char *sel, int put) {
   static struct meth *gone; Class c = objc_getClass(cls); if (cls[0] == '+') c = objc_getClass(cls + 1)->isa;
@@ -457,4 +478,11 @@ __attribute__((constructor)) static void setup(void) {
   I(WebC, "loadFileURL:allowingReadAccessToURL:", "@@:@@", web_loadhtml); I(WebC, "reload", "@@:", web_reload); I(WebC, "stopLoading", "v@:", o_nop);
   I(WebC, "backForwardList", "@@:", web_list); I(WebC, "setUnderPageBackgroundColor:", "v@:@", o_set);
   I(WebC, "evaluateJavaScript:completionHandler:", "v@:@@?", web_eval);
+  C(ArrayC, "arrayWithObject:", "@@:@", arr_one); C(URLC, "fileURLWithPath:", "@@:@", url_path);
+  PresenterC = def("UIViewController", Responder); I(PresenterC, "view", "@@:", pres_view);
+  I(PresenterC, "presentViewController:animated:completion:", "v@:@B@?", pres_show);
+  SheetC = def("UIActivityViewController", PresenterC); I(SheetC, "initWithActivityItems:applicationActivities:", "@@:@@", sheet_init);
+  I(SheetC, "setOverrideUserInterfaceStyle:", "v@:q", o_set); I(SheetC, "popoverPresentationController", "@@:", sheet_popover);
+  PopoverC = def("UIPopoverPresentationController", NSObjectC); I(PopoverC, "setSourceView:", "v@:@", pop_view);
+  I(PopoverC, "setSourceRect:", "v@:" RECT, pop_rect); I(PopoverC, "setPermittedArrowDirections:", "v@:Q", pop_arrows);
 }

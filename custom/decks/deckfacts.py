@@ -24,7 +24,9 @@ class Facts:
     under: str = ""  # what was under the rows
     tops: list[tuple[int, str]] | None = None  # the outermost decks; None: one may have been added, renamed or removed
     same: bool = False  # nothing was studied or changed
+    settled: float = 0.0  # when RWKV's counts were in (time.time()); 0: more than studying has happened since
     answers: dict[int, list[int]] = field(default_factory=dict)  # deck id -> [new, learning, due] cards answered
+    finished: set[int] = field(default_factory=set)  # decks whose finished page was shown, whatever their row says
     given: list[tuple[int, int]] = field(default_factory=list)  # one by one, (deck id, which of the three): for Undo
     undone: float = 0.0  # when it took one back: what Anki reports of that operation next says no more
     folds: dict[int, bool] = field(default_factory=dict)  # deck id -> folded: tapped since Anki last began to count
@@ -45,7 +47,7 @@ class Facts:
     def counted(self, col: Any, tops: list[tuple[int, str]] | None) -> None:
         """Anki has just counted every deck."""
         self.col, self.tops, self.same = col, tops, True
-        self.answers, self.given, self.left = {}, [], None
+        self.answers, self.given, self.left, self.finished = {}, [], None, set()
 
 
 facts = Facts()
@@ -62,13 +64,18 @@ def deck_name() -> str:
     return str(facts.deck["name"]) if facts.deck and aqt.mw.state == "overview" and enabled() else ""
 
 
-def last_counts(browser: Any) -> Any:
-    """The list's data as of now, as far as known; None: there is none to go by."""
+def _data(browser: Any) -> Any:
     data = getattr(browser, "_render_data", None)
     if data is None or data.sched_upgrade_required or facts.col is None or facts.col is not browser.mw.col:
         return None
-    if facts.tops is None:
-        return None  # (other decks, perhaps: Anki's own drawing will say)
+    return None if facts.tops is None else data  # (other decks, perhaps: Anki's own drawing will say)
+
+
+def last_counts(browser: Any) -> Any:
+    """The list's data as of now, as far as known; None: there is none to go by."""
+    data = _data(browser)
+    if data is None:
+        return None
     did, left, facts.left = facts.studying, facts.left, None
     if facts.answers or left:
         take_off(data.tree, facts.answers, did, left)
@@ -78,21 +85,45 @@ def last_counts(browser: Any) -> Any:
     return data
 
 
+def look_at_counts(browser: Any) -> tuple[Any, dict[int, list[int]]] | None:
+    """The list's tree and every deck's counts as of now, [new, learning, due] by id, with nothing written into the
+    tree and no kept answer used up. A finished deck has none."""
+    data = _data(browser)
+    if data is None:
+        return None
+    return data.tree, counts_after(data.tree, facts.answers, dict.fromkeys(facts.finished, (0, 0, 0)))
+
+
 def take_off(tree: Any, answers: dict[int, list[int]], did: int, left: Any) -> None:
-    """The last counts less the cards answered since. Those of the deck studied are known (`left`); what they lost, the
-    decks it is in lost too."""
+    """`counts_after` written into the tree. Those of the deck studied are known (`left`)."""
+    now = counts_after(tree, answers, {did: left} if left else {})
+
+    def write(node: Any) -> None:
+        node.new_count, node.learn_count, node.review_count = now[node.deck_id]
+        for child in node.children:
+            write(child)
+
+    for child in tree.children:
+        write(child)
+
+
+def counts_after(tree: Any, answers: dict[int, list[int]], known: dict[int, Any]) -> dict[int, list[int]]:
+    """The tree's counts less the cards answered since, by deck id. Where they are `known`, what the deck lost by that
+    the decks it is in lost too."""
+    out: dict[int, list[int]] = {}
 
     def look(node: Any) -> list[int]:
         gone = list(answers.get(node.deck_id, (0, 0, 0)))
         for child in node.children:
             gone = [a + b for a, b in zip(gone, look(child))]
         had = (node.new_count, node.learn_count, node.review_count)
-        now = left if left and node.deck_id == did else [max(0, h - g) for h, g in zip(had, gone)]
-        node.new_count, node.learn_count, node.review_count = now
+        now = known.get(node.deck_id) or [max(0, h - g) for h, g in zip(had, gone)]
+        out[node.deck_id] = list(now)
         return [h - n for h, n in zip(had, now)]
 
     for child in tree.children:
         look(child)
+    return out
 
 
 # --- what has changed since: Anki's hooks ---------------------------------------------------------------
@@ -135,12 +166,13 @@ def _changed(changes: Any, handler: Any) -> None:
         return
     if changes.study_queues or changes.deck:
         facts.same = False
+        facts.settled = facts.settled if undone else 0.0
     if changes.deck and not undone:
         facts.tops = facts.deck = None
 
 
 def _anything(*_args: Any) -> None:
-    facts.same, facts.tops, facts.deck = False, None, None
+    facts.same, facts.tops, facts.deck, facts.settled = False, None, None, 0.0
 
 
 def _undone(out: Any) -> None:

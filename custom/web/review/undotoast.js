@@ -1,6 +1,17 @@
-// The capsule after an answer (undotoast.py): what was graded, and Undo
+// The capsule after an answer (undotoast.py): what was graded, Edit and Undo
 (function () {
-  var hideTimer = null;
+  var hideTimer = null, stays = 3500;
+  function button(t, name, message) {
+    t.querySelector(name).addEventListener("click", function (e) {
+      e.preventDefault();
+      window.kcUndoHide();
+      pycmd(message);
+    });
+  }
+  function count() {
+    if (hideTimer) { clearTimeout(hideTimer); }
+    hideTimer = setTimeout(window.kcUndoHide, stays);
+  }
   function el() {
     var t = document.getElementById("kc-undo");
     if (!t) {
@@ -8,12 +19,14 @@
       t.id = "kc-undo";
       t.setAttribute("role", "status");
       t.innerHTML = '<span class="kc-dot"></span><span class="kc-name"></span><span class="kc-ivl"></span>' +
-                    '<button type="button">Undo</button>';
-      t.querySelector("button").addEventListener("click", function (e) {
-        e.preventDefault(); e.stopPropagation();
-        window.kcUndoHide();
-        pycmd("kc-undo");
-      });
+                    '<button type="button" class="kc-edit" aria-label="Edit Previous Card"></button>' +
+                    '<button type="button" class="kc-undo"></button>';
+      button(t, ".kc-edit", "kc-undo:edit");
+      button(t, ".kc-undo", "kc-undo");
+      // none of its taps is one on the card; while a finger is on it, it stays
+      t.addEventListener("click", function (e) { e.stopPropagation(); });
+      t.addEventListener("touchstart", function () { clearTimeout(hideTimer); }, {passive: true});
+      ["touchend", "touchcancel"].forEach(function (up) { t.addEventListener(up, count, {passive: true}); });
       document.body.appendChild(t);
     }
     return t;
@@ -44,11 +57,12 @@
     t.querySelector(".kc-dot").style.background = info.color || "#8e8e93";
     t.querySelector(".kc-name").textContent = info.name || "";
     t.querySelector(".kc-ivl").textContent = info.ivl || "";
-    t.querySelector("button").textContent = info.undo || "Undo";
+    t.querySelector(".kc-edit").textContent = info.edit || "Edit";
+    t.querySelector(".kc-undo").textContent = info.undo || "Undo";
     clear(t);
     t.classList.add("kc-on");
-    if (hideTimer) { clearTimeout(hideTimer); }
-    hideTimer = setTimeout(window.kcUndoHide, info.ms || 3500);
+    stays = info.ms || stays;
+    count();
   };
   window.kcUndoHide = function () {
     var t = document.getElementById("kc-undo");

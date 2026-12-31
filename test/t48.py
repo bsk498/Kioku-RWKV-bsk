@@ -71,7 +71,8 @@ got = undotoast.info(rev, 3)
 check("Good: its name, the interval it gave, its colour", got["name"] == "Good" and got["ivl"] == "4d"
       and got["color"] == custom.config.settings()["color_good"], got)
 check("Again's interval without the <", undotoast.info(rev, 1)["ivl"] == "10m")
-undotoast._answered(rev, None, 1)
+graded = types.SimpleNamespace(id=1)  # (-135: Edit on the capsule needs to know which card it was)
+undotoast._answered(rev, graded, 1)
 check("an answer shows the capsule", evals and evals[-1].startswith("window.kcUndoToast") and '"Again"' in evals[-1], evals)
 check("Undo from the capsule: Anki's undo", pageparts.say("kc-undo", rev) == (True, None)
       and undone == [1])
@@ -90,7 +91,7 @@ rev.mw.state, rev.mw.reviewer = "review", rev
 
 def since(what, tell=True):
     """An answer, then `what` can be undone and the capsule's Undo is tapped: is it put away, is Undo called?"""
-    undotoast._answered(rev, None, 3)
+    undotoast._answered(rev, graded, 3)
     evals.clear(), undone.clear()
     info = types.SimpleNamespace(can_undo=bool(what), undo_text=tr.undo_undo_action(val=what) if what else tr.undo_undo())
     rev.mw.undo_actions_info = lambda: info
@@ -141,7 +142,7 @@ async def toast(extra, night=False):
         gone = await page.evaluate("getComputedStyle(document.getElementById('kc-undo')).opacity")
         await page.evaluate(f"kcUndoToast({json.dumps(info)})")
         await page.wait_for_timeout(200)
-        await page.click("#kc-undo button")
+        await page.click("#kc-undo .kc-undo")  # (-135: Edit is before it)
         sent = await page.evaluate("window.sent")
         after = await page.evaluate("document.getElementById('kc-undo').classList.contains('kc-on')")
         await browser.close()
@@ -344,7 +345,7 @@ from kioku.custom.settings import whatsnew  # noqa: E402
 prefs = env.preferences()
 env.settle()
 phone = prefs.kioku_phone
-for title, row in (("Answer Bar", "Undo After Answering"),
+for title, row in (("Answer Bar", "Undo and Edit After Answering"),
                    ("Start and Sync", "Sync When You Leave and Return"),
                    ("General", "Keep Screen On")):
     phone.go(title)

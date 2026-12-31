@@ -16,7 +16,7 @@ from typing import Any
 
 from ..config import on
 from ..core import guard
-from . import covers
+from . import covers, deckfind
 
 logger = logging.getLogger(__name__)
 
@@ -48,12 +48,14 @@ def wanted() -> bool:
     )
 
 
-def _rows(tree: Any) -> list[dict[str, Any]]:
-    """The decks as the deck list has them: folded ones' subdecks left out."""
+def _rows(tree: Any, keep: set[int] | None = None) -> list[dict[str, Any]]:
+    """The decks as the deck list has them: folded ones' subdecks left out; `keep`: only these (Due Only)."""
     out: list[dict[str, Any]] = []
     roots = covers.roots()
 
     def add(node: Any) -> None:
+        if keep is not None and node.deck_id not in keep:
+            return
         name, level = str(node.name), int(node.level) - 1
         out.append(
             {
@@ -110,7 +112,9 @@ def _fill() -> None:
     import aqt
 
     if _Side.tree is not None:
-        _Side.dock.decks.fill(_rows(_Side.tree), int(aqt.mw.col.decks.selected()))
+        current = int(aqt.mw.col.decks.selected())
+        keep = deckfind.kept(getattr(aqt.mw, "deckBrowser", None), _Side.tree, current)
+        _Side.dock.decks.fill(_rows(_Side.tree, keep), current)
 
 
 def _dock() -> Any:

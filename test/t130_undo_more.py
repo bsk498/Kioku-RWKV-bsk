@@ -518,14 +518,14 @@ mw.state, mw.undo = "deckBrowser", now_undone
 undo.forget()
 first, second = deck("First"), deck("Second")
 undo.forget()
-undo.change({"undo_toast": not settings()["undo_toast"]}, "Undo After Answering")
+undo.change({"undo_toast": not settings()["undo_toast"]}, "Undo and Edit After Answering")
 ended(col.set_user_flag_for_cards(3, [one.cards()[0].id]), object())
 for which in (first, second, second, first):
     ended(col.decks.set_current(which), object())
 ended(col.decks.set_collapsed(first, True, 0), object())
-check("decks opened in a row: a step for each", order() == ["Undo After Answering"] + ["Anki"] * 4, order())
+check("decks opened in a row: a step for each", order() == ["Undo and Edit After Answering"] + ["Anki"] * 4, order())
 got = [press() for _ in range(5)]
-check("... then the card, then the setting", [g[1] for g in got] == [["Select Deck"]] * 3 + [["Set Flag"], []] and got[4][0] == ["Undo After Answering undone"], got)
+check("... then the card, then the setting", [g[1] for g in got] == [["Select Deck"]] * 3 + [["Set Flag"], []] and got[4][0] == ["Undo and Edit After Answering undone"], got)
 
 # --- what empties Anki's list without a word ------------------------------------------------------------------------------------------------------------
 undo.forget()

@@ -154,13 +154,13 @@ for night in (False, True):
     phone = prefs.kioku_phone
     nav.open_title("Phone")
     env.settle()
-    phone.go("Gestures")
+    phone.go("Taps on the Card")  # (-135: the swipes have too many choices for a menu now)
     env.settle()
     rows = [r for r in tabs.currentWidget().findChildren(controls.PickerRow) if r.isVisible()]
-    row = [r for r in rows if r.title == "Swipe Left"][0]
+    row = [r for r in rows if r.title == "Tap"][0]
     row.click()
     menu = open_menu()
-    check(f"{tag}: Swipe Left opens a menu", menu is not None)
+    check(f"{tag}: Tap opens a menu", menu is not None)
     acts = [a for a in menu.actions() if not a.isSeparator()]
     target = [a for a in acts if not a.isChecked()][0]
     target_text = target.text()
@@ -173,7 +173,7 @@ for night in (False, True):
     from kioku.custom.config import settings
 
     key = [k for k, v in row.options.items() if v == target_text.replace("&&", "&")][0]
-    check(f"{tag}: the choice is saved", settings().get("swipe_left") == key, (settings().get("swipe_left"), key))
+    check(f"{tag}: the choice is saved", settings().get("tap_question") == key, (settings().get("tap_question"), key))
     gestures = tabs.currentWidget()
     # a long list still opens a page; Back from it, then Back again, lands right
     long_row = controls.PickerRow("Long", {str(i): f"Choice {i}" for i in range(20)}, "1",

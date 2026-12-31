@@ -366,7 +366,12 @@ class Card:
             value = QLabel(detail)
             value.setObjectName("kcValue")
             no_taps(value)
-            button.kc_detail = value.setText  # type: ignore[attr-defined]
+
+            def told(now: str) -> None:
+                value.setText(now)
+                button.setAccessibleName(text + (f", {now}" if now else ""))
+
+            button.kc_detail = told  # type: ignore[attr-defined]
             h.addWidget(value)
         chevron = QLabel()
         chevron.setObjectName("kcChevron")

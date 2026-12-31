@@ -167,7 +167,7 @@
   // The main list's place: over the list's head, right above its first deck; scrolled away, at the screen's top. Where it ends:
   // all above that is the main list's too (the head, Today and the title, where a deck pulled up out of its parent goes)
   function topEnd() {
-    held.first = document.querySelector("tr.deck") || held.first;  // (a sync may have made the rows anew, or put one above it)
+    held.first = document.querySelector("tr.deck:not(.kc-idle)") || held.first;  // (a sync may have made the rows anew, or put one above it)
     var row = held.first.getBoundingClientRect(), h = held.top.offsetHeight, y = Math.max(10, row.top - h - 1);
     if (y !== held.topY) { held.topY = y; held.top.style.transform = "translateY(" + y + "px)"; }
     if (row.width !== held.wide) {  // (the phone was turned)

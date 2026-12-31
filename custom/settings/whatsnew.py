@@ -9,6 +9,65 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-135 · December 31",
+        [
+            (
+                "Search Decks",
+                "The field over the deck list finds any deck by words of its name or its parents, also inside folded "
+                "ones. Tap a result to open it.",
+            ),
+            (
+                "Due Only",
+                "Beside the search field, it hides the decks with nothing to do today until you tap it again. Decks › "
+                "Search and Due Only hides the line.",
+            ),
+            (
+                "The Deck List",
+                "Coming back from a deck, the list is where you left it, with that deck in view.",
+            ),
+            (
+                "Next Deck",
+                "A finished deck's page offers the next one with cards due. A tap, or B on a controller, takes "
+                "you to its first card.",
+            ),
+            (
+                "Edit the Previous Card",
+                "After an answer, Edit beside Undo opens the note of the card you just graded. The grade stays, and "
+                "Back returns to the card you were on. Also in the review's ⋯ › Card.",
+            ),
+            (
+                "Swipe Right",
+                "With Swipe to Grade on, a swipe to the right on the question shows the answer instead of leaving for "
+                "the deck list. A swipe from the left edge still goes back. Gestures has the choice.",
+            ),
+            (
+                "Flags and Mark",
+                "Hold a card to pick one of the seven flags or to mark its note. A tap on the flag it has takes it "
+                "off.",
+            ),
+            (
+                "Taps and Swipes",
+                "Swipes, and taps on the answer, can also flag a card red, mark, edit or bury it, replay its audio or "
+                "show its info. Choose in Gestures.",
+            ),
+            (
+                "Remaining Time",
+                "The Speed tab lists the cards you spent the most minutes on; a tap opens one in Browse. By Deck adds "
+                "subdecks up, opens with a tap and sorts by Time or Weakest.",
+            ),
+            (
+                "Your Streak",
+                "It counts only days on which you answered a card. A day with nothing but Set Due Date or Forget no "
+                "longer counts, so the number can be lower than before.",
+            ),
+            (
+                "Backups",
+                "Sync and Backups shows when the last one was made, and says so when one was skipped or is overdue. "
+                "Back Up Now makes one; Restore or Share lists them all.",
+            ),
+        ],
+    ),
+    (
         "-134 · December 30",
         [
             (

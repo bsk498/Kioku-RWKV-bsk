@@ -20,6 +20,7 @@ from ..core.state import is_night
 
 numbers = count(1)  # what the web page calls a row or a control by
 ROW = 52  # a row is at least this high (web/settings/page.css)
+RED = "#ff453a"  # a warning's, as the page builders give it to a note's or a value's style sheet
 
 
 def plain(text: str) -> str:
@@ -232,7 +233,7 @@ class Color(Row):
 class Info(Row):
     """A name and what it is now. Live Usage changes both, and shows and hides it."""
 
-    waiting = False
+    waiting = bad = False
 
     def __init__(self, text: str, detail: str) -> None:
         super().__init__(text)
@@ -245,11 +246,15 @@ class Info(Row):
     def setText(self, detail: str) -> None:  # noqa: N802
         self.detail = detail
 
+    def setStyleSheet(self, css: str) -> None:  # noqa: N802  (a warning's red)
+        self.bad = RED in css
+
     def set(self, text: str, detail: str, waiting: bool = False) -> None:
         self.text, self.detail, self.waiting = text, detail, waiting
 
     def tell(self, read: Any) -> dict[str, Any]:
-        return self.row(*([{"k": "val", "t": said(self.detail)}] if self.detail else []), w=self.waiting)
+        value = {"k": "val", "t": said(self.detail), **({"bad": True} if self.bad else {})}
+        return self.row(*([value] if self.detail else []), w=self.waiting)
 
 
 class Told(Row):
@@ -435,8 +440,14 @@ class Note:
     def __init__(self, text: str) -> None:
         self.text, self.bad = text, False
 
-    def setStyleSheet(self, css: str) -> None:  # noqa: N802  (a warning's red)
-        self.bad = "#ff453a" in css
+    def setText(self, text: str) -> None:  # noqa: N802
+        self.text = text
+
+    def setVisible(self, _on: bool) -> None:  # noqa: N802  (one without a text isn't told)
+        pass
+
+    def setStyleSheet(self, css: str) -> None:  # noqa: N802
+        self.bad = RED in css
 
 
 class Page:

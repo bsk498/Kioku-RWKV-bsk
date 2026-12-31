@@ -27,6 +27,7 @@ ALSO = {
     "accent": {"page_tint"},
     "bar_style": {"page_tint", "counts_at_side", "timer_at_side"},
     "pos_timer": {"timer_at", "timer_at_side"},
+    "swipe_grade": {"swipe_right"},
     "tone_on": {"tone_level"},
     "tone_sun": {"tone_level"},
     "tone_night": {"tone_level"},
@@ -47,7 +48,7 @@ class Rows:
         # rows for several settings: name -> (what they show, the settings behind them)
         self.joined: dict[str, tuple[Callable[[dict[str, Any]], Any], set[str]]] = {}
         self.bar_dirty = False  # the answer bar is made again as Settings closes
-        self._choices: Any = None  # the page with the last list of choices
+        self._fresh: dict[str, Any] = {}  # the last page of each kind that open_fresh made
 
     def page(self, title: str) -> Any:
         from ..ui import cards
@@ -117,21 +118,28 @@ class Rows:
 
     def open_choices(self, row: Any, chosen: Callable[[str], None]) -> None:
         """A page with the choices of a row, a checkmark at the one in use; a tap takes one and goes back."""
-        page = self.page(row.title)
-        page.scroll.setProperty("kcChoicePage", True)
-        card = page.section("")
 
         def pick(value: str) -> None:
             row.set_value(value)
             chosen(value)
             self.nav.back()
 
-        for value, label in row.options.items():
-            card.check(label, value == row.value(), lambda v=value: pick(v))
+        def build(page: Any) -> None:
+            card = page.section("")
+            for value, label in row.options.items():
+                card.check(label, value == row.value(), lambda v=value: pick(v))
+
+        self.open_fresh("choices", row.title, build)
+
+    def open_fresh(self, kind: str, title: str, build: Callable[[Any], None]) -> None:
+        """A page made anew each time it is opened, in place of the last one of its kind. The search leaves it out."""
+        page = self.page(title)
+        page.scroll.setProperty("kcChoicePage", True)
+        build(page)
         page.finish()
-        old, self._choices = self._choices, page
-        self.nav.open(page.scroll, row.title)
-        if old is not None:  # the list before, shown no more
+        old, self._fresh[kind] = self._fresh.get(kind), page
+        self.nav.open(page.scroll, title)
+        if old is not None:  # shown no more
             index = self.nav.tabs.indexOf(old.scroll)
             if index >= 0:
                 self.nav.tabs.removeTab(index)

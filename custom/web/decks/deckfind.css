@@ -1,0 +1,55 @@
+/* The line over the deck list (deckfind.py): Search Decks, Due Only; what is found, in the list's place; what Due Only says when
+   it hides everything. The field and Due Only are 38 px high, as the field in Settings, and take taps on the 52 px of the line
+   (44 points at the usual size). */
+#kc-find, #kc-found, #kc-none { width: calc(100% - 32px); max-width: 760px; margin: 0 auto; box-sizing: border-box; }
+#kc-find { display: flex; align-items: center; gap: 8px; height: 52px; margin-top: -8px; margin-bottom: 7px; }
+/* as wide as what is in it, and no wider than the line: the field gives way */
+#kc-find button, #kc-none button { all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; height: 52px;
+  font-size: 15px; font-weight: 500; color: var(--kc-act, var(--kc-accent)); white-space: nowrap; cursor: default;
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#kc-find .kc-field { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; height: 52px; padding: 0 12px;
+  gap: 6px; isolation: isolate; -webkit-tap-highlight-color: transparent; }
+#kc-find .kc-field::before, #kc-due-only::before { content: ""; position: absolute; z-index: -1; inset: 7px 0; border-radius: 19px;
+  background: var(--kc-card, var(--canvas-elevated)); }
+#kc-find .kc-field svg { flex: none; width: 19px; height: 19px; color: var(--fg-subtle); }
+#kc-find input { all: unset; flex: 1 1 0; min-width: 0; height: 100%; font-size: 17px; text-align: start; color: var(--fg);
+  -webkit-user-select: text; user-select: text; caret-color: var(--kc-accent); }
+#kc-find input::placeholder { color: var(--fg-subtle); opacity: 1; }
+#kc-find #kc-clear { display: none; justify-content: center; width: 44px; margin-right: -12px; font-weight: 400; color: var(--fg-subtle); }
+#kc-find.kc-full #kc-clear { display: flex; }
+#kc-find #kc-due-only { position: relative; isolation: isolate; padding: 0 14px; }
+#kc-find #kc-due-only:active, #kc-none button:active, #kc-find #kc-cancel:active { opacity: .55; }
+html.kc-due-only #kc-find #kc-due-only { color: #fff; font-weight: 600; }
+html.kc-due-only #kc-due-only::before { background: var(--kc-accent); }
+#kc-find #kc-cancel { display: none; padding: 0 4px; font-size: 17px; font-weight: 400; }
+#kc-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Due Only */
+html.kc-due-only tr.deck.kc-idle { display: none; }
+html.kc-due-only:root body tr.deck.kc-first td { background-image: none; }
+html.kc-none-due table.kc-decks { display: none !important; }
+#kc-none { display: none; align-items: center; justify-content: space-between; min-height: 50px; padding: 0 16px; border-radius: 26px;
+  background: var(--kc-card, var(--canvas-elevated)); font-size: 17px; color: var(--fg-subtle); }
+html.kc-none-due #kc-none { display: flex; }
+#kc-none button { font-size: 17px; font-weight: 400; }
+
+/* while a deck is searched for: the title, Today's place and the links at the foot go, and with something typed the list too */
+html.kc-finding #kc-large, html.kc-finding #kc-tabs, html.kc-finding #kc-due-only,
+html.kc-hits center > :not(#kc-find):not(#kc-found), html.kc-hits .kc-actions { display: none !important; }
+html.kc-finding #kc-find { margin-top: 0; }
+html.kc-finding #kc-cancel { display: flex !important; }
+html.kc-finding body { padding-bottom: 28px !important; }
+#kc-found { display: none; }
+html.kc-hits #kc-found { display: block; }
+#kc-found .kc-hits-card { border-radius: 26px; overflow: hidden; background: var(--kc-card, var(--canvas-elevated)); }
+#kc-found .kc-hit { display: flex; align-items: center; min-height: 52px; padding: 7px 16px; box-sizing: border-box; position: relative;
+  color: var(--fg) !important; text-decoration: none !important; font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#kc-found .kc-hit + .kc-hit::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--kc-sep); }
+#kc-found .kc-hit:active { background: var(--kc-press); }
+#kc-found .kc-hit-name { flex: 1 1 0; min-width: 0; text-align: start; }
+#kc-found b, #kc-found small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#kc-found b { font-size: 17px; font-weight: 400; line-height: 1.3; }
+#kc-found small { font-size: 13px; line-height: 1.3; color: var(--fg-subtle); }
+#kc-found .kc-hit > span:not(.kc-hit-name) { flex: none; min-width: 2.9em; padding-left: 8px; box-sizing: border-box; font-size: 15px; text-align: end; }
+#kc-found p { margin: 14px 12px; font-size: 15px; color: var(--fg-subtle); text-align: center; }

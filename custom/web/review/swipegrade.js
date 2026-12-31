@@ -15,8 +15,22 @@
   function mark() { root.classList.toggle("kc-sg-a", !!c.on && side === "a" && !wide); }
   function fit() { wide = moves(); mark(); }
   moves();
+  // An answer that a swipe has shown (gestures.js says so): another swipe right behind it was for the question too, when
+  // nothing seemed to happen, or came before the answer could be read. It grades once the answer is up for READ_MS
+  var READ_MS = 350, swiped = false, from = 0, card = document.getElementById("qa");
+  window.kcGradeSwiped = function () { swiped = true; };
+  function read() { from = swiped && side === "a" ? Date.now() + READ_MS : 0; }
+  // Anki has the card inert until its new side is on the screen
+  function coming() { return !!card && card.hasAttribute("inert"); }
+  if (card) {
+    new MutationObserver(function () {
+      if (!coming()) { read(); }
+    }).observe(card, {attributes: true, attributeFilter: ["inert"]});
+  }
   function turned(to) {
     side = to;
+    if (to === "q") { swiped = false; }
+    read();
     kcGradeStop();
     mark();  // (with the side's own drawing, not as one more after it; what it measures comes once the card is there)
     if (c.on && to === "a") { setTimeout(fit, 120); }
@@ -60,7 +74,7 @@
   window.addEventListener("touchstart", function (e) {
     var t = e.touches[0];
     if (s && s.live) { home(); }
-    s = c.on && side === "a" && e.touches.length === 1 && t.clientX > 28
+    s = c.on && side === "a" && !coming() && Date.now() >= from && e.touches.length === 1 && t.clientX > 28
       ? {x: t.clientX, y: t.clientY, el: e.target, live: false, name: ""} : null;
   }, {passive: true, capture: true});
   window.addEventListener("touchmove", function (e) {

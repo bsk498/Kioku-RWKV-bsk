@@ -14,7 +14,7 @@ from ..core.state import is_night
 from . import awake, cardtext, moremenu
 
 LABEL = "Review Settings…"
-SWITCHES = (("swipe_grade", "Swipe to Grade"), ("undo_toast", "Undo After Answering"))
+SWITCHES = (("swipe_grade", "Swipe to Grade"), ("undo_toast", "Undo and Edit After Answering"))
 PAGES = ("Cards", "Answer Bar", "Gestures")
 
 

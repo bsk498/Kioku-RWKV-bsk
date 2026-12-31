@@ -307,7 +307,7 @@ aqt.mw = env.mw
 env.mw.state = "review"
 evals = []
 env.mw.reviewer = types.SimpleNamespace(web=types.SimpleNamespace(eval=evals.append))
-undotoast._answered(env.mw.reviewer, None, 3)  # (-97: the page is only told when a capsule was shown)
+undotoast._answered(env.mw.reviewer, types.SimpleNamespace(id=1), 3)  # (-97: the page is only told when a capsule was shown)
 env.mw.bottomWeb = types.SimpleNamespace(isVisible=lambda: True, height=lambda: 90, mapToGlobal=lambda p: QPoint(0, 900))
 setting(ios_toasts=True)
 

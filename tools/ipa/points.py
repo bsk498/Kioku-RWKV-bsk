@@ -41,6 +41,9 @@ POINTS = {
     "app/kioku/ankiwebsync.py": {
         "the media count beside Sync's symbol": ("b.textContent = text;",),
     },
+    "app/kioku/backups.py": {
+        "backups in Settings: one that was skipped": ("def fits(", "if size and not fits(size):"),
+    },
     "app/kioku/fullscreen.py": {
         "no full screen: its swipe on no page": ("SWIPE = True\n", "    if SWIPE:"),
     },
@@ -52,6 +55,10 @@ POINTS = {
             "def _target_window(",
             '"undo": ["L1"],',
             '"previous": ["L1"],',
+        ),
+        "controller: its mark on the deck just left": (
+            Inside("class Actions", "self.deck_id: str | None = None"),
+            Inside("class Gamepads", "self.actions = Actions()"),
         ),
         "controller: A and B outside a review": ('"select": ["A"],\n        "back": ["B", "View"],',),
         "controller: ↑ and ↓ scroll a card": ('"scroll-up": ["Up"],\n        "scroll-down": ["Down"],',),
@@ -200,7 +207,7 @@ POINTS = {
         "speed: one event filter": ("_filter: ",),
     },
     "app/kioku_platform/files.py": {
-        "the iPhone's own text prompt": ("def _top_view_controller(",),
+        "the iPhone's own text prompt, its share sheet": ("def _top_view_controller(",),
     },
     "app/kioku_platform/gamepad.py": {
         "controller": (
@@ -243,6 +250,11 @@ POINTS = {
         "the kit's start once Anki's backend is up": ("def setupLangAndBackend(",),
         "page sizes in Qt's": ("class AnkiApp(",),
         "Qt at the interface size, like the pages": ('os.environ["QT_SCALE_FACTOR"] = str(pm.uiScale())',),
+        "Edit Previous Card": (
+            '"EditCurrent": [editcurrent.EditCurrent, None],',
+            '"NewEditCurrent": [editcurrent.NewEditCurrent, None],',
+            "def getInstance(self, name: str)",
+        ),
     },
     "app_packages/aqt/addons.py": {
         "speed: add-ons keep their bytecode; Remaining Time, built in": ("def loadAddons(",),
@@ -447,6 +459,15 @@ POINTS = {
         "deck list look": (Inside("class DeckBrowser:", "def refresh("),),
         "one error, one box": ("if self._refresh_needed:\n            self.refresh()",),
         "today's cards under the decks": ('id="studiedToday"',),
+        "Search Decks, Due Only and the list where it was": (
+            "<tr class='%s' id='%d' onclick=",
+            'klass = "deck current"',
+            'klass = "zero-count"',
+            'f"deck-{node.deck_id}-new-count"',
+            'f"deck-{node.deck_id}-learn-count"',
+            'f"deck-{node.deck_id}-review-count"',
+        ),
+        "a new deck with Due Only on": ("if op := add_deck_dialog(",),
         "Fast Deck Pages": (
             Inside("class DeckBrowser:", "def show(self)"),
             Inside("class DeckBrowser:", "def _renderPage(self, reuse: bool = False)"),
@@ -455,15 +476,34 @@ POINTS = {
             Inside("class DeckBrowser:", "def _collapse(self"),
             Inside("class DeckBrowser:", "def _render_rwkv_deck_counts(self)"),
             Inside("class DeckBrowser:", "_rwkv_pending_deck_ids: "),
+            Inside("class DeckBrowser:", "_rwkv_unavailable_deck_ids: "),
         ),
     },
     "app_packages/aqt/deckchooser.py": {
         "Add window: deck chooser": ("def _update_button_label(",),
     },
+    "app_packages/aqt/editcurrent.py": {
+        "Edit Previous Card": (
+            "self.editor.card = card\n            self.editor.set_note(card.note())",
+            "self.editor.set_note(self.mw.reviewer.card.note(), focusTo=0)",
+        ),
+    },
+    "app_packages/aqt/editcurrent_legacy.py": {
+        "Edit Previous Card": (
+            "self.editor.card = card\n            self.editor.set_note(card.note())",
+            "self.editor.set_note(self.mw.reviewer.card.note(), focusTo=0)",
+        ),
+    },
     "app_packages/aqt/editor.py": {
         "‹ and › in the editor": ("gui_hooks.editor_did_init_buttons(righttopbtns, self)",),
+        "Edit Previous Card": ("self.editorMode = editor_mode", Inside("class NewEditor:", "    def set_note(")),
     },
     "app_packages/aqt/editor_legacy.py": {
+        "Edit Previous Card": (
+            Inside("class EditorMode(", "EDIT_CURRENT = "),
+            "self.editorMode = editor_mode",
+            Inside("class Editor:", "    def set_note("),
+        ),
         "a lighter start: bs4 waits for the editor": ("\nfrom bs4 import BeautifulSoup\n",),
         "an editor's page made ahead": ("self.web.eval(f\"setupEditor('{mode}', true)\")",),
         "untouched notes not saved": (
@@ -483,6 +523,9 @@ POINTS = {
     "app_packages/aqt/fields.py": {
         "iOS look for Anki's Fields window": ("class FieldDialog(",),
     },
+    "app_packages/aqt/flags.py": {
+        "a held card's menu": (Inside("class FlagManager:", "def all(self)"),),
+    },
     "app_packages/aqt/forms/__init__.py": {
         "a lighter start: a window's layout comes with it": ("\nfrom . import (\n",),
     },
@@ -494,6 +537,12 @@ POINTS = {
         ),
         "Undo for a moment: gone when something else can be undone": ("gui_hooks.undo_state_did_change(info)",),
         "backup savings": ("def on_periodic_backup_timer(",),
+        "backups in Settings: one made now, one restored": (
+            "def on_create_backup_now(",
+            Inside("def onOpenBackup(", "if not askUser("),
+            Inside("def onOpenBackup(", "getFile("),
+            Inside("def onOpenBackup(", "cb=do_open,"),
+        ),
         "deck list refresh held while away": ("def onRefreshTimer(",),
         "Slate colour from the start": ("def setupMainWindow(",),
         "one sync when back": ("gui_hooks.sync_will_start()",),
@@ -541,7 +590,7 @@ POINTS = {
         "leaving a review": ("def _reviewCleanup(",),
         "opening on the last deck": ("def moveToState(",),
         "decks and add-ons from the share sheet": ("def onAppMsg(",),
-        "a held card's menu": ("def onEditCurrent(",),
+        "a held card's menu, Edit Previous Card": ("def onEditCurrent(",),
         "Fast Deck Pages": ("def _selectedDeck(self)",),
         "windows open fast": ("self.toolbarWeb = TopWebView(self)",),
         "RWKV's page": ("rwkv_state_progress = pyqtSignal(str, int, int)",),
@@ -596,6 +645,7 @@ POINTS = {
             "def _renderPage(",
         ),
         "congrats page in the iOS look": ('self.web.load_sveltekit_page("congrats")',),
+        "a deck's cards at a start, and those of a finished deck's Next": ('if url == "study":',),
         "overview capsules: Anki's links": ("def _make_bottom_links(self)",),
         "one error, one box": ("if self._refresh_needed:\n            self.refresh()",),
         "Fast Deck Pages": (
@@ -747,6 +797,15 @@ POINTS = {
             "def bury_current_card(",
             "def suspend_current_card(",
             "def on_card_info(",
+        ),
+        "a held card's menu, taps and swipes": (
+            "def set_flag_on_current_card(self, desired_flag",
+            "def toggle_mark_on_current_note(",
+            "def replayAudio(",
+        ),
+        "Edit Previous Card": (
+            "def lastCard(self)",
+            Inside("def op_executed(", "focused: bool\n    ) -> bool:\n        if handler is not self:"),
         ),
         "Timebox in Answer Bar": ('timebox_limit=self.mw.col.conf["timeLim"]',),
         "the answer bar opens with its button": (
@@ -918,7 +977,7 @@ POINTS = {
         "the answer bar opens with its button": ("timerStopped=!1",),
     },
     "app_packages/_aqt/data/web/js/reviewer.js": {
-        "review gestures": ("function _showQuestion",),
+        "review gestures": ("function _showQuestion", 'qa.toggleAttribute("inert", !enabled)'),
         "the bar after a card with pictures": ('bridgeCommand("updateToolbar")',),
         "fabric only when it is used": ("var import_fabric6 = __toESM(require_fabric(), 1);",),
     },
@@ -1078,6 +1137,7 @@ POINTS = {
             "def sync_collection(",
             "def abort_sync(",
         ),
+        "backups in Settings: how the last one went": ("def create_backup(", "def get_preferences("),
         "untouched notes not saved": ("def op_made_changes(self, changes: OpChanges)",),
         "columns in Browse": ("self._backend.set_active_browser_columns(columns)",),
     },

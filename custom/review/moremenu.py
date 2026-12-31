@@ -6,7 +6,7 @@ was showing for the way back) and Remaining Time's dashboard.
   audio rows, each as one row that opens its own list in place of the menu, with Back to return (menus.show), instead of
   a side menu. The lists are made of the reviewer's own `_contextMenu()`, so they run Anki's functions and show its
   ticks. Auto Advance and anything add-ons add stay on the first list. If Anki's list no longer has those rows, nothing
-  is folded.
+  is folded. Card › also has Edit Previous Card, under Previous Card Info, once a card was answered (editlast.py).
 - A tap on a switch flips it and leaves the menu open, as an iOS menu's toggles do (`keep_toggles`).
 """
 
@@ -19,7 +19,7 @@ from typing import Any
 from ..config import on
 from ..core import guard
 from ..core.state import is_night
-from . import awake
+from . import awake, editlast
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +92,19 @@ def _for_card(reviewer: Any, rows: list[Any]) -> list[Any]:
     return [bound(row) for row in rows]
 
 
+def _with_last(reviewer: Any, items: list[Any]) -> list[Any]:
+    """Card ›'s rows with Edit Previous Card. It has its own card: which one is on the screen by then doesn't matter."""
+    from aqt.utils import tr
+
+    card_id = editlast.last(reviewer)
+    if card_id is None:
+        return items
+    labels = [item and item[0] for item in items]
+    info = tr.actions_previous_card_info()
+    at = labels.index(info) + 1 if info in labels else len(items)
+    return [*items[:at], (editlast.NAME, lambda: editlast.show(card_id)), *items[at:]]
+
+
 def _open_list(reviewer: Any, menu: Any, title: str, items: list[Any]) -> None:
     from ..ui import menus
 
@@ -116,6 +129,8 @@ def _fold(reviewer: Any, menu: Any) -> None:
         row = QAction(title + "\t›", menu)
         row.setProperty("kcFolded", True)
         items = _rows(rows) if title == "Audio" else _for_card(reviewer, _rows(rows))
+        if title == "Card":
+            items = _with_last(reviewer, items)
         row.triggered.connect(lambda _checked=False, t=title, items=items: _open_list(reviewer, menu, t, items))
         menu.insertAction(actions[0], row)
         for action in actions:

@@ -26,7 +26,7 @@ from kioku.custom.review import awake, cardtext, reviewmenu  # noqa: E402
 check("nothing done yet: said so", press() == (["Nothing to undo"], []), said, ankis)
 reviewmenu._flip("undo_toast")
 check("a setting changed in ☰, taken back by the controller, and named", settings()["undo_toast"] is False
-      and press() == (["Undo After Answering undone"], []) and settings()["undo_toast"] is True, said)
+      and press() == (["Undo and Edit After Answering undone"], []) and settings()["undo_toast"] is True, said)
 check("... once", press() == (["Nothing to undo"], []), said)
 
 a = deck("A")
@@ -37,7 +37,7 @@ reviewmenu._flip("swipe_grade")
 was = settings()["swipe_grade"]
 got = [press() for _ in range(5)]
 check("Anki's changes and the settings', newest first", got == [
-    (["Swipe to Grade undone"], []), ([], ["Add Deck"]), (["Undo After Answering undone"], []), ([], ["Add Deck"]), (["Nothing to undo"], [])], got)
+    (["Swipe to Grade undone"], []), ([], ["Add Deck"]), (["Undo and Edit After Answering undone"], []), ([], ["Add Deck"]), (["Nothing to undo"], [])], got)
 check("... each as it was", settings()["swipe_grade"] is not was and settings()["undo_toast"] is True
       and not {"A", "B"} & {d.name for d in col.decks.all_names_and_ids()})
 
@@ -100,7 +100,7 @@ col.undo_status().undo or deck("R1")
 deck("R2")
 check("in a review with no setting changed: Anki's Undo as Kioku has it", press() == ([], ["Add Deck"]), said, ankis)
 reviewmenu._flip("undo_toast")
-check("... a switch just flipped in the review's menu goes first", press()[0] == ["Undo After Answering undone"], said)
+check("... a switch just flipped in the review's menu goes first", press()[0] == ["Undo and Edit After Answering undone"], said)
 mw.state = "deckBrowser"
 undo.forget()
 save({"enabled": False})
@@ -127,13 +127,13 @@ for field, read in ((line, line.text), (text, text.toPlainText)):
     QApplication.focusWidget = staticmethod(lambda f=field: f)
     field.insert("typed") if field is line else field.insertPlainText("typed")
     check(f"{type(field).__name__}: what was typed goes first", press() == ([], []) and read() == "" and settings()["undo_toast"] is False, read(), said)
-check("... then the setting", press()[0] == ["Undo After Answering undone"] and said[0][1] is d, said)
+check("... then the setting", press()[0] == ["Undo and Edit After Answering undone"] and said[0][1] is d, said)
 reviewmenu._flip("undo_toast")
 menu = QMenu(d)
 menu.addAction("One")
 menu.popup(d.pos())
 app.processEvents()
-check("an open menu closes first", QApplication.activePopupWidget() is menu and press()[0] == ["Undo After Answering undone"] and not menu.isVisible(), said)
+check("an open menu closes first", QApplication.activePopupWidget() is menu and press()[0] == ["Undo and Edit After Answering undone"] and not menu.isVisible(), said)
 reviewmenu._flip("undo_toast")
 front[0] = QMessageBox(d)
 check("a question on the screen: nothing", press() == ([], []) and settings()["undo_toast"] is False, said)

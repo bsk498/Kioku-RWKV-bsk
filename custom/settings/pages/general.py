@@ -1,7 +1,7 @@
 """Start and Sync, General with Redesigned Parts and About This Build, and RWKV's processor cores.
 
 In the one list (onelist.py) Anki's cards of the same subject stand among these rows, and what the two have in common is
-said once: Open at Start and Back Up Every change places.
+said once: Open at Start changes its place.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from ...core import compat, guard, safestart
 from ...rwkv import rwkvcores
 from ...system import lastdeck
 from .. import onelist
+from . import backups
 
 logger = logging.getLogger(__name__)
 
@@ -36,8 +37,7 @@ def start(page: Any, phone: Any) -> None:
     page.note("Choose Kioku in the share sheet to import .apkg, .colpkg and .ankiaddon files.")
     if one:
         onelist.join(phone.nav, page, "Start and Sync", only="network")
-        card = page.section("Backups")
-        phone.stepper(card, "backup_hours", "Back Up Every", 1, 24, " h")
+    backups.group(page, phone)
 
 
 def general(page: Any, phone: Any) -> None:
@@ -60,8 +60,6 @@ def general(page: Any, phone: Any) -> None:
         },
     )
     phone.switch(card, "voiceover", "VoiceOver Labels")
-    if not one:
-        phone.stepper(card, "backup_hours", "Back Up Every", 1, 24, " h")
     page.note("While Reviewing lets the screen lock after 3 minutes without a card.")
     if phone.nav is None:  # (else on RWKV's own page)
         cores(page, phone)

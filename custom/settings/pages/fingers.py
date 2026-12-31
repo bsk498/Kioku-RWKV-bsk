@@ -14,11 +14,12 @@ def gestures(page: Any, phone: Any) -> None:
     card = page.section("Swipes")
     phone.switch(card, "swipe_grade", "Swipe to Grade")
     page.note("On the answer: right for Good, further for Easy, left for Again, further for Hard.")
-    actions = {k: v for k, v in ACTIONS.items() if k != "show"}
     card = page.section()
     phone.switch(card, "swipes", "Other Swipes")
-    phone.choice(card, "swipe_left", "Swipe Left", actions)
-    phone.choice(card, "swipe_right", "Swipe Right", actions)
+    phone.choice(card, "swipe_left", "Swipe Left", ACTIONS)
+    # (what it does, also while nothing has been chosen)
+    right = {k: {"swipe_right": k} for k in ACTIONS}
+    phone.mapped(card, "swipe_right", "Swipe Right", ACTIONS, lambda _settings: fingers.swipe("right"), right)
     page.note("With Swipe to Grade on, these apply to the question side.")
     card = page.section("Navigation")
     phone.switch(card, "edge_back", "Swipe From the Edge to Go Back")

@@ -46,19 +46,22 @@ schedulers underneath stay as they are.
 
 **Decks**
 - The deck list as an iPhone list, with today's counts at the top, a tile for each deck and a background you can choose.
+- Find a deck by typing part of its name, or show only the decks with cards due.
 - Hold a deck for a preview and its menu, swipe a row for its actions, or drag a deck into another one or back out.
+- The list stays where you left it, and a finished deck offers the next one.
 - Pull down to sync. Kioku also syncs when you leave it and when you come back.
 
 **Studying**
-- An answer bar within reach of your thumb, with the counts and the timer where you want them, and Undo after each answer.
-  Its sizes, shape and colors are settings.
-- Taps and swipes on the card, swipe to grade, and a haptic tick for each answer.
+- An answer bar within reach of your thumb, with the counts and the timer where you want them, and Undo and Edit after each
+  answer. Its sizes, shape and colors are settings.
+- Taps and swipes on the card, swipe to grade, and a haptic tick for each answer. Hold a card to flag or mark it.
 - Game controllers for the whole app, with Undo on any screen.
 - The screen stays on while you review, and the next card's pictures are loaded ahead.
 
 **Remaining Time**
 - How long the rest of the deck will take, on the card while you study.
 - A dashboard of your session, your days and hours, what slows you down, and how good the estimates were.
+- The cards and the topics that take most of your time, each one a tap away.
 
 **RWKV at a glance**
 - RWKV is a neural network that predicts from your review history how likely you are to remember a card.
@@ -67,6 +70,7 @@ schedulers underneath stay as they are.
 
 **The rest of the app**
 - Settings as one searchable list, with short notes where they help.
+- Backups: when the last one was made, a word when one was skipped, and a list to restore from or share.
 - Browse, the editor, Custom Study, Add-ons, menus and alerts drawn for a phone, upright and on its side.
 - Light, dark, or a shade that follows the sun, and a text size for each part of the app.
 - Less battery and heat, and a page that shows what Kioku uses.

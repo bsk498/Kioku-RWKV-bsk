@@ -125,10 +125,47 @@ table.t th { text-align:left; font-weight:600; color:var(--ui-sub); padding:6px 
 table.t td { padding:7px 8px; border-bottom:1px solid var(--ui-line); font-variant-numeric:tabular-nums; }
 table.t tr:last-child td { border-bottom:0; }
 table.t td.num, table.t th.num { text-align:right; white-space:nowrap; }
-table.t .deck { display:inline-block; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-                vertical-align:bottom; }
-table.t tr.name .deck { max-width:100%; white-space:normal; }
 table.t td .pill { white-space:nowrap; margin-left:4px; }
+/* A table whose rows open, hide or lead somewhere (parts.grouped): each a tbody, of two lines (.split) where the words
+   stand over their figures. Its columns keep their width whatever shows. --room: of the arrow before a deck's name,
+   --end: of the one at the end of a row that leads somewhere */
+table.t.rows { display:table; table-layout:fixed; overflow:visible; white-space:normal; --room:0px; --end:0px; }
+table.t.rows.tree { --room:20px; }
+table.t.rows.lead { --end:18px; }
+table.t.rows > tbody { display:table-row-group; }
+table.t.rows > tbody[hidden] { display:none; }
+table.t.rows td { border-bottom:0; }
+table.t.rows > tbody > tr:first-child > td { border-top:1px solid var(--ui-line); }
+table.t.rows tr:not(.name) > :last-child { padding-right:var(--end); }
+.rows:not(.split) th.num { width:78px; }
+.rows.split th, .rows.split tr:not(.name) td { padding-left:4px; }
+.rows tr.name td, .rows:not(.split) td:first-child { font-size:13px; font-weight:500; line-height:1.35; }
+.rows tr.name td { overflow-wrap:anywhere; }
+.rows .tap { cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+.rows .tap:active { opacity:.5; }
+body .rows .tap button, body .rows .tap button:hover { display:block; width:100%; margin:0; border:0; padding:0;
+  background:none; box-shadow:none; font:inherit; color:inherit; text-align:start; white-space:inherit;
+  cursor:inherit; }
+.rows .deep { padding-left:calc(var(--room) + 16px * var(--deep)); }
+.rows:not(.split) .deep, .rows:not(.split) .deep button { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rows .clip { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
+/* › before a deck with subdecks, turned down while it is open; › at the end of a row that leads somewhere */
+.rows .fold::before, .lead .tap tr.name td::after, .lead.t:not(.split) .tap td:last-child::after { content:"";
+  position:absolute; width:6px; height:6px; box-sizing:border-box; border:solid var(--ui-sub);
+  border-width:1.6px 1.6px 0 0; transform:rotate(45deg); }
+.rows .deep, .lead .tap td { position:relative; }
+.rows .fold::before { left:calc(1px + 16px * var(--deep)); top:calc(50% - 3px); transition:transform .2s ease; }
+.rows .fold[aria-expanded="true"]::before { transform:rotate(135deg); }
+.lead .tap td::after { right:3px; top:calc(50% - 3px); }
+.lead .tap tr.name td::after { top:auto; bottom:-3px; }
+.lead tr.name td { padding-right:var(--end); }
+.said.short { font-size:13px; }
+.more { padding:8px 0 4px; text-align:center; }
+@media (max-width:360px) {
+  .rows.split:not(.lead) th:last-child { width:27%; }
+  .rows.split th, .rows.split tr:not(.name) td { padding-left:0; padding-right:3px; }
+}
+@media (prefers-reduced-motion:reduce) { .rows .fold::before { transition:none; } }
 .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11.5px; background:var(--ui-field); }
 .pill.good { background: rgba(52,199,89,.18); } .pill.bad { background: rgba(255,56,60,.16); }
 .btn { border:0; background:var(--ui-tint); color:var(--ui-accent); border-radius:999px; padding:6px 14px;

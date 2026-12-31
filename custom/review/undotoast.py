@@ -1,10 +1,11 @@
 """Undo right after an answer (`undo_toast`, on; Phone › Answer Bar › After Answering › Undo for a Moment).
 
 For 3.5 s after each answer a small capsule floats at the bottom of the card: the button's colour and name, the interval
-it gave, and Undo. A tap on Undo takes the answer back (Anki's own undo: the card comes back to be answered again). It
-doesn't take taps meant for the card (gestures.js leaves anything fixed in place alone), and it sits above another
-add-on's panel at the bottom, Remaining Time's timer say. A capsule message (toast.py) and this one share a line: the
-one on screen gives way to the new one.
+it gave, Edit and Undo. A tap on Undo takes the answer back (Anki's own undo: the card comes back to be answered again),
+one on Edit opens the answered card's note, and the grade stays (editlast.py). Touches on the capsule are its own
+(gestures.js leaves anything fixed in place alone), and while a finger is on it it stays; nothing else keeps it longer.
+It sits above another add-on's panel at the bottom, Remaining Time's timer say. A capsule message (toast.py) and this
+one share a line: the one on screen gives way to the new one.
 
 Nothing is asked of Anki's engine for it: the interval is the label Anki worked out to draw the button, kept as it drew
 them, and the names are looked up once per language. Its script goes to the page with the next card's (onescript.py).
@@ -19,7 +20,7 @@ from ..bars import accent
 from ..config import on, settings
 from ..core import assets, guard, pages, patch
 from ..core.state import anki_text
-from . import cardpage, onescript
+from . import cardpage, editlast, onescript
 from .askonce import instead
 
 logger = logging.getLogger(__name__)
@@ -37,13 +38,15 @@ NAMES = {
 _words: dict[str, dict[Any, str]] = {}  # by Anki's language
 _line = LINE  # where the capsule sits now
 _up = False  # one was shown and hasn't been put away since (it may have gone by itself)
+_card = 0  # the one whose answer it names
 
 
 # --- what it says ---------------------------------------------------------------------------------------------------
 
 
 def words() -> dict[Any, str]:
-    """The buttons' names (by ease), Undo, and what the menu's Undo is called after an answer, in Anki's language."""
+    """The buttons' names (by ease), Edit, Undo, and what the menu's Undo is called after an answer, in Anki's
+    language."""
     try:
         import anki.lang
 
@@ -53,6 +56,7 @@ def words() -> dict[Any, str]:
     found = _words.get(lang)
     if found is None:
         found = {ease: anki_text(key, fallback) for ease, (key, fallback) in NAMES.items()}
+        found["edit"] = anki_text("studying_edit", "Edit")
         found["undo"] = anki_text("undo_undo", "Undo")
         try:
             from aqt.utils import tr
@@ -87,6 +91,7 @@ def info(reviewer: Any, ease: int) -> dict[str, Any]:
         "name": names.get(ease, str(ease)),
         "ivl": ivl,
         "color": settings().get(COLOURS.get(ease, ""), "#8e8e93"),
+        "edit": names["edit"],
         "undo": names["undo"],
         "ms": SHOW_MS,
     }
@@ -129,11 +134,11 @@ def _close_message() -> None:
 
 
 @guard.safe(None)
-def _answered(reviewer: Any, _card: Any, ease: int) -> None:
-    global _up
+def _answered(reviewer: Any, card: Any, ease: int) -> None:
+    global _up, _card
     if not on("undo_toast"):
         return
-    _up = True
+    _up, _card = True, card.id
     _close_message()
     js = f"window.kcUndoToast && kcUndoToast({assets.as_js(info(reviewer, ease))});"
     if onescript.shows(getattr(getattr(reviewer, "bottom", None), "web", None), onescript.NO_TIMEBOX):
@@ -165,7 +170,7 @@ def _moved(px: str, _context: Any) -> None:
         pass
 
 
-# --- Undo -----------------------------------------------------------------------------------------------------------
+# --- Undo and Edit --------------------------------------------------------------------------------------------------
 
 
 def _of_answer(done: Any) -> bool:
@@ -174,7 +179,10 @@ def _of_answer(done: Any) -> bool:
     return not answered or getattr(done, "undo_text", answered) == answered
 
 
-def _tapped(_rest: str, reviewer: Any) -> None:
+def _tapped(what: str, reviewer: Any) -> None:
+    if what == "edit":
+        editlast.show(_card)
+        return
     done = reviewer.mw.undo_actions_info()
     if done.can_undo and _of_answer(done):  # (else: something was done as the tap was on its way)
         logger.info("answer undone from the capsule")

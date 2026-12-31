@@ -178,8 +178,8 @@ b_rows = row_texts(battery)
 b_order = order(battery)
 first_card = next(i for i, w in enumerate(b_order) if isinstance(w, QFrame) and w.objectName() == "kcCard")
 after = b_order[first_card + 1]
-check("General: backups' row, the first card's note right under it",
-      "Back Up Every" in b_rows and isinstance(after, QLabel) and after.text().startswith("While Reviewing"),
+check("General: the first card's note right under it; backups' row is with the backups in Start and Sync (-135)",
+      "Back Up Every" not in b_rows and "Back Up Every" in row_texts(pages["Start and Sync"]) and isinstance(after, QLabel) and after.text().startswith("While Reviewing"),
       (b_rows, isinstance(after, QLabel) and after.text()[:40]))
 cores = {t: sum(1 for n in notes(pages[t]) if "cores" in n or "always on;" in n) for t in ("General", "RWKV")}
 check("RWKV's page: Processor Cores, with one note under it (-98; in General up to -97)",

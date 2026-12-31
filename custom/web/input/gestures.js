@@ -108,7 +108,10 @@
     var sel = window.getSelection && window.getSelection();
     if (sel && String(sel).length) { return; }
     if (swipe) {
-      if (!kcSideways(s.target)) { pycmd("kc-gesture:swipe-" + way); }
+      if (kcSideways(s.target)) { return; }
+      var edge = cfg.edge && way === "right" && s.x <= 28;
+      if (!edge && cfg.swipe[way] === "show" && window.kcGradeSwiped) { kcGradeSwiped(); }
+      pycmd("kc-gesture:swipe-" + (edge ? "edge" : way));
       return;
     }
     pycmd("kc-gesture:tap-" + zone);

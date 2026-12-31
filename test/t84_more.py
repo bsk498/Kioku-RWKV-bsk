@@ -38,6 +38,7 @@ env = scr.env
 mw = env.mw
 import aqt  # noqa: E402
 from aqt import gui_hooks  # noqa: E402
+from aqt.flags import FlagManager  # noqa: E402
 from aqt.qt import QLabel, QMenu, QPoint, QUrl  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 
@@ -185,23 +186,27 @@ quiet("swipe")
 # --- hold a card -------------------------------------------------------------------------------------
 shown = []
 mw.onEditCurrent = lambda: None
-for n in ("bury_current_card", "suspend_current_card", "on_card_info"):
-    setattr(mw.reviewer, n, lambda: None)
-with mock.patch("kioku.custom.ui.menus.show", lambda parent, rows, pos, **k: shown.append([r[0] for r in rows if r])):
+for n in ("bury_current_card", "suspend_current_card", "on_card_info", "set_flag_on_current_card", "toggle_mark_on_current_note"):
+    setattr(mw.reviewer, n, lambda *_a: None)
+mw.flags = FlagManager(mw)
+mw.reviewer.card = types.SimpleNamespace(id=1, user_flag=lambda: 0, note=lambda: types.SimpleNamespace(has_tag=lambda _t: False))
+with mock.patch("kioku.custom.ui.menus.show", lambda parent, rows, pos, **k: shown.append([r[0] for r in rows if isinstance(r, tuple)])):
     message("kc-hold:menu")
     kit.config.save({"card_hold": False})
     message("kc-hold:menu")
 kit.config.save({"card_hold": True})
-check("hold: Edit, Bury, Suspend, info and Select Text", len(shown) == 1 and len(shown[0]) == 5 and shown[0][-1] == "Select Text", shown)
+# (-135: Mark, under a row of flags that isn't one of these: t135_review.py)
+check("hold: Mark, Edit, Bury, Suspend, info and Select Text", len(shown) == 1 and len(shown[0]) == 6 and shown[0][-1] == "Select Text", shown)
 acts, buried = [], []
 mw.reviewer.bury_current_card = lambda: buried.append(mw.reviewer.card.id)
 was_card = mw.reviewer.card
 with mock.patch("kioku.custom.ui.menus.show", lambda parent, rows, pos, **k: acts.extend(rows)):
     message("kc-hold:menu")
-acts[1][1]()
+bury = next(r[1] for r in acts if isinstance(r, tuple) and r[0] == "Bury Card")
+bury()
 check("hold: Bury buries the held card", buried == [was_card.id], buried)
 mw.reviewer.card = types.SimpleNamespace(id=was_card.id + 1)
-acts[1][1]()
+bury()
 check("hold: nothing once another card is up", len(buried) == 1, buried)
 mw.reviewer.card = was_card
 quiet("hold")
@@ -504,7 +509,7 @@ tab.widgets[name].click()
 check("phone: and turns them all on", all(kit.config.settings()[k] for k in name.split("+")))
 notes = tab.page_for("Change Notes")
 heads = [w.text() for w in notes.scroll.widget().findChildren(QLabel) if w.objectName() == "kcSection" and w.text()]
-check("change notes: the newest five", len(heads) == 5 and heads[0].startswith("-134"), heads)
+check("change notes: the newest five", len(heads) == 5 and heads[0].startswith("-135"), heads)
 older = tab.page_for("Older Changes")
 heads = [w.text() for w in older.scroll.widget().findChildren(QLabel) if w.objectName() == "kcSection" and w.text()]
 check("change notes: every older build behind View Older", len(heads) == len(whatsnew.WHATS_NEW) - 5, len(heads))
