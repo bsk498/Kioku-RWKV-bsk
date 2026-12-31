@@ -98,6 +98,18 @@ for depth in ("medium", "deep"):
                     if contrast(rgb(inks[name]), over(colour, glow, base)) < 4.5:
                         low.append((depth, night, tint, glow, name, round(contrast(rgb(inks[name]), over(colour, glow, base)), 2)))
 check("names, counts and small text can be read on every background", not low, low[:8], len(low))
+s, low = deckskin.SHADES["soft", True], []
+config.save({"page_depth": "soft"})
+for tint in (*deckskin.TINTS, "accent", "day"):
+    base, colour = deckskin.ground(True, tint), deckskin.tint_rgb(tint, night=True)
+    low += [(tint, got) for glow in (0, *s.glow) if (got := contrast(rgb(s.inks["fg-subtle"]), over(s.card[:3], s.card[3], over(colour, glow, base)))) < 4.5]
+check("... small text on Soft's dark cards too", not low, low[:8])
+low = []
+for name in accent.COLOURS:
+    config.save({"accent": name})
+    low += [(name, night, got) for night in (False, True) if (got := contrast((255, 255, 255), rgb(accent.fill(night)))) < 4.5]
+check("Due Only while it is on: its white letters can be read on every accent, light and dark", not low, low)
+config.save({"accent": "blue"})
 # the finished deck's page has no cards: its text and links stand on the page itself
 sheet = open(os.path.join(ROOT, "custom", "web", "decks", "congrats.css"), encoding="utf-8").read()
 text_part = int(re.search(r"\.congrats p \{[^}]*color-mix\(in srgb, var\(--fg\) (\d+)%, transparent\)", sheet).group(1)) / 100
@@ -139,6 +151,8 @@ for depth in deckskin.DEPTHS:
     config.save({"page_depth": depth})
     greys[depth] = (deckskin.ground(False), deckskin.ground(True), deckskin.page_colour(), bool(deckskin.glow_css()))
 check("Plain at Soft is Anki's page", greys["soft"] == (None, None, pagecolour._canvas(), False), greys)
+config.save({"page_depth": "soft"})
+check("... with Anki's greys, its rows' pictures too", deckskin.inks(False) == deckskin.inks(True) == {}, deckskin.inks(True))
 check("... deeper it is a deeper grey, light and dark", all(len(set(c)) == 1 for d in ("medium", "deep") for c in greys[d][:2])
       and 245 > greys["medium"][0][0] > greys["deep"][0][0] and 44 > greys["medium"][1][0] > greys["deep"][1][0]
       and greys["deep"][2] == "rgb({}, {}, {})".format(*greys["deep"][0]), greys)

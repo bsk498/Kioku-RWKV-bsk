@@ -22,10 +22,10 @@ function rtSet(id, html) {
 var rtOpen = new Map(), rtWhole = new Set();  // by deck: opened or closed by hand; its long list shows whole
 
 function rtDecks() {
-  var table = document.getElementById('speed-decks');
+  var list = document.getElementById('speed-decks');
   var open = new Map([['', true]]), before = new Map(), most = new Map();
-  if (!table) return;
-  var rows = Array.from(table.tBodies);
+  if (!list) return;
+  var rows = Array.from(list.children);
   rows.forEach(function (row) {
     var d = row.dataset;
     if (d.first && !rtWhole.has(d.in)) most.set(d.in, +d.first);
@@ -38,32 +38,41 @@ function rtDecks() {
       before.set(d.in, (before.get(d.in) || 0) + 1);
       there = there && before.get(d.in) <= (most.get(d.in) || Infinity);
       open.set(d.id, there && (rtOpen.has(d.id) ? rtOpen.get(d.id) : d.open === '1'));
-      if (d.open) row.querySelector('button').setAttribute('aria-expanded', open.get(d.id));
+      if (d.open) row.setAttribute('aria-expanded', open.get(d.id));
     }
     row.hidden = !there;
   });
 }
 
 function rtDecksBy(order) {
-  var table = document.getElementById('speed-decks');
-  if (!table) return;
-  Array.from(table.tBodies).sort(function (a, b) { return a.dataset[order] - b.dataset[order]; })
-    .forEach(function (row) { table.appendChild(row); });
+  var list = document.getElementById('speed-decks');
+  if (!list) return;
+  list.dataset.by = order;
+  Array.from(list.children).sort(function (a, b) { return a.dataset[order] - b.dataset[order]; })
+    .forEach(function (row) { list.appendChild(row); });
   rtDecks();
   pycmd('rt:decksby:' + order);
 }
 
 document.addEventListener('click', function (e) {
-  var row = e.target && e.target.closest ? e.target.closest('.rows tbody') : null, d = row && row.dataset;
+  var row = e.target && e.target.closest ? e.target.closest('.items > *') : null, d = row && row.dataset;
   if (!d) return;
   if (d.card) {
     pycmd('rt:browse:' + d.card);
   } else if (d.open) {
-    rtOpen.set(d.id, row.querySelector('button').getAttribute('aria-expanded') !== 'true');
+    rtOpen.set(d.id, row.getAttribute('aria-expanded') !== 'true');
     rtDecks();
   } else if (d.first && e.target.closest('button')) {
     rtWhole.add(d.in);
     rtDecks();
+  }
+});
+
+/* What is no <button> but acts as one, with a keyboard */
+document.addEventListener('keydown', function (e) {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button]')) {
+    e.preventDefault();
+    e.target.click();
   }
 });
 

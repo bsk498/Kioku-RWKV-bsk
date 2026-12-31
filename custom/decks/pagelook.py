@@ -4,9 +4,9 @@ The same pages, links and counts, by Anki's own markup and handlers, in the kit'
 
 - The deck list (web/decks/decklist.css and .js) is one inset, grouped card: rows of 50 px with hairlines, a tap
   anywhere on one opens its deck, a chevron turns down when a deck is open, ⋯ at the end of every row has the deck's
-  options, which a hold opens too (hold.js). Over it a field that finds a deck and Due Only (`deck_search`,
-  deckfind.py), and the counts of today in one card (`today_card`, today.js); pulled down it syncs (`pull_sync`,
-  pull.js). Come back to, it is where it was (keepplace.py).
+  options, which a hold opens too (hold.js). Beside its title are Search Decks and Due Only (`deck_search`,
+  deckfind.py), and over it the counts of today in one card (`today_card`, today.js); pulled down it syncs
+  (`pull_sync`, pull.js). Come back to, it is where it was (keepplace.py).
 - A deck's page (deckpage.css and .js): its name as a large title under its parents', the counts as the rows of a card,
   Study Now as wide as that.
 - Both have the links of Anki's bottom bar at their end when that is closed (capsules.py), and the background, spacing

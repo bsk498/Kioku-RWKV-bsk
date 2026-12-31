@@ -3,7 +3,7 @@ browser, as the phone does it: what the pages say goes to Python, what Python se
 
 - Back on the list (keepplace.py): it opens where it was, from its first frame on, with the deck just left in view; its row lights
   up once; the large title and the top bar say so too. A list that changed meanwhile, a folded deck, a page loaded anew, a start.
-- Search Decks and Due Only over the list (deckfind.py): what is found and in which order, how a search ends, what stays hidden
+- Search Decks and Due Only beside the title (deckfind.py): what is found and in which order, how a search ends, what stays hidden
   as rows and counts come in later, and that a page costs no question of the collection for either.
 - RWKV's counts, which come one by one after the list (counting, not_known): no deck comes back or goes for them that shouldn't, no number
   gives way to "…", and the place is kept while rows go over what is in view.
@@ -41,7 +41,7 @@ from anki._backend import RustBackend  # noqa: E402
 from aqt import gui_hooks  # noqa: E402
 
 from kioku import custom, webscripts  # noqa: E402
-from kioku.custom.bars import pagemoves, tabbar  # noqa: E402
+from kioku.custom.bars import accent, pagemoves, tabbar  # noqa: E402
 from kioku.custom.core import pages  # noqa: E402
 from kioku.custom.decks import deckfacts, deckfind, deckmenu, deckscreen, inplace, keepplace, listscreen, nextdeck  # noqa: E402
 from kioku.custom.decks import pagelook, sidebar, sidelist  # noqa: E402
@@ -337,7 +337,7 @@ class Phone:
         """A tap on what is in view, by its place: Playwright's own scrolls the page first, now and then. A link acts a moment after."""
         x, y = await self.pg.evaluate("s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }", sel)
         if not 0 < y < 890:
-            print("     (not in view)", sel, y)
+            check(f"(a tap on {sel}, which is in view)", False, y)
         await self.pg.touchscreen.tap(x, y)
         await self.pg.wait_for_timeout(160)
         return await self.follow(wait)
@@ -551,26 +551,53 @@ async def finds(ph):
     await ph.follow()
     check("the page is drawn with no word of the search", not await ph.sent("kcfind") and "Reading 4" not in mw.web.did[-1][1])
     check("(a folded deck has no row)", folded not in st["shown"])
-    head = await pg.evaluate("""() => { const b = s => document.querySelector(s).getBoundingClientRect(), f = b(".kc-field"), d = b("#kc-due-only");
-      return {order: b("#kc-large").bottom <= f.top + 9 && f.bottom <= b("#kc-today").top, line: f.top === d.top && f.bottom === d.bottom, h: f.height * .85, gap: d.left - f.right,
-        ends: [f.left - b("#kc-today").left, b("#kc-today").right - d.right]}; }""")
-    check("the field and Due Only stand in one line between the title and Today, as wide as that, 44 points high", head["order"] and head["line"]
-          and head["h"] >= 44 and head["ends"] == [0, 0] and head["gap"] > 0, head)
+    await ph.scroll(0)
+    head = await pg.evaluate("""() => { const b = s => document.querySelector(s).getBoundingClientRect(), t = b("#kc-large"), d = b("#kc-due-only"), g = b("#kc-seek");
+      return {line: [t, d, g].map(r => Math.round(r.top + r.height / 2)), gaps: [d.left - t.right, g.left - d.right], end: b("#kc-today").right - g.right,
+        over: b("#kc-today").top - g.bottom, h: [d.height * .85, g.height * .85], field: document.getElementById("kc-find").getClientRects().length,
+        hit: [-3, 43].map(x => document.elementFromPoint(g.left + x, g.top + 3).id)}; }""")
+    check("Due Only and the glass stand beside the title, over the list's end, 44 points high; there is no field", max(head["line"]) - min(head["line"]) <= 4
+          and min(head["gaps"]) >= 0 and head["end"] == 0 and head["over"] >= 0 and min(head["h"]) >= 44 and head["field"] == 0 and head["hit"] == ["kc-seek"] * 2, head)
+    before = await pg.evaluate("document.querySelector('table.kc-decks').getBoundingClientRect().top")
+    await ph.tap("#kc-seek", 350)
+    st = await pg.evaluate("[document.querySelector('table.kc-decks').getBoundingClientRect().top, document.activeElement.tagName]")
+    check("the glass tapped: the field is there with the cursor in it, and the list stays where it is", st == [before, "INPUT"], st, before)
+    await ph.tap("#kc-cancel", 300)
+    st = await pg.evaluate("[document.querySelector('table.kc-decks').getBoundingClientRect().top, document.activeElement.tagName, document.getElementById('kc-find').getClientRects().length]")
+    check("... and Cancel takes it away again", st == [before, "BODY", 0], st, before)
+    glass = await pg.evaluate("(() => { const r = document.getElementById('kc-seek').getBoundingClientRect(); return [r.left + 20, r.top + 26]; })()")
+    for _ in range(2):
+        await pg.touchscreen.tap(*glass)
+        await pg.wait_for_timeout(90)
+    await pg.wait_for_timeout(400)
+    st = await pg.evaluate("[document.documentElement.classList.contains('kc-finding'), document.activeElement.tagName]")
+    check("... a double tap on the glass opens it, though Cancel comes to stand there", st == [True, "INPUT"], st)
+    for _ in range(2):
+        await pg.touchscreen.tap(*glass)
+        await pg.wait_for_timeout(90)
+    await pg.wait_for_timeout(400)
+    st = await pg.evaluate("[document.documentElement.classList.contains('kc-finding'), document.activeElement.tagName]")
+    check("... and one on Cancel closes it", st[0] is False and st[1] != "INPUT", st)
+    await pg.evaluate("window.__sent = []")
     await ph.scroll(30)
     ASKED.clear()
     n = len(mw.web.did)
-    await ph.tap("#kc-find input", 350)
+    await ph.tap("#kc-seek", 350)
     view = await pg.evaluate("document.querySelector('meta[name=viewport]').content")
     check("tapped: the names come once, from the tree at hand", await ph.sent("kcfind") == ["kcfind:decks"] and not ASKED and len(mw.web.did) == n
           and deckfind.searching(), await ph.sent("kcfind"), ASKED)
     check("... the page may not be zoomed, which iOS does for small text", "maximum-scale=1" in view and "user-scalable=no" in view, view)
     look = """() => { const on = s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; };
-      return [on("#kc-large"), on("#kc-tabs"), on("#kc-due-only"), on("#kc-cancel"), on("#kc-today"), on("table.kc-decks"), on("#kc-found")]; }"""
+      return [on("#kc-large"), on("#kc-tabs"), on("#kc-due-only"), on("#kc-find"), on("#kc-today"), on("table.kc-decks"), on("#kc-found")]; }"""
     check("... the title and the links go, the list stays until something is typed", await pg.evaluate(look) == [False, False, False, True, True, True, False], await pg.evaluate(look))
     check("... which Python doesn't take for a list scrolled down", not tabbar._s.list_gone)
     await pg.keyboard.type("CARDIO")
     got = await pg.evaluate(FOUND)
     check("typed: names that start so first, with their parents and counts", got == [["Cardiology", "Medicine", "3", "0", "0"], ["Résumé of Cardiology", "Medicine", "1", "0", "0"]], got)
+    heads = await pg.evaluate("""() => { const at = e => Math.round(e.getBoundingClientRect().right), spans = q => [...document.querySelectorAll(q)];
+      return [spans(".kc-hits-names span").map(e => e.textContent), spans("table.kc-decks th").slice(0, 4).map(e => e.textContent.trim()),
+        spans(".kc-hits-names span").slice(1).map(at), spans("a.kc-hit").map(a => [...a.children].slice(1).map(at))]; }""")
+    check("... under the list's own column names, each over its numbers", heads[0] == heads[1] and all(heads[0]) and all(row == heads[2] for row in heads[3]), heads)
     check("... in the list's place, no wider than the screen", await pg.evaluate(look) == [False, False, False, True, False, False, True]
           and (await pg.evaluate(AT))["wide"] <= 0, await pg.evaluate(look))
     colours = await pg.evaluate("""() => { const c = e => getComputedStyle(e).color, a = document.querySelector("a.kc-hit").children, r = document.querySelector("tr.deck span.new-count");
@@ -601,7 +628,8 @@ async def finds(ph):
     check("... nothing found: one line", await pg.evaluate(FOUND) == [] and await pg.evaluate(SAYS) == ["No Results"], await pg.evaluate(SAYS))
     said = await pg.evaluate("document.getElementById('kc-said').textContent")
     await pg.wait_for_timeout(800)
-    check("... VoiceOver hears it once the typing has paused", said != "No results" and await pg.evaluate("document.getElementById('kc-said').textContent") == "No results", said)
+    heard = await pg.evaluate("(e => [e.textContent, e.getClientRects().length])(document.getElementById('kc-said'))")
+    check("... VoiceOver hears it once the typing has paused, from a line that is in the page then", said != "No results" and heard == ["No results", 1], said, heard)
 
     # RWKV's counts
     SCOPES[:] = [IDS["Chemistry 1"], IDS["Medicine"]]
@@ -633,10 +661,13 @@ async def finds(ph):
     after = await pg.evaluate(AT)
     check("Cancel: the list where it was, the links back, nothing typed", after["y"] == 30 and await pg.evaluate(look) == [True, True, True, False, True, True, False]
           and await pg.evaluate("document.querySelector('#kc-find input').value") == "" and not deckfind.searching(), after, await pg.evaluate(look))
+    await pg.wait_for_timeout(600)
+    said = await pg.evaluate("document.getElementById('kc-said').textContent")
+    check("... and VoiceOver is not told of it any more", said == "", said)
 
     async def begin(text="cardio"):
         await ph.scroll(0)
-        await ph.tap("#kc-find input", 300)
+        await ph.tap("#kc-seek", 300)
         return await typed(text) if text else None
 
     async def over():
@@ -682,10 +713,11 @@ async def finds(ph):
     await pg.wait_for_timeout(700)
     check("nothing typed, and the list moved with a finger: over, with the list under it where it is", await over() and await pg.evaluate(rows) == before,
           await over(), before, await pg.evaluate(rows))
+    check("... the top bar keeps the list's name, also on the way back from a deck", tabbar._s.gone and tabbar._s.list_gone, tabbar._s)
 
     # a deck that is found
     await ph.scroll(25)
-    await ph.tap("#kc-find input", 300)
+    await ph.tap("#kc-seek", 300)
     await typed("chemistry 1 reading")
     n = len(mw.web.did)
     HOLD[0] = False
@@ -698,12 +730,34 @@ async def finds(ph):
           and await pg.evaluate(look) == [True, True, True, False, True, True, False], st, row)
     check("no script fails in a page", not ph.errors, ph.errors)
 
+    # a page as narrow as Text Size makes it at most
+    was = pg.viewport_size
+    await pg.set_viewport_size({"width": 196, "height": 430})
+    await pg.evaluate("document.getElementById('kc-seek').click()")
+    await pg.wait_for_timeout(300)
+    await pg.keyboard.type("reading")
+    fits = await pg.evaluate("""() => { const i = document.querySelector("#kc-find input"), c = document.createElement("canvas").getContext("2d");
+      c.font = getComputedStyle(i).font; return [Math.round(i.getBoundingClientRect().width), Math.round(c.measureText(i.value).width), document.documentElement.scrollWidth]; }""")
+    check("the largest text there is: what is typed can be read, nothing is wider than the page", fits[0] >= fits[1] + 2 and fits[2] == 196, fits)
+    await ph.tap("#kc-cancel", 400)
+    await ph.scroll(0)
+    glass = await pg.evaluate("(() => { const r = document.getElementById('kc-seek').getBoundingClientRect(); return [r.left + 20, r.top + 26]; })()")
+    for _ in range(2):
+        await pg.touchscreen.tap(*glass)
+        await pg.wait_for_timeout(120)
+    await pg.wait_for_timeout(900)
+    st = await pg.evaluate("[document.documentElement.classList.contains('kc-finding'), document.activeElement.tagName]")
+    check("... a double tap on the glass, which is lower there, opens the search and leaves it open", st == [True, "INPUT"], st)
+    await ph.tap("#kc-cancel", 400)
+    await pg.set_viewport_size(was)
+    await pg.wait_for_timeout(400)
+
     # how long the typing takes with every deck there is
     slow = await pg.evaluate("""async () => { const i = document.querySelector("#kc-find input"), out = [];
-      i.focus(); await new Promise(r => setTimeout(r, 200));
+      document.getElementById("kc-seek").click(); await new Promise(r => setTimeout(r, 200));
       for (const t of ["r", "re", "rea", "read", "reading 1", "zz"]) { i.value = t; const a = performance.now(); i.dispatchEvent(new Event("input"));
         document.body.offsetHeight; out.push(Math.round((performance.now() - a) * 10) / 10); }
-      document.getElementById("kc-cancel").click(); return out; }""")
+      await new Promise(r => setTimeout(r, 400)); document.getElementById("kc-cancel").click(); return out; }""")
     print("     (ms from a letter to the page laid out, " + str(len(names)) + " decks)", slow)
     await ph.follow()
 
@@ -742,7 +796,8 @@ def without(tree, did=None):
 
 async def due_only(ph):
     pg = ph.pg
-    st = await ph.to("deckBrowser", 200)
+    await ph.to("deckBrowser", 200)
+    st = await ph.scroll(0)
     every, totals = st["shown"], await pg.evaluate("document.getElementById('kc-today').textContent")
     n = len(mw.web.did)
     st = await ph.tap("#kc-due-only", 100)
@@ -751,6 +806,9 @@ async def due_only(ph):
           len(st["shown"]), len(due_rows()), len(every))
     check("... at once: nothing is loaded or counted for it", {k for k, d in mw.web.did[n:] if "kcStays" not in d} == set() and saved("due_only") is True, saved("due_only"))
     check("... it says that it is on", await pg.evaluate(state) == ["true", "Due Only"], await pg.evaluate(state))
+    worn = await pg.evaluate("""() => { const e = document.getElementById("kc-due-only"); return [getComputedStyle(e).color, getComputedStyle(e, "::before").backgroundColor]; }""")
+    asked = "rgb({}, {}, {})".format(*(int(accent.fill(False)[i:i + 2], 16) for i in (1, 3, 5)))
+    check("... in white on the accent that white can be read on", worn == ["rgb(255, 255, 255)", asked], worn, asked)
     check("... Today stays as it was", await pg.evaluate("document.getElementById('kc-today').textContent") == totals)
     first = await pg.evaluate("""() => { const rows = [...document.querySelectorAll("tr.deck")].filter(r => r.offsetParent);
       return rows.map(r => getComputedStyle(r.cells[0]).backgroundImage === "none").reduce((a, x, i) => x ? a.concat(i) : a, []); }""")
@@ -921,9 +979,9 @@ async def due_only(ph):
     zero = """() => { document.querySelectorAll("tr.deck span[id$='-count']").forEach(e => { e.textContent = "0"; e.className = "zero-count"; }); }"""
     await pg.evaluate(zero)
     await pg.wait_for_timeout(400)
-    said = await pg.evaluate("() => { const e = document.getElementById('kc-none'); return [e.getClientRects().length > 0, e.innerText.replace(/\\s+/g, ' ').trim(), document.querySelector('table.kc-decks').getClientRects().length, e.querySelector('button').offsetHeight * .85]; }")
+    said = await pg.evaluate("() => { const e = document.getElementById('kc-none'); return [e.getClientRects().length > 0, e.innerText.replace(/\\s+/g, ' ').trim(), document.querySelector('table.kc-decks').getClientRects().length, e.querySelector('a').offsetHeight * .85]; }")
     check("nothing due anywhere: one line says so, with the way out", said[:3] == [True, "Nothing due Show All", 0] and said[3] >= 44, said)
-    st = await ph.tap("#kc-none button", 100)
+    st = await ph.tap("#kc-none a", 100)
     check("Show All: every deck again, and it stays off", len(st["shown"]) >= len(every) and saved("due_only") is False and await pg.evaluate(state) == ["false", "Due Only"],
           len(st["shown"]), saved("due_only"))
     check("... with no mark left on a row", await pg.evaluate("document.querySelectorAll('.kc-idle, .kc-first').length") == 0)
@@ -941,14 +999,29 @@ async def due_only(ph):
         check(f"Due Only {'on' if on else 'off'} from elsewhere: so is its button, and the rows go by it", {k for k, _ in mw.web.did[n:]} == {"eval"}
               and await pg.evaluate(state) == ["true" if on else "false", "Due Only"] and (len(st["shown"]) >= len(every)) is not on, len(st["shown"]), len(every))
 
-    # without the line
+    # without them, and without a title to stand beside
     setting(due_only=True, deck_search=False)
     inplace.forget()
     st = await ph.to("deckBrowser", 120)
-    left = await pg.evaluate("!!document.querySelector('#kc-find, #kc-none, #kc-found')")
-    check("the line hidden in Settings: none of it in the page, and every deck there", not left and len(st["shown"]) >= len(every)
+    left = await pg.evaluate("!!document.querySelector('#kc-head, #kc-find, #kc-none, #kc-found')")
+    check("both hidden in Settings: none of it in the page, and every deck there", not left and len(st["shown"]) >= len(every)
           and deckfind.kept(mw.deckBrowser, tree, current) is None, left, len(st["shown"]))
-    setting(due_only=False, deck_search=True)
+    setting(due_only=False, deck_search=True, bar_style="classic")
+    inplace.forget()
+    await ph.to("overview")
+    st = await ph.to("deckBrowser", 120)
+    await ph.scroll(0)
+    where = "() => ['kc-due-only', 'kc-seek', 'kc-today'].map(i => Math.round(document.getElementById(i).getBoundingClientRect().top))"
+    at = await pg.evaluate(where)
+    classic = not await pg.evaluate("!!document.getElementById('kc-large')")
+    await ph.tap("#kc-seek", 300)
+    typing = await pg.evaluate("document.activeElement.tagName")
+    await ph.tap("#kc-cancel", 300)
+    st = await ph.tap("#kc-due-only", 100)
+    check("the classic bars, a page with no title: both have a line over Today, and work", classic and at[0] == at[1] and at[0] + 52 <= at[2] and typing == "INPUT"
+          and st["shown"] == due_rows() and saved("due_only") is True, classic, at, typing, len(st["shown"]))
+    setting(due_only=False, bar_style="capsule")
+    inplace.forget()
     check("no script fails in a page", not ph.errors, ph.errors)
 
 
@@ -993,7 +1066,7 @@ async def not_known(ph):
     db.refresh()
     finish()
     await ph.follow(200)
-    st = await ph.tap("#kc-none button", 100)
+    st = await ph.tap("#kc-none a", 100)
     check("Show All while it counts: Today waits as well", len(st["shown"]) > 100 and (await pg.evaluate(none))[-1] == "…", await pg.evaluate(none))
     db._finish_rwkv_count_refresh(db._rwkv_count_generation, clear_pending=True)
     await ph.follow(350)
@@ -1044,8 +1117,9 @@ async def not_known(ph):
     await ph.to("overview")
     await ph.to("deckBrowser", 200)
     row = await pg.evaluate("id => document.getElementById('deck-' + id + '-review-count').textContent", str(med))
+    await ph.scroll(0)
     st = await ph.tap("#kc-due-only", 100)
-    check("Due Only tapped on while RWKV counts a folded deck again: it stays", row == "0" and str(med) in st["shown"], row, st["shown"][-3:])
+    check("Due Only tapped on while RWKV counts a folded deck again: it stays", row == "0" and str(med) in st["shown"] and saved("due_only") is True, row, st["shown"][-3:])
     parent["collapsed"] = False
     col.decks.save(parent)
     type(col.sched).deck_due_tree = real_tree

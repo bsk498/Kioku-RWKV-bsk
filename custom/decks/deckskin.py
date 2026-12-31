@@ -65,11 +65,12 @@ def _inks(subtle: str, faint: str, new: str, learn: str, review: str) -> dict[st
 
 ON_MEDIUM = _inks("#4c4d54", "#7b7d86", "#0050c8", "#b9151c", "#0a6129")
 ON_DEEP = _inks("#3a3b42", "#63656e", "#0046b4", "#a10d14", "#07561f")
+ON_SOFT_DARK = {"fg-subtle": "#b8b9c1", "fg-faint": "#86878f", "state-learn": "#ff8d87"}
 ON_DARK = {"fg-subtle": "#a6a7af", "fg-faint": "#74757e", "state-learn": "#ff7b74"}
 # (strength, dark)
 SHADES = {
     ("soft", False): Shade((246, 246, 248), 0.075, (0.20, 0.15), (255, 255, 255, 0.80)),
-    ("soft", True): Shade((38, 38, 41), 0.10, (0.13, 0.10), (72, 72, 78, 0.58)),
+    ("soft", True): Shade((38, 38, 41), 0.10, (0.13, 0.10), (72, 72, 78, 0.58), ON_SOFT_DARK),
     ("medium", False): Shade((226, 229, 236), 0.20, (0.34, 0.26), (255, 255, 255, 0.62), ON_MEDIUM, 49),
     ("medium", True): Shade((16, 16, 19), 0.09, (0.13, 0.09), (48, 48, 54, 0.60), ON_DARK),
     ("deep", False): Shade((178, 186, 202), 0.22, (0.30, 0.24), (255, 255, 255, 0.50), ON_DEEP, 37),
@@ -148,12 +149,12 @@ def ground(night: bool, key: str | None = None) -> tuple[int, int, int] | None:
     rgb, s = tint_rgb(key, night=night), shade(night)
     if rgb is not None:
         return base_rgb(rgb, night)
-    return (round(sum(s.under) / 3),) * 3 if s.inks else None  # type: ignore[return-value]
+    return (round(sum(s.under) / 3),) * 3 if s is not SHADES["soft", night] else None  # type: ignore[return-value]
 
 
 def inks(night: bool) -> dict[str, str]:
-    """The colours of what is written on the cards, where they aren't Anki's."""
-    return shade(night).inks if on("ios_pages") else {}
+    """The colours of what is written on the cards, where they aren't Anki's (as on its own page, ground)."""
+    return shade(night).inks if ground(night) else {}
 
 
 def _text(s: Shade) -> str:

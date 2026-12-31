@@ -233,7 +233,9 @@ for name, front, text in (
     said = asks(front)
     check(f"a question of {name}: {text}", said == text, said)
 long = asks("word " * 200)
-check("a long one is cut at a word", len(long) < 170 and long.endswith("word…"), long)
+check("a long one is cut at a word", 90 < len(long) <= 101 and long.endswith("word…"), long)
+wide, whole = asks("漢" * 300), asks("x" * 300)
+check("... one without spaces in the middle, wide characters counted twice", (len(wide), len(whole)) == (51, 101) and wide[-1] == whole[-1] == "…", wide, whole)
 cloze = "{{c1::Paris::city}} is in {{c2::France}}, and {{c3::Lyon {{c1::too}}}}"
 note = col.new_note(col.models.by_name("Cloze"))
 note.fields[0] = cloze
@@ -312,7 +314,7 @@ page = b.view
 
 
 def cards_shown():
-    return page.locator("#speed-cards tbody[data-card]").count()
+    return page.locator("#speed-cards [data-card]").count()
 
 
 def text(where):
@@ -333,33 +335,30 @@ check(
     f"The top 50 took {share:.0f}% of your study time in the last 30 days." in text("#speed-cards"),
     text("#speed-cards")[:120],
 )
-first = page.locator("#speed-cards tbody[data-card]").first.locator("tr").nth(1).locator("td").all_inner_texts()
+first = [page.locator("#speed-cards [data-card]").first.locator(where).inner_text() for where in (".amount", ".also")]
 c = top.cards[0]
 check(
-    "a card: its answers, minutes, seconds each, and how often Again",
+    "a card: its minutes, and under it its answers, seconds each, and how often Again",
     first
     == [
-        str(c.answers),
         f"{int(c.seconds // 60)}m {round(c.seconds) % 60:02d}s",
-        f"{c.seconds / c.answers:.1f}s",
-        str(c.again),
+        f"{c.answers} answers, {c.seconds / c.answers:.1f}s each, {c.again} Again",
     ],
     first,
     c,
 )
-high = page.evaluate("""() => [...document.querySelectorAll('.rows tbody[data-card], .rows tbody.tap')]
-    .filter(e => !e.hidden)
+high = page.evaluate("""() => [...document.querySelectorAll('.items > [role=button]')].filter(e => !e.hidden)
     .map(e => e.getBoundingClientRect().height)""")
 check("each row is a finger high (44 points, 52 of the page's at Text Size 85 %)", min(high) >= 52, min(high))
 order, log_reads = (
-    page.evaluate("[...document.querySelectorAll('#speed-cards tbody[data-card]')].map(e => e.dataset.card)"),
+    page.evaluate("[...document.querySelectorAll('#speed-cards [data-card]')].map(e => e.dataset.card)"),
     [],
 )
 spent = revstats.spent
 revstats.spent = lambda *a, **k: log_reads.append(a) or spent(*a, **k)
 page.evaluate("window.scrollTo(0, 700)")
 b.tap(page.get_by_role("button", name="Show 40 More"))
-now = page.evaluate("[...document.querySelectorAll('#speed-cards tbody[data-card]')].map(e => e.dataset.card)")
+now = page.evaluate("[...document.querySelectorAll('#speed-cards [data-card]')].map(e => e.dataset.card)")
 check(
     "Show 40 More: 50, the ten still first, and no button left",
     len(now) == 50 and now[:10] == order and page.get_by_role("button", name="Show 40 More").count() == 0,
@@ -375,13 +374,13 @@ check("the top decks alone to begin with", sorted(rows) == TOPS, rows)
 japanese = next(d for d in spent(col, 30).decks if d.path == "Japanese")
 check(
     "... with their subdecks' figures",
-    b.figures("Japanese")[0] == f"{japanese.answers:,}" and japanese.answers > japanese.inside[0].answers,
+    b.figures("Japanese")[1].startswith(f"{japanese.answers:,} answers, ") and japanese.answers > japanese.inside[0].answers,
     b.figures("Japanese"),
 )
 
 
 def expanded(path):
-    return b.deck(path).locator("button").get_attribute("aria-expanded")
+    return b.deck(path).get_attribute("aria-expanded")
 
 
 def opened(path):
@@ -394,7 +393,9 @@ def opened(path):
 
 check(
     "VoiceOver: a deck with subdecks is a button that is closed",
-    expanded("Japanese") == "false" and b.deck("Knots").locator("button").count() == 0,
+    expanded("Japanese") == "false"
+    and b.deck("Japanese").get_attribute("role") == "button"
+    and b.deck("Chess Openings").get_attribute("role") is None,
     expanded("Japanese"),
 )
 b.tap(b.deck("Japanese"))
@@ -410,7 +411,7 @@ b.tap(b.deck("Japanese::Kanji"))
 check("... they open to theirs", {"Grade 1", "Grade 2", "Grade 3"} <= set(b.deck_rows()), b.deck_rows())
 check(
     "no subdeck's figures stand elsewhere than its deck's",
-    page.evaluate("""() => { const at = b => Math.round(b.querySelector('tr:last-child td:last-child')
+    page.evaluate("""() => { const at = b => Math.round(b.querySelector('.amount')
     .getBoundingClientRect().right); return at(document.querySelector('[data-id="Japanese"]'))
     === at(document.querySelector('[data-id="Japanese::Kanji::Grade 1"]')); }"""),
 )
@@ -433,7 +434,7 @@ check(
 )
 check(
     "... and without a number",
-    all(b.figures(p)[-1] == "–" for r, p in weak if r is None) and any(r is None for r, _ in weak),
+    all((b.figures(p)[0] == "–") == (r is None) for r, p in weak) and any(r is None for r, _ in weak),
     weak,
 )
 check(
@@ -474,7 +475,7 @@ browser.closeWithCallback(lambda: None)
 b.mw.taskman = at_once
 at_once.with_progress = lambda task, on_done=None, *a, **k: at_once.run_in_background(task, on_done)
 b.settle()
-target = page.locator("#speed-cards tbody[data-card]").nth(6)
+target = page.locator("#speed-cards [data-card]").nth(6)
 target.scroll_into_view_if_needed()
 wants, where = int(target.get_attribute("data-card")), page.evaluate("scrollY")
 b.tap(target)
@@ -516,7 +517,7 @@ check(
 dash.dialog.close()
 
 # --- how people keep their decks --------------------------------------------------------------------------------------
-decks_part, charts = (importlib.import_module(f"rt_rwkv.dashboard.{n}") for n in ("decks_part", "charts"))
+decks_part = importlib.import_module("rt_rwkv.dashboard.decks_part")
 
 
 def table_of(by_name, by="time"):
@@ -542,8 +543,7 @@ check(
     rows == [f"Deck {i:03d}" for i in range(20)] + ["Show 350 More"],
     rows,
 )
-left = b.view.evaluate("""() => document.querySelector('#speed-decks .deep').getBoundingClientRect().left
-    + parseFloat(getComputedStyle(document.querySelector('#speed-decks .deep')).paddingLeft)
+left = b.view.evaluate("""() => document.querySelector('#speed-decks .name').getBoundingClientRect().left
     - document.querySelector('.card h2').getBoundingClientRect().left""")
 check("... with no room for an arrow that none has", left == 0, left)
 b.tap(b.view.get_by_role("button", name="Weakest"))
@@ -563,7 +563,7 @@ check("24 decks: no line for four more", len(table_of({f"D{i}": [1, 1.0, 0, 0] f
 rows = table_of(
     {"constructor::__proto__": [3, 9.0, 0, 0], 'constructor::a "b" <i>\'': [3, 8.0, 0, 0], "Z": [1, 1.0, 0, 0]}
 )
-b.tap(b.view.locator("#speed-decks tbody.tap").first)
+b.tap(b.view.locator("#speed-decks .folds").first)
 check(
     "names that mean something to a script or a page are names",
     b.deck_rows() == ["constructor", "__proto__", 'a "b" <i>\'', "Z"],
@@ -586,7 +586,7 @@ took = b.view.evaluate("""() => { const wait = [];
     const by = (f) => { const t = performance.now();
         f(); document.body.offsetHeight; wait.push(performance.now() - t); };
     const html = document.getElementById('tab-speed').innerHTML; by(() => rtSet('tab-speed', html));
-    by(() => document.querySelector('[data-id="Topic 03"] button').click()); by(() => rtDecksBy('weak'));
+    by(() => document.querySelector('[data-id="Topic 03"]').click()); by(() => rtDecksBy('weak'));
     return wait; }""")
 check("380 decks in three levels: made in well under 100 ms", made < 100, made)
 check("... on the page, opened and sorted too", max(took) < 150, took)
@@ -595,37 +595,79 @@ print(", ".join(f"{t:.1f}" for t in took), "ms)")
 check("... none of it an error", b.dash.web.errors == [], b.dash.web.errors)
 
 # --- each width of the page -------------------------------------------------------------------------------------------
+READ = """() => { const off = [], over = [], lines = [];
+    for (const list of document.querySelectorAll('.items')) {
+        const edge = list.closest('.card').getBoundingClientRect().right - 15;
+        if (list.scrollWidth > list.clientWidth) off.push(list.id);
+        for (const row of list.children) for (const part of row.querySelectorAll('.words, .amount, .also')) {
+            const text = document.createRange(); text.selectNodeContents(part);
+            for (const r of text.getClientRects()) {
+                if (r.width && (r.right > edge || r.left < 0)) off.push(part.textContent);
+                if (r.width) lines.push([part, r]);
+            }
+        }
+    }
+    lines.forEach(([p, a], i) => lines.slice(i + 1, i + 12).forEach(([q, b]) => {
+        if (p !== q && a.left < b.right && b.left < a.right && a.top + 4 < b.bottom && b.top + 4 < a.bottom)
+            over.push(p.textContent + ' | ' + q.textContent);
+    }));
+    const rows = [...document.querySelectorAll('.items > :not([hidden])')];
+    return [innerWidth, off, over, Math.min(...rows.map(r => r.getBoundingClientRect().height))]; }"""
 dash._fill("speed")
 b.settle()
-for width, what in ((462, "upright"), (302, "Text Size 130 %"), (1002, "on its side")):
+def widen(width):
     b.dash.web.wide = width
     for _ in range(3):  # (the page says its width, and is drawn for it)
         b.settle()
         b.view.wait_for_timeout(100)
-    at, off, lowest, split = b.view.evaluate("""() => { const off = [];
-        for (const t of document.querySelectorAll('.rows')) {
-            const edge = t.closest('.card').getBoundingClientRect().right - 15;
-            if (t.scrollWidth > t.clientWidth) off.push(t.className);
-            for (const c of t.querySelectorAll('tbody:not([hidden]) td, th')) {
-                const own = !c.querySelector('.deep') && c.scrollWidth > c.clientWidth;
-                if (own || c.getBoundingClientRect().right > edge) off.push(c.textContent);
-            }
-        }
-        const rows = [...document.querySelectorAll('.rows tbody:not([hidden])')];
-        return [innerWidth, off, Math.min(...rows.map(r => r.getBoundingClientRect().height)),
-                document.querySelectorAll('.rows.split').length]; }""")
-    check(f"{what} ({width}): no word or number sticks out", at == width and off == [], at, off)
-    check("... each row is high enough for a finger", lowest >= 52, lowest)
-    check("... names over their figures where the page is narrow", split == (0 if width > 700 else 2), split)
 
-# --- a wide window, and other Ankis -----------------------------------------------------------------------------------
-charts.fit(1000, False)
-wide = decks_part.html(revstats.topics(many), "time")
-charts.fit(398, False)
-check(
-    "a wide window has a deck's name and figures in one row",
-    'class="name"' not in wide and "split" not in wide and wide.count("<tr>") > 300,
-)
+
+for width, what in ((462, "upright"), (302, "Text Size 130 %"), (1002, "on its side")):
+    widen(width)
+    at, off, over, lowest = b.view.evaluate(READ)
+    check(f"{what} ({width}): no word or number sticks out", at == width and off == [], at, off)
+    check("... none stands on another", over == [], over)
+    check("... each row is high enough for a finger", lowest >= 52, lowest)
+    # an iPhone gives a <button> the height of one line, whatever is in it, and once drew Anki's shadow round each
+    b.view.add_style_tag(content="button { height: 1.2em; } .fancy button { box-shadow: 0 0 9px red; }")
+    b.view.evaluate("document.body.classList.add('fancy')")
+    _, _, over, lowest = b.view.evaluate(READ)
+    check("... also with the heights that an iPhone gives buttons", over == [] and lowest >= 52, over, lowest)
+    drawn = b.view.evaluate("""() => [...document.querySelectorAll('button:not(.seg.on)')]
+        .filter(b => getComputedStyle(b).boxShadow !== 'none').map(b => b.textContent)""")
+    check("... and no outline round one", drawn == [], drawn)
+    b.view.evaluate("document.head.lastElementChild.remove()")
+
+# --- very large text, deep decks, other scripts ------------------------------------------------------------------------
+widen(302)
+deep = "Biology::Plant Biology::Metabolism::Photosynthesis::Leaves::Chlorophyll::Fluorescence"
+table_of({deep: [60, 3900.0, 60, 40], "Biology::Soils": [60, 3900.0, 60, 40]})
+for name in deep.split("::")[:-1]:
+    if name in b.deck_rows() and len(b.deck_rows()) < 9:
+        row = b.deck("::".join(deep.split("::")[: deep.split("::").index(name) + 1]))
+        if row.get_attribute("aria-expanded") == "false":
+            b.tap(row)
+BROKEN = """() => { const out = [], shown = [...document.querySelectorAll('#speed-decks > :not([hidden]) .name')];
+    for (const e of shown) for (const m of e.textContent.matchAll(/\\S+/g)) {
+        const r = document.createRange(); r.setStart(e.firstChild, m.index); r.setEnd(e.firstChild, m.index + m[0].length);
+        if (new Set([...r.getClientRects()].map(q => Math.round(q.top))).size > 1) out.push(m[0]);
+    } return [shown.length, out]; }"""
+split = b.view.evaluate(BROKEN)
+_, off, over, _ = b.view.evaluate(READ)
+check("very large text, a deck in six others: no name is broken, nothing sticks out", split == [8, []] and off == over == [], split, off, over)
+widen(246)
+split = b.view.evaluate(BROKEN)
+_, off, over, _ = b.view.evaluate(READ)
+check("... nor in the largest that an iPhone's own setting gives", split == [8, []] and off == over == [], split, off, over)
+widen(462)
+table_of({"A": [1, 1.0, 0, 0]})
+right = b.view.evaluate("""() => { const card = document.createElement('div'); card.className = 'leads'; card.style.width = '300px';
+    card.innerHTML = '<div class="item"><div class="words"><span dir="auto">ما هي العضية التي تنتج معظم الطاقة في الخلية الحية وكيف تعمل</span></div></div>';
+    document.querySelector('.card').append(card); const w = card.querySelector('.words').getBoundingClientRect(), r = document.createRange();
+    r.selectNodeContents(card.querySelector('span')); const lines = [...r.getClientRects()]; card.remove();
+    return [lines.length > 1, lines.every(q => Math.abs(q.right - w.right) < 2)]; }""")
+check("a question written from right to left begins at the right", right == [True, True], right)
+
 old = []
 for path in glob.glob(os.path.join(board135.SRC, "rt_rwkv", "**", "*.py"), recursive=True):
     with open(path, encoding="utf-8") as f:

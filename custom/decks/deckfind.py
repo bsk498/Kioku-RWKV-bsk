@@ -1,9 +1,10 @@
-"""The line over the deck list: Search Decks and Due Only (`deck_search`; Phone › Decks).
+"""Search Decks and Due Only, two buttons beside the deck list's title (`deck_search`; Phone › Decks).
 
-- Search Decks finds a deck by words of its name or its parents', in any order, also in folded ones, as they are typed.
-  What is found stands in the list's place, each deck with its parents and its counts, and a tap opens it as its row
-  would. web/decks/deckfind.js does all of it with the names and counts that Python hands over when the field is
-  tapped (`_decks`): those of the tree the list was drawn from. Nothing is counted for it, and RWKV isn't asked.
+- Search Decks (the magnifying glass) puts a field in the title's place until the search is over. It finds a deck by
+  words of its name or its parents', in any order, also in folded ones, as they are typed. What is found stands in the
+  list's place, each deck with its parents and its counts, and a tap opens it as its row would.
+  web/decks/deckfind.js does all of it with the names and counts that Python hands over when the search begins
+  (`_decks`): those of the tree the list was drawn from. Nothing is counted for it, and RWKV isn't asked.
 - Due Only (`due_only`, kept between starts) hides the decks with nothing to do today; parents of one that has stay,
   and "…" counts as due. The rows are hidden in the page (dueonly.js), so the fold of a deck, a sync and RWKV's counts
   are put in as ever (inplace.py), and Today adds up all of them. What a row can't tell the page is told it (`_stay`):
@@ -13,15 +14,17 @@
 RWKV counts the decks at each visit, and their last numbers stand meanwhile. Where those are all zeros and may well be
 wrong, the next morning or after a sync, the list says that it is counting, here and in Today (today.js).
 
-With nothing typed and Due Only off a load costs the line's markup and no more.
+With no search and Due Only off a load costs the buttons' markup and no more.
 """
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..bars import accent, tabbar
 from ..config import on, save
 from ..core import assets, pages, patch
 from . import tablename
@@ -43,18 +46,43 @@ class _Rows:
 
 _rows = _Rows()
 
-FIELD = (
-    '<div id="kc-find"><label class="kc-field"><svg viewBox="0 0 24 24" aria-hidden="true">'
-    '<circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.9"/>'
-    '<path d="M15.8 15.8L20.4 20.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
+_GLASS = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1"'
+    ' stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.6"/><path d="M15.6 15.6L20.4 20.4"/></svg>'
+)
+_SIFT = (  # (fewer and fewer lines; a check mark, as wide, while it is on)
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8"'
+    ' stroke-linecap="round" stroke-linejoin="round"><path class="kc-off" d="M3.5 7H20.5M7 12.5H17M10.3 18H13.7"/>'
+    '<path class="kc-on" d="M5 12.6L10 17.4L19 7"/></svg>'
+)
+_CROSS = (
+    '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4"'
+    ' stroke-linecap="round"><path d="M7 7L17 17M17 7L7 17"/></svg>'
+)
+
+
+def _button(which: str, label: str, more: str = "") -> str:
+    """(no <button>: on a phone Anki's shadow round those shows whatever a page's own style says)"""
+    return f'<a href="#" role="button" draggable="false" id="{which}"{more}>{label}</a>'
+
+
+# The title's line (the title comes into it, put), and what takes its place while a deck is searched for
+HEAD = (
+    '<div id="kc-head">TITLE<div class="kc-beside">'
+    + _button("kc-due-only", f"{_SIFT}Due Only", ' aria-pressed="false"')
+    + _button("kc-seek", _GLASS, ' aria-label="Search Decks"')
+    + "</div></div>"
+    f'<div id="kc-find"><label class="kc-field">{_GLASS}'
     '<input type="text" placeholder="Search Decks" aria-label="Search Decks" enterkeyhint="search" autocomplete="off"'
     ' autocorrect="off" autocapitalize="off" spellcheck="false">'
-    '<button type="button" id="kc-clear" aria-label="Clear">✕</button></label>'
-    '<button type="button" id="kc-due-only" aria-pressed="false">Due Only</button>'
-    '<button type="button" id="kc-cancel">Cancel</button></div>'
-    '<div id="kc-found"></div><div id="kc-said" role="status"></div>'
+    + _button("kc-clear", _CROSS, ' aria-label="Clear"')
+    + "</label>"
+    + _button("kc-cancel", "Cancel")
+    + "</div>"
 )
-NONE_DUE = '<div id="kc-none"><span>Nothing due</span><button type="button">Show All</button></div>'
+FOUND = '<div id="kc-found"></div><div id="kc-said" role="status"></div>'
+NONE_DUE = '<div id="kc-none"><span>Nothing due</span>' + _button("kc-show-all", "Show All") + "</div>"
+_TITLE = re.compile(r'<h1 id="kc-large">.*?</h1>', re.S)  # (tabbar.py's, in the page by now if there is one)
 
 
 def wanted() -> bool:
@@ -62,7 +90,7 @@ def wanted() -> bool:
 
 
 def due_only() -> bool:
-    """(with the line hidden there would be no way to have the other decks back)"""
+    """(without its button there would be no way to have the other decks back)"""
     return on("due_only") and wanted()
 
 
@@ -74,11 +102,15 @@ def searching() -> bool:
 
 
 def put(content: Any, browser: Any, css: list[str], js: list[str]) -> None:
-    """The line into the page that is being made, over the Today card."""
+    """Both into the page that is being made: beside its title, or in a line of their own over the Today card."""
     before = '<div id="kc-today">' if '<div id="kc-today">' in content.body else tablename.NAMED
-    content.body = content.body.replace(before, FIELD + before, 1)
+    title = _TITLE.search(content.body)
+    head = HEAD.replace("TITLE", title.group() if title else "", 1)
+    content.body = content.body.replace(before, FOUND + before if title else head + FOUND + before, 1)
+    if title:
+        content.body = content.body.replace(title.group(), head, 1)
     content.body = content.body.replace(tablename.NAMED, NONE_DUE + tablename.NAMED, 1)
-    css.append(assets.load("decks/deckfind.css"))
+    css.append(assets.load("decks/deckfind.css", FILL=accent.fill(False), NFILL=accent.fill(True)))
     js += [assets.load("decks/dueonly.js"), assets.load("decks/deckfind.js")]
     _look(browser)
     shown = 'document.documentElement.classList.add("kc-due-only");' if due_only() else ""
@@ -193,6 +225,7 @@ def _said(message: str, browser: Any) -> Any:
         return _decks(browser)
     if what == "end":
         _open[0] = False
+        tabbar.list_again()
     elif what == "due":
         save({"due_only": rest == "1"})
         _rows.told = None  # (told in any case: what was sent before the tap may arrive after it)

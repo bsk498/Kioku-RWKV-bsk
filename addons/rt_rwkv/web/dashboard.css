@@ -52,12 +52,13 @@ nav .tabs button { flex:0 0 auto; border:0; background:transparent; color:var(--
                    border-radius:999px; font:inherit; font-weight:500; cursor:pointer; }
 nav .tabs button.on { background:var(--ui-raised); font-weight:600; box-shadow:var(--ui-shadow); }
 main { padding:6px 16px 28px; max-width:1100px; margin:0 auto; }
-/* A phone's: the sections in a row, the open one filled, and the gear (Settings) at the right. All of them are in
-   sight at any width: their text and the space round it follow the page's */
+/* A phone's: the sections in a row, the open one filled, and the gear (Settings) at the right. Their text and
+   the space round it follow the page's width, so that all are in sight; in very large text the row scrolls */
 nav.touch { padding:6px calc(6px + var(--kioku-safe-right, 0px)) 6px calc(10px + var(--kioku-safe-left, 0px)); gap:0; }
 nav.touch .row { display:flex; justify-content:space-between; flex:1 1 auto; min-width:0; max-width:640px;
-                 white-space:nowrap; }
-nav.touch button { flex:0 0 auto; margin:0; border:0; box-shadow:none; background:transparent; font:inherit;
+                 white-space:nowrap; overflow-x:auto; scrollbar-width:none; }  /* (never under the gear) */
+nav.touch .row::-webkit-scrollbar { display:none; }
+nav.touch button { flex:0 0 auto; margin:0; border:0; box-shadow:none !important; background:transparent; font:inherit;
                    font-size:clamp(10px, 3.55vw, 17px); font-weight:500; color:var(--ui-sub); min-height:40px;
                    padding:0 clamp(3px, 1.5vw, 14px); border-radius:20px; cursor:pointer;
                    touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
@@ -112,7 +113,8 @@ tr.dim td { opacity:.55; }
 @media (max-width: 900px) { .grid2 { grid-template-columns:minmax(0,1fr); } }
 /* (body: Anki's own page gives every button a margin, a shadow and a hover) */
 body .btn, body .seg, body .seg:hover { margin:0; border:0; }
-body .btn, body .btn:hover, body .seg:not(.on), body .seg:not(.on):hover { box-shadow:none; }
+/* (important: on a phone Anki's shadow was there all the same, a faint outline round each) */
+body .btn, body .btn:hover, body .seg:not(.on), body .seg:not(.on):hover { box-shadow:none !important; }
 body .btn:hover { background:var(--ui-tint); }
 body .seg:not(.on):hover { background:transparent; }
 .segs { display:inline-flex; gap:2px; padding:2px; border-radius:999px; background:var(--ui-field); }
@@ -126,46 +128,36 @@ table.t td { padding:7px 8px; border-bottom:1px solid var(--ui-line); font-varia
 table.t tr:last-child td { border-bottom:0; }
 table.t td.num, table.t th.num { text-align:right; white-space:nowrap; }
 table.t td .pill { white-space:nowrap; margin-left:4px; }
-/* A table whose rows open, hide or lead somewhere (parts.grouped): each a tbody, of two lines (.split) where the words
-   stand over their figures. Its columns keep their width whatever shows. --room: of the arrow before a deck's name,
-   --end: of the one at the end of a row that leads somewhere */
-table.t.rows { display:table; table-layout:fixed; overflow:visible; white-space:normal; --room:0px; --end:0px; }
-table.t.rows.tree { --room:20px; }
-table.t.rows.lead { --end:18px; }
-table.t.rows > tbody { display:table-row-group; }
-table.t.rows > tbody[hidden] { display:none; }
-table.t.rows td { border-bottom:0; }
-table.t.rows > tbody > tr:first-child > td { border-top:1px solid var(--ui-line); }
-table.t.rows tr:not(.name) > :last-child { padding-right:var(--end); }
-.rows:not(.split) th.num { width:78px; }
-.rows.split th, .rows.split tr:not(.name) td { padding-left:4px; }
-.rows tr.name td, .rows:not(.split) td:first-child { font-size:13px; font-weight:500; line-height:1.35; }
-.rows tr.name td { overflow-wrap:anywhere; }
-.rows .tap { cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
-.rows .tap:active { opacity:.5; }
-body .rows .tap button, body .rows .tap button:hover { display:block; width:100%; margin:0; border:0; padding:0;
-  background:none; box-shadow:none; font:inherit; color:inherit; text-align:start; white-space:inherit;
-  cursor:inherit; }
-.rows .deep { padding-left:calc(var(--room) + 16px * var(--deep)); }
-.rows:not(.split) .deep, .rows:not(.split) .deep button { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.rows .clip { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
-/* › before a deck with subdecks, turned down while it is open; › at the end of a row that leads somewhere */
-.rows .fold::before, .lead .tap tr.name td::after, .lead.t:not(.split) .tap td:last-child::after { content:"";
-  position:absolute; width:6px; height:6px; box-sizing:border-box; border:solid var(--ui-sub);
-  border-width:1.6px 1.6px 0 0; transform:rotate(45deg); }
-.rows .deep, .lead .tap td { position:relative; }
-.rows .fold::before { left:calc(1px + 16px * var(--deep)); top:calc(50% - 3px); transition:transform .2s ease; }
-.rows .fold[aria-expanded="true"]::before { transform:rotate(135deg); }
-.lead .tap td::after { right:3px; top:calc(50% - 3px); }
-.lead .tap tr.name td::after { top:auto; bottom:-3px; }
-.lead tr.name td { padding-right:var(--end); }
+/* A list (parts.item): in each row words, a line about them, and at the end the figure that the list goes by. A row that
+   leads somewhere ends in ›; a deck with subdecks has it before its name, turned down while it is open. --room: of that
+   arrow, --deep: how many decks a deck is in, --step: how far each of those moves it in */
+.items { --room:0px; --deep:0; --step:18px; font-variant-numeric:tabular-nums; }
+.items.tree { --room:22px; }
+.items > * { border-top:1px solid var(--ui-line); }
+.items > [hidden] { display:none; }
+.items > [role=button] { cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none; user-select:none; }
+.items > [role=button]:active { opacity:.5; }
+.item { position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 14px; align-items:baseline;
+  padding:11px 0 11px calc(var(--room) + var(--step) * var(--deep)); }
+.item .words { font-size:16px; line-height:1.35; overflow-wrap:anywhere; }
+.item .amount { font-size:16px; font-weight:600; white-space:nowrap; }
+.item .also { grid-column:1 / -1; font-size:13.5px; line-height:1.35; color:var(--ui-sub); }
+.leads .words > span { display:block; }  /* (dir=auto sets the text's side, too, only for a block) */
+.item .whole { white-space:nowrap; }
+[data-by=time] .by-weak, [data-by=weak] .by-time { display:none; }
+.leads .item { padding-right:20px; }
+.leads .item::after, .folds .item::before { content:""; position:absolute; width:7px; height:7px; box-sizing:border-box;
+  border:solid var(--ui-sub); border-width:1.8px 1.8px 0 0; transform:rotate(45deg); }
+.leads .item::after { right:3px; top:calc(50% - 4px); }
+.folds .item::before { left:calc(2px + var(--step) * var(--deep)); top:18px; transition:transform .2s ease; }
+.folds[aria-expanded=true] .item::before { transform:rotate(135deg); }
+@media (prefers-reduced-motion:reduce) { .folds .item::before { transition:none; } }
+/* very large text: the figure has a line of its own */
+@media (max-width:360px) { .items { --step:10px; } .item .words { grid-column:1 / -1; } .item .amount { justify-self:start; } }
+@media (max-width:260px) { .items { --step:4px; } .items.tree { --room:18px; } }
 .said.short { font-size:13px; }
 .more { padding:8px 0 4px; text-align:center; }
-@media (max-width:360px) {
-  .rows.split:not(.lead) th:last-child { width:27%; }
-  .rows.split th, .rows.split tr:not(.name) td { padding-left:0; padding-right:3px; }
-}
-@media (prefers-reduced-motion:reduce) { .rows .fold::before { transition:none; } }
 .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:11.5px; background:var(--ui-field); }
 .pill.good { background: rgba(52,199,89,.18); } .pill.bad { background: rgba(255,56,60,.16); }
 .btn { border:0; background:var(--ui-tint); color:var(--ui-accent); border-radius:999px; padding:6px 14px;

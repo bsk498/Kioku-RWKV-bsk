@@ -1,5 +1,5 @@
 """The time by deck, in the Speed tab: a row for each top deck, its subdecks added up. A tap opens it to them, and they
-open to theirs.
+open to theirs. Beside a deck's name is what the list goes by, its time or (Weakest) its retention.
 
 All rows are on the page. web/dashboard.js shows those whose decks are open, in the order chosen, so that a tap waits
 for nothing. Of a long list the first rows show, and under them how many more there are.
@@ -11,8 +11,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 from ..formats import duration, esc, percent, seconds
-from . import charts
-from .parts import card, empty, grouped, segments
+from .parts import card, empty, item, segments
 from .revstats import ENOUGH_REVIEWS, DeckTime
 
 TITLE = "By Deck"
@@ -38,7 +37,7 @@ def html(decks: list[DeckTime], by: str) -> str:
         return card(TITLE, empty("No reviews in this range."))
     tools = segments([(name, f"rtDecksBy('{key}')", key == by) for key, (name, _) in ORDERS.items()])
     note = f"Each deck includes its subdecks. Retention needs at least {ENOUGH_REVIEWS} reviews."
-    return card(TITLE, _table(decks, by), note=note, tools=tools)
+    return card(TITLE, _list(decks, by), note=note, tools=tools)
 
 
 @dataclass
@@ -62,39 +61,40 @@ def _walk(decks: list[DeckTime], key: Callable, above: str = "", depth: int = 0)
         yield _Row(None, above, depth, len(decks))
 
 
-def _table(decks: list[DeckTime], by: str) -> str:
+def _list(decks: list[DeckTime], by: str) -> str:
     walked = {order: list(_walk(decks, key)) for order, (_, key) in ORDERS.items()}
     places = {order: {row.key: i for i, row in enumerate(rows)} for order, rows in walked.items()}
-    return grouped(
-        ("Deck", "Answers", "Time", "Per Answer", "Retention"),
-        [(_attributes(row, places), _cells(row)) for row in walked[by]],
-        charts.page_width(),
-        f'id="speed-decks" data-by="{by}"',
-        "tree" if any(d.inside for d in decks) else "",
-    )
+    rows = "".join(_item(row, _places(row, places)) for row in walked[by])
+    tree = " tree" if any(d.inside for d in decks) else ""
+    return f'<div class="items{tree}" id="speed-decks" data-by="{by}">{rows}</div>'
 
 
-def _attributes(row: _Row, places: dict[str, dict[tuple, int]]) -> str:
-    """What the page's script asks: which deck it is, the one it is in, and its place in each order."""
-    of = f'data-in="{esc(row.above)}" ' + " ".join(f'data-{by}="{at[row.key]}"' for by, at in places.items())
-    if row.deck is None:
-        return f'data-first="{FIRST}" {of}'
-    # (a deck that is alone where it is begins open: a list of one says nothing)
-    opens = f' class="tap" data-open="{int(row.beside == 1)}"' if row.deck.inside else ""
-    return f'data-id="{esc(row.deck.path)}" {of}{opens}'
+def _places(row: _Row, places: dict[str, dict[tuple, int]]) -> str:
+    """For the page's script: the deck it is in, and its place in each order."""
+    return f'data-in="{esc(row.above)}" ' + " ".join(f'data-{by}="{at[row.key]}"' for by, at in places.items())
 
 
-def _cells(row: _Row) -> tuple[str, ...]:
+def _item(row: _Row, places: str) -> str:
     d = row.deck
     if d is None:
-        return (f'<div class="more"><button class="btn">Show {row.beside - FIRST} More</button></div>',)
-    name = f'<span dir="auto" title="{esc(d.path.rstrip(":"))}">{esc(d.name)}</span>'
-    if d.inside:
-        name = f'<button class="fold" aria-expanded="false">{name}</button>'
-    return (
-        f'<div class="deep" style="--deep:{row.depth}">{name}</div>',
-        f"{d.answers:,}",
-        duration(d.seconds),
-        seconds(d.seconds / d.answers),
-        percent(d.retention),
+        more = f'<div class="more"><button class="btn">Show {row.beside - FIRST} More</button></div>'
+        return f'<div data-first="{FIRST}" {places}>{more}</div>'
+    attributes = f'style="--deep:{row.depth}" data-id="{esc(d.path)}" {places}'
+    if d.inside:  # (a deck that is alone where it is begins open: a list of one says nothing)
+        attributes += (
+            f' class="folds" role="button" tabindex="0" aria-expanded="false" data-open="{int(row.beside == 1)}"'
+        )
+    took, kept = duration(d.seconds), percent(d.retention)
+    also = [
+        (f"{d.answers:,} answer{'s' if d.answers != 1 else ''}", ""),
+        (f"{seconds(d.seconds / d.answers)} each", ""),
+    ]
+    if d.retention is not None:
+        also.append((f"{kept} retention", "by-time"))
+    also.append((f"{took} in total", "by-weak"))
+    return item(
+        f'<span class="name" dir="auto" title="{esc(d.path.rstrip(":"))}">{esc(d.name)}</span>',
+        f'<span class="by-time">{took}</span><span class="by-weak">{kept}</span>',
+        also,
+        attributes,
     )

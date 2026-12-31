@@ -9,6 +9,29 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-136 · December 31",
+        [
+            (
+                "Search Decks",
+                "A magnifying glass beside the title Decks. A tap on it brings up the search field, and Cancel takes "
+                "it away again, so it no longer has a line of its own over the list.",
+            ),
+            (
+                "Due Only",
+                "Now beside the magnifying glass, larger, and filled while it is on.",
+            ),
+            (
+                "Remaining Time",
+                "The Speed tab is easier to read: larger text, each card's or deck's time beside its name, and the "
+                "other figures in a line of their own. Text no longer overlaps there.",
+            ),
+            (
+                "Easier to Read",
+                "Grey text on Remaining Time's light pages is darker, and the names under Today's counts are larger.",
+            ),
+        ],
+    ),
+    (
         "-135 · December 31",
         [
             (

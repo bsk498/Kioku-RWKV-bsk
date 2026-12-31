@@ -3,6 +3,28 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -136 (2026-12-31)
+
+### Changed
+
+- **Search Decks** is a magnifying glass beside the deck list's title. The field stands in the title's place only while you
+  search, and the list stays where it is except in very large text. Results have the list's column names over their counts.
+  At the largest text sizes they leave the counts out, so that the names can be read.
+- **Due Only** stands beside it, larger, and is filled while it is on. The fill is your accent color, as dark as its white
+  text needs.
+- **Remaining Time's Speed tab:** each row has the time (or, sorted by Weakest, the retention) beside the name in larger text,
+  and the other figures in a line below. Long questions show in full, up to about a hundred characters.
+- Grey text on Remaining Time's light pages is darker, and the labels of the Today card are larger. On a dark deck
+  list with a colored background and Background Strength at Soft, grey text is lighter.
+
+### Fixed
+
+- **Cards That Take the Most Time** showed the second line of a long question on top of the figures on an iPhone. The Next button
+  of a finished deck, which was built the same way, is changed too.
+- The dashboard's tabs could run under the gear in very large text. They scroll sideways instead.
+- By Deck broke the names of nested decks in very large text.
+- VoiceOver says how many decks a search has found. It said so only after the search was over.
+
 ## -135 (2026-12-31)
 
 ### Added

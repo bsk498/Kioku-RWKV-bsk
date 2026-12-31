@@ -27,6 +27,7 @@ table.kc-decks th.count { min-width: 0 !important; width: 2.7em; }
 /* the first count's column is only as wide as its numbers: its title goes on to the left, where nothing but "Deck" is, far
    away, and the names have the room it would take */
 table.kc-decks th.count:nth-child(2) { width: 0; max-width: 0; direction: rtl; text-align: right; }
+@media (max-width: 260px) { table.kc-decks th:first-child { font-size: 0; } }  /* (very large text: it would stand under "New") */
 table.kc-decks th.optscol { width: 44px; padding: 0 !important; }
 tr.top-level-drag-row td { padding: 0 !important; height: 2px; font-size: 0; line-height: 0; border: none !important; }
 

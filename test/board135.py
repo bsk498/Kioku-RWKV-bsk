@@ -247,19 +247,15 @@ class Board:
 
     def deck_rows(self) -> list[str]:
         """The names of the decks that show, from the top."""
-        return self.view.evaluate("""() => [...document.querySelectorAll('#speed-decks tbody:not([hidden])')].map(
-            b => (b.querySelector('.deep') || b).textContent)""")
+        return self.view.evaluate("""() => [...document.querySelectorAll('#speed-decks > :not([hidden])')].map(
+            b => (b.querySelector('.name') || b).textContent)""")
 
     def deck(self, path: str):
-        return self.view.locator(f'#speed-decks tbody[data-id="{path}"]')
+        return self.view.locator(f'#speed-decks > [data-id="{path}"]')
 
     def figures(self, path: str) -> list[str]:
-        return self.view.evaluate(
-            """(path) => [...document.querySelectorAll('#speed-decks tbody')].filter(b => b.dataset.id === path)
-            .flatMap(b => [...b.querySelectorAll('td')].filter(c => !c.querySelector('.deep'))
-                .map(c => c.textContent))""",
-            path,
-        )
+        """What a deck's row says: beside its name, and under it."""
+        return [self.deck(path).locator(where).inner_text() for where in (".amount", ".also")]
 
     def shot(self, name: str, out: str) -> None:
         """The page as the window shows it, and all of it."""

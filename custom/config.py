@@ -112,7 +112,7 @@ DEFAULTS: dict[str, Any] = {
     "ios_pages": True,  # pagelook.py: both as iOS lists, and the system font on Anki's pages
     "in_place": True,  # inplace.py: both at once, then kept up to date in place
     "today_card": True,  # pagelook.py: Today at the top of the deck list: due, learning, new
-    "deck_search": True,  # deckfind.py: Search Decks and Due Only over the deck list
+    "deck_search": True,  # deckfind.py: Search Decks and Due Only beside the deck list's title
     "due_only": False,  # deckfind.py: Due Only is on, as last tapped there
     "pull_sync": True,  # pagelook.py: pull the deck list down to sync
     "next_deck": True,  # nextdeck.py: the finished deck's page offers the next one with cards due

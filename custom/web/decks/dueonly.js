@@ -59,9 +59,9 @@
   }
   function start() {
     said();
-    var b = document.getElementById("kc-due-only"), all = document.querySelector("#kc-none button");
-    if (b) { b.addEventListener("click", function () { put(!root.classList.contains("kc-due-only")); }); }
-    if (all) { all.addEventListener("click", function () { put(false); }); }
+    var b = document.getElementById("kc-due-only"), all = document.getElementById("kc-show-all");
+    if (b) { b.addEventListener("click", function (e) { e.preventDefault(); put(!root.classList.contains("kc-due-only")); }); }
+    if (all) { all.addEventListener("click", function (e) { e.preventDefault(); put(false); }); }
   }
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", start); } else { start(); }
 })();

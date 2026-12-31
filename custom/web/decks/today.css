@@ -4,9 +4,10 @@
 #kc-today .kc-tile { flex: 1 1 0; min-width: 0; text-align: center; }
 /* (a border: iOS draws a hair of an inset shadow along the tiles' top as well) */
 #kc-today .kc-tile + .kc-tile { box-sizing: border-box; border-left: 1px solid var(--kc-sep); }
-#kc-today b { display: block; font-size: 22px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums;
+#kc-today b { display: block; font-size: 22px; font-weight: 600; line-height: 26px; font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
-#kc-today span { display: block; margin-top: 2px; font-size: 12px; color: var(--fg-subtle); }
+#kc-today span { display: block; margin-top: 2px; font-size: 13px; line-height: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--fg-subtle); }
 #kc-today .kc-due b { color: var(--state-review, #34c759); }
 #kc-today .kc-new b { color: var(--state-new, #007aff); }
 #kc-today .kc-learn b { color: var(--state-learn, #ff3b30); }
@@ -14,7 +15,7 @@
 #kc-today .kc-tile.kc-zero b { color: var(--fg-faint); }
 /* (as high as the tiles, which hold its place while the page opens) */
 #kc-today .kc-done { flex: 1; display: grid; grid-template-columns: auto 1fr; column-gap: 12px; padding: 0 16px; align-items: center; text-align: left;
-  min-height: 43px; align-content: center; }
+  min-height: 44px; align-content: center; }
 #kc-today .kc-done i { grid-row: 1 / 3; width: 34px; height: 34px; background: var(--kc-done) center / contain no-repeat; }
-#kc-today .kc-done b { font-size: 17px; padding: 0; }
+#kc-today .kc-done b { font-size: 17px; line-height: 20px; padding: 0; }
 #kc-today .kc-done span { margin: 0; font-size: 13px; }

@@ -1,10 +1,10 @@
 /* Next, on the finished deck's page (nextdeck.py): Study Now's button (deckpage.css) with what is due there under it, in the page's
    color: small white letters on the accent can't be read. A tap on either goes on. */
-html body #kc-next, html body #kc-next:hover, html body #kc-next:focus {
+html body #kc-next {
   display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box;
-  width: calc(100% - 32px); max-width: 460px; margin: 22px auto 0 !important; padding: 0;
-  border: none !important; background: none !important; box-shadow: none !important; outline: none;
-  -webkit-tap-highlight-color: transparent; }
+  width: calc(100% - 32px); max-width: 460px; margin: 22px auto 0 !important; padding: 0; color: inherit !important;
+  text-align: center; text-decoration: none !important;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 #kc-next b, #kc-next span { display: block; box-sizing: border-box; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #kc-next b { width: 100%; padding: 0 20px; border-radius: 26px; background: var(--kc-accent); color: #fff;
   font-size: 17px; font-weight: 600; line-height: 52px; }

@@ -123,10 +123,8 @@ async def main():
                 f = scr84.frame_of(pg, "page")
                 if name in ("question", "answer"):
                     await review(pg, night, name)
-                if name == "decks" and WHICH == "side":  # (a list longer than the screen passes under the links; -135: Search Decks
-                    # over it leaves no room for what was studied either)
-                    await f.evaluate("document.querySelectorAll('tr.deck').forEach((r, i) => i > 0 && r.remove());"
-                                     " document.getElementById('studiedToday').remove()")
+                if name == "decks" and WHICH == "side":  # (a list longer than the screen passes under the links)
+                    await f.evaluate("document.querySelectorAll('tr.deck').forEach((r, i) => i > 0 && r.remove())")
                 if name == "scrolled":
                     await f.evaluate("window.scrollTo(0, 99999)")
                     await pg.wait_for_timeout(350)

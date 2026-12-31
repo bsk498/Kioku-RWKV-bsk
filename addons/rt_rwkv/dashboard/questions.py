@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import html
 import re
+import unicodedata
 
-LONGEST = 160  # characters, more than two lines hold
+LONGEST = 100  # characters, two or three lines on a phone (a wide one, 漢, counts as two)
 IMAGE, SOUND, GAP = "[Image]", "[Sound]", "[…]"
 NOTHING = "No Text"
 CLOZE_TYPE = 1  # a notetype's "type"
@@ -47,7 +48,19 @@ def _question(notetype: dict | None, order: int, fields: list[str]) -> str:
     shown = " ".join(_on_front(notetype, order, fields)) if notetype else ""
     text = " ".join(shown.split()) or plain(fields[0]) or NOTHING
     text = _REPEATED.sub(r"\1", text)
-    return text if len(text) <= LONGEST else text[:LONGEST].rsplit(" ", 1)[0] + "…"
+    return _cut(text)
+
+
+def _cut(text: str) -> str:
+    """No longer than LONGEST, and ended at a word where there are any. The page doesn't cut it: a phone's WebKit gets
+    the height of clamped lines wrong in more places than one."""
+    room = LONGEST
+    for at, char in enumerate(text):
+        room -= 2 if unicodedata.east_asian_width(char) in "WF" else 1
+        if room < 0:
+            words = text[:at].rsplit(" ", 1)[0]
+            return (words if len(words) > at // 2 else text[:at]).rstrip() + "…"
+    return text
 
 
 def _on_front(notetype: dict, order: int, fields: list[str]) -> list[str]:

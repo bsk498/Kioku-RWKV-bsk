@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from ..formats import duration, esc, percent, seconds
 from ..tasks import in_background, log
-from . import charts, questions
-from .parts import button, card, empty, grouped
+from . import questions
+from .parts import button, card, empty, item
 from .revstats import FEWEST_OF_CARD, CardTime, Spent
 
 PART = "speed-cards"  # the element they are in
@@ -22,7 +22,7 @@ def html(col, spent: Spent, days: int, shown: int) -> str:
         few = f"No card had {FEWEST_OF_CARD} answers or more" if spent.seconds else "No reviews"
         return card(TITLE, empty(f"{few} in this range."))
     note = f"Only cards with at least {FEWEST_OF_CARD} answers. Each opens in Browse."
-    return card(TITLE, f'<p class="said short">{_said(spent, days)}</p>{_table(col, spent.cards, shown)}', note=note)
+    return card(TITLE, f'<p class="said short">{_said(spent, days)}</p>{_list(col, spent.cards, shown)}', note=note)
 
 
 def _said(spent: Spent, days: int) -> str:
@@ -32,26 +32,26 @@ def _said(spent: Spent, days: int) -> str:
     return f"{these} took {part} of your study time in the last {days} days."
 
 
-def _table(col, cards: list[CardTime], shown: int) -> str:
+def _list(col, cards: list[CardTime], shown: int) -> str:
+    """The question, its other figures under it, and beside them the time, which the list goes by."""
     asks = questions.starts(col, [c.id for c in cards[:shown]])
-    rows = [
-        (
-            f'class="tap" data-card="{c.id}"',
-            (
-                f'<button><span class="clip" dir="auto">{esc(asks[c.id])}</span></button>',
-                f"{c.answers:,}",
-                duration(c.seconds, exact=True),
-                seconds(c.seconds / c.answers),
-                f"{c.again:,}",
-            ),
+    rows = "".join(
+        item(
+            f'<span dir="auto">{esc(asks[c.id])}</span>',
+            duration(c.seconds, exact=True),
+            [
+                (f"{c.answers:,} answers", ""),
+                (f"{seconds(c.seconds / c.answers)} each", ""),
+                (f"{c.again:,} Again", ""),
+            ],
+            f'class="leads" role="button" tabindex="0" data-card="{c.id}"',
         )
         for c in cards[:shown]
         if c.id in asks  # (deleted between the two reads)
-    ]
+    )
     more = min(len(cards), MOST) - shown
     below = f'<div class="more">{button(f"Show {more} More", "rt:morecards")}</div>' if more > 0 else ""
-    names = ("Card", "Answers", "Time", "Per Answer", "Again")
-    return grouped(names, rows, charts.page_width(), cls="lead") + below
+    return f'<div class="items">{rows}</div>{below}'
 
 
 def show_all(dash) -> None:

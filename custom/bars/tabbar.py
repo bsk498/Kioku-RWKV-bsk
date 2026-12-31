@@ -268,6 +268,11 @@ def _state_changed(new: str, old: str) -> None:
     _tell_top()
 
 
+def list_again() -> None:
+    """A search for a deck is over: where the list stayed scrolled down, the title doesn't come back or say so."""
+    _s.list_gone = _s.gone
+
+
 def _heard(what: str, _context: Any) -> None:
     """From a page: "title:1", the large title has scrolled away (0: it is back); "tab:decks", a tap."""
     import aqt

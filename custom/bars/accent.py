@@ -37,6 +37,19 @@ def colour(night: bool) -> str:
     return COLOURS[name()][2 if night else 1]
 
 
+def fill(night: bool) -> str:
+    """The accent as the ground of small white letters: as dark as those need (4.5 to 1)."""
+    parts = [int(colour(night)[i : i + 2], 16) for i in (1, 3, 5)]
+
+    def light(part: float) -> float:
+        got = [v * part / 255 for v in parts]
+        lin = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in got]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+    part = next(p / 100 for p in range(100, 0, -1) if 1.05 / (light(p / 100) + 0.05) >= 4.55)
+    return "#" + "".join(f"{round(v * part):02x}" for v in parts)
+
+
 def _rgb(colour_: str) -> str:
     return ", ".join(str(int(colour_[i : i + 2], 16)) for i in (1, 3, 5))
 

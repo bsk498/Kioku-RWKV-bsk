@@ -111,25 +111,18 @@ def table(names: Sequence[str], rows: Iterable[Sequence[str]], words: int = 1, o
     return f'<table class="t">{"".join(out)}</table>'
 
 
-def grouped(
-    names: Sequence[str], rows: Iterable[tuple[str, Sequence[str]]], width: int, attributes: str = "", cls: str = ""
-) -> str:
-    """A table whose rows can be tapped, or hidden: each is a tbody. The first cell of a row is words, and stands over
-    the others where the card isn't wide. rows: (the tbody's attributes, its cells, or a single one that takes the
-    row). width: of the card inside, px. HTML."""
-    split = width < ROOMY
-    out = []
-    for own, cells in rows:
-        if len(cells) == 1:
-            made = f'<tr><td colspan="{len(names) - split}">{cells[0]}</td></tr>'
-        elif split:
-            made = f'<tr class="name"><td colspan="{len(names) - 1}">{cells[0]}</td></tr>{_row("td", cells[1:], 0)}'
-        else:
-            made = _row("td", cells, 1)
-        out.append(f"<tbody {own}>{made}</tbody>")
-    classes = " ".join(filter(None, ("t rows", "split" if split else "", cls)))
-    head = _row("th", names[1:] if split else names, 0 if split else 1)
-    return f'<table class="{classes}" {attributes}><thead>{head}</thead>{"".join(out)}</table>'
+def item(words: str, amount: str, also: Iterable[tuple[str, str]], attributes: str = "") -> str:
+    """A row of a list: words, the figure that the list goes by beside them, the other figures in a line below, which
+    breaks between two of them. Each on its own ground, however long: nothing of it is a <button>, to which a phone's
+    WebKit gives the height of a single line when its text takes two. words, amount: HTML. also: (figure, its class)."""
+    below = "".join(
+        f'<span class="{cls}">{", " if i else ""}<span class="whole">{esc(figure)}</span></span>'
+        for i, (figure, cls) in enumerate(also)
+    )
+    return (
+        f'<div {attributes}><div class="item"><div class="words">{words}</div><div class="amount">{amount}</div>'
+        f'<div class="also">{below}</div></div></div>'
+    )
 
 
 def _row(tag: str, cells: Sequence[str], words: int, cls: str = "") -> str:
