@@ -23,6 +23,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(1, os.path.join(os.path.dirname(HERE), "addons"))
 import pageparts  # noqa: E402
 import paths  # noqa: E402
+import sync138  # noqa: E402
 import ui39  # noqa: E402
 
 FAILS, N = [], [0]
@@ -82,6 +83,7 @@ aqt.mw = types.SimpleNamespace(
     col=types.SimpleNamespace(db=types.SimpleNamespace(scalar=lambda q: 1), abort_sync=lambda: calls.append("abort"),
                               sync_collection=lambda auth, media: calls.append("quiet") or out),
     pm=types.SimpleNamespace(sync_auth=lambda: "AUTH", set_host_number=lambda n: None, meta=real_mw.pm.meta))
+sync138.answers(aqt.mw)  # (-138: it is asked first whether there is anything to sync; there is)
 autosync._hold = held.append
 autosync.online = lambda: True
 check("the wait leaves iOS's 30 seconds room for the sync", 5_000 <= autosync.LEAVE_MS <= 15_000)

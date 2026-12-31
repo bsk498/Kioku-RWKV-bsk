@@ -59,6 +59,12 @@ html body tr.deck .review-limit { font-size: 12px; color: var(--fg-subtle); }
 a.deck { color: var(--fg); font-size: 17px; text-decoration: none !important; min-width: 0 !important;
   display: inline; vertical-align: middle; }
 a.deck.filtered { color: var(--kc-act, var(--kc-accent)) !important; }
+/* two lines, only broken between words (longnames.js says which names, and gives them their width). The 3 px are for what stands
+   over a capital letter, which would be cut off: they take no room */
+a.deck.kc-two { display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  white-space: normal; overflow-wrap: normal; word-break: normal; -webkit-hyphens: manual; hyphens: manual;
+  line-height: 1.16; padding-top: 3px; margin-top: -3px; }
+html body tr.kioku-pad a.deck.kc-two { outline-offset: 0; padding-left: 3px; margin-left: -3px; }  /* (a controller's mark, whole) */
 
 /* + and − as a chevron, turned down while the deck is open */
 .collapse { display: inline-block !important; width: 22px !important; height: 22px; margin-right: 4px;
@@ -67,6 +73,11 @@ a.collapse::before { content: ""; display: block; width: 100%; height: 100%;
   background: var(--kc-chevron) center / 13px no-repeat;
   transition: transform .2s ease; }
 a.collapse.kc-open::before { transform: rotate(90deg); }
+/* it answers over the row's whole height (--kc-reach: what the row has over and under it, deckskin.py), up to the tile or the name
+   and out to the card's edge: far beyond that, however deep the deck is in others, and cut off there by the cell (in a language
+   written from right to left, on the other side) */
+a.collapse { position: relative; }
+a.collapse::after { content: ""; position: absolute; inset-block: calc(-1 * var(--kc-reach, 14px)); inset-inline: -600px -4px; }
 /* Anki's gear, on the current row only, is ⋯ on every row */
 td.opts .gears { display: none !important; }
 td.opts a { display: inline-block; width: 32px; height: 32px; vertical-align: middle;

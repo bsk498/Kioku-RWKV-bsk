@@ -13,18 +13,47 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 
+def _wait_for_saves(env, waiting: list) -> None:  # noqa: ANN001
+    """env.settle() goes on until what waits for the editor has run."""
+    from PyQt6.QtTest import QTest
+
+    if getattr(env.settle, "saves", False):
+        return
+    plain = env.settle
+
+    def settle(rounds: int = 6) -> None:
+        plain(rounds)
+        for _ in range(50):
+            if not waiting:
+                return
+            QTest.qWait(2)
+            plain(rounds)
+
+    settle.saves = True
+    env.settle = settle
+
+
+_waiting: list = []  # what is to be done once the editor's note is saved
+
+
 def opened(env):  # noqa: ANN001
     from aqt.browser.browser import Browser
-    from aqt.qt import QLabel, Qt, QVBoxLayout
+    from aqt.qt import QLabel, Qt, QTimer, QVBoxLayout
 
     mw = env.mw
+    _wait_for_saves(env, _waiting)
 
     class Editor:
         note = card = None
         web = tags = mock.MagicMock()
 
         def call_after_note_saved(self, callback, keepFocus=False):  # noqa: ANN001, N803
-            callback()
+            def saved():  # noqa: ANN202
+                _waiting.remove(saved)
+                callback()
+
+            _waiting.append(saved)
+            QTimer.singleShot(10, saved)  # (never at once, as Anki's: that hid a search that stood still)
 
         def __getattr__(self, _name):  # noqa: ANN001
             return mock.MagicMock()
@@ -52,7 +81,6 @@ def opened(env):  # noqa: ANN001
     b = Browser(mw)
     env.settle()
     b.search_for("")
-    env.settle()
     env.settle()
     return b
 

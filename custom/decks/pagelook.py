@@ -3,14 +3,15 @@
 The same pages, links and counts, by Anki's own markup and handlers, in the kit's look; nothing is removed.
 
 - The deck list (web/decks/decklist.css and .js) is one inset, grouped card: rows of 50 px with hairlines, a tap
-  anywhere on one opens its deck, a chevron turns down when a deck is open, ⋯ at the end of every row has the deck's
-  options, which a hold opens too (hold.js). Beside its title are Search Decks and Due Only (`deck_search`,
+  anywhere on one opens its deck, a chevron turns down when a deck is open and answers as far as the card's edge, a long
+  name has two lines (longnames.js), ⋯ at the end of every row has the deck's options, which a hold opens too
+  (hold.js). Beside its title are Search Decks and Due Only (`deck_search`,
   deckfind.py), and over it the counts of today in one card (`today_card`, today.js); pulled down it syncs
   (`pull_sync`, pull.js). Come back to, it is where it was (keepplace.py).
-- A deck's page (deckpage.css and .js): its name as a large title under its parents', the counts as the rows of a card,
-  Study Now as wide as that.
-- Both have the links of Anki's bottom bar at their end when that is closed (capsules.py), and the background, spacing
-  and covers of deckskin.py.
+- A deck's page (deckpage.css and .js): its name as a large title under its parents', the counts beside each other in
+  one card, Study Now as wide as that, and the rest under it in an order of its own (underdeck.py).
+- Both have the links of Anki's bottom bar when that is closed (capsules.py), the list at its end, and the background,
+  spacing and covers of deckskin.py.
 - Every page of Anki's that isn't a card or the editor (these two, the top bar, the bottom bars) is in the system font.
   Anki asks for Qt's by name, which on iOS is ".AppleSystemUIFont"; WebKit takes no name that starts with a dot, and
   would show Helvetica.
@@ -28,7 +29,7 @@ from typing import Any
 from ..bars import accent
 from ..config import on
 from ..core import assets, pages
-from . import capsules, deckfind, deckskin, keepplace, tablename
+from . import capsules, deckfind, deckskin, keepplace, tablename, underdeck
 
 logger = logging.getLogger(__name__)
 
@@ -147,6 +148,8 @@ def _deck_list(content: Any, browser: Any) -> None:
         assets.load("decks/decklist.js"),
         assets.load("decks/hold.js", HOLD=deckmenu.hold_command(), DRAG=deckmenu.drag_wanted()),
     ]
+    if deckskin.density() != "compact":  # (its rows have no room for two lines)
+        js.append(assets.load("decks/longnames.js"))
     named = tablename.give(content)
     _no_dragging(content)
     if on("today_card"):
@@ -175,10 +178,13 @@ def _deck_page(content: Any, overview: Any) -> None:
     if not active():
         return
     css, js = [assets.load("decks/colours.css"), assets.load("decks/deckpage.css")], [assets.load("decks/deckpage.js")]
+    buttons = ""
     if capsules.wanted("overview"):
         css.append(capsules.style())
         js.append(capsules.script())
-        content.body += capsules.row(capsules.for_deck(overview))
+        buttons = capsules.row(capsules.for_deck(overview))
+    if not underdeck.arrange(content, buttons):
+        content.body += buttons
     content.head += _head("Overview", css, js)
 
 

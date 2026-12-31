@@ -225,7 +225,7 @@ DEFAULTS: dict[str, Any] = {
     "window_process": True,  # webshare.py: a window's page runs in the top bar's WebKit process
     # --- Browse and the editor ---
     "browse_list": True,  # browselist.py: Browse as a list on a narrow screen
-    "browse_behind": True,  # browseopen.py: Browse opens at once, its cards come when they are found
+    "browse_behind": True,  # browseopen.py: Browse looks for cards in the background, and opens at once
     "web_sidebar": True,  # browsetree.py: its sidebar without the wait, scrolled by iOS
     "card_on_top": True,  # cardontop.py: upright, the card on top and the list under it
     "card_drag": True,  # carddrag.py: a card dragged onto a deck in the sidebar, on an iPad
@@ -301,18 +301,26 @@ def on(feature: str) -> bool:
 OLD_KEYS = ("day_glow", "strip_edit", "strip_more", "strip_timer", "strip_timebox")
 
 
-def save(values: dict[str, Any]) -> None:
-    """Store settings, at once: in the global profile's row, as Kioku's own View › Show Menu Row is, so they survive the
-    app being ended."""
+def put(values: dict[str, Any]) -> None:
+    """Settings that count from now on, though nothing writes them down yet: for one that changes many times a second.
+    save({}) does that once it rests."""
     global _cache, revision
     import aqt
 
-    pm = aqt.mw.pm
     merged = {**stored_settings(), **values}
     old = OLD_KEYS if "bar_style" not in merged else ()
-    pm.meta[KEY] = {k: v for k, v in merged.items() if k in DEFAULTS or k in old}
+    aqt.mw.pm.meta[KEY] = {k: v for k, v in merged.items() if k in DEFAULTS or k in old}
     _cache = None
     revision += 1
+
+
+def save(values: dict[str, Any]) -> None:
+    """Store settings, at once: in the global profile's row, as Kioku's own View › Show Menu Row is, so they survive the
+    app being ended."""
+    import aqt
+
+    put(values)
+    pm = aqt.mw.pm
     try:
         pm.db.execute("update profiles set data = ? where name = ?", pm._pickle(pm.meta), "_global")
         pm.db.commit()

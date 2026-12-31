@@ -314,8 +314,9 @@ builtin.HERE = was
 shutil.rmtree(root)
 
 # --- the lines, the top bar's view -------------------------------------------------------------------------------------
-css = assets.load("decks/today.css") + assets.load("decks/landscape.css")
-check("the dividers are borders (an inset shadow drew a hair along the top)", "inset 1px 0" not in css and css.count("border-left: 1px solid var(--kc-sep)") == 2)
+css = assets.load("decks/today.css") + assets.load("decks/deckpage.css")
+check("the dividers are borders (an inset shadow drew a hair along the top)", "inset 1px 0" not in css and "border-left: 1px solid var(--kc-sep)" in css
+      and "border-right: 1px solid var(--kc-sep)" in css)  # (a deck's page: beside each other upright too since -138, New on the right)
 painted, paint = [], barpages.paint_view
 barpages.paint_view = lambda bar: painted.append(bar)
 top, low = (types.SimpleNamespace(eval=lambda _js: None) for _ in range(2))

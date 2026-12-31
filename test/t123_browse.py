@@ -175,10 +175,12 @@ n = b.table.len()
 view.setFocus()
 view.selectAll()
 settle(100)
-check("Select All: the head says so", f"{n} selected" in line.text.text() or line.text.text() == str(n), (n, line.text.text()))
+what = view._kc_choosing  # (-138: the number stands over what can be done with them, t138_browsechoose.py)
+check("Select All: it is said", what.bar.isVisible() and what.bar.count.text() == f"{n} Selected" and "selected" not in line.text.text(),
+      (n, what.bar.count.text(), line.text.text()))
 b.form.actionDelete.trigger()
 settle(900)
-check("...all deleted: it no longer does", "selected" not in line.text.text() and b.table.len_selection() == 0, line.text.text())
+check("...all deleted: it no longer does", not what.bar.isVisible() and "selected" not in line.text.text() and b.table.len_selection() == 0, line.text.text())
 
 # --- on its side ------------------------------------------------------------------------------------------------------------------------------
 
@@ -203,7 +205,8 @@ top = view.rowAt(3)
 row = view.rowAt(80)
 tap(b, view.viewport(), 100, 80, hold=900)
 settle(400)
-check("sideways, a second card held: both chosen, and the list stays a list at its place", fit.listed and table.len_selection() == 2
+# (that one alone: the open one came along until -138)
+check("sideways, another card held: it is chosen, and the list stays a list at its place", fit.listed and table.len_selection() == 1
       and abs(view.rowAt(3) - top) <= 1, (fit.listed, table.len_selection(), top, view.rowAt(3)))
 want = view.rowAt(60)
 tap(b, view.viewport(), 100, 60)
@@ -360,14 +363,14 @@ gui_hooks.browser_will_search.remove(given)
 check("...one that brings the cards has them shown", b.table.len() == 7, b.table.len())
 shut(b)
 
-first = browseopen._First
-begin, first.begin = first.begin, lambda *_a: 1 / 0
+first = browseopen.Behind  # (-138: every search of the window's is its)
+begin, first.ask = first.ask, lambda *_a: 1 / 0
 b = begun(100)
 check("should it fail, Anki searches as before", b.table.len() == total, b.table.len())
-first.begin = begin
+first.ask = begin
 shut(b)
 text = ui39.LOG.getvalue()
-check("...and the log says so", "Browse's first search in the background" in text)
+check("...and the log says so", "a search of Browse in the background" in text)
 ui39.LOG.truncate(0)
 ui39.LOG.seek(0)
 

@@ -509,7 +509,7 @@ tab.widgets[name].click()
 check("phone: and turns them all on", all(kit.config.settings()[k] for k in name.split("+")))
 notes = tab.page_for("Change Notes")
 heads = [w.text() for w in notes.scroll.widget().findChildren(QLabel) if w.objectName() == "kcSection" and w.text()]
-check("change notes: the newest five", len(heads) == 5 and heads[0].startswith("-137"), heads)
+check("change notes: the newest five", len(heads) == 5 and heads[0].startswith("-138"), heads)
 older = tab.page_for("Older Changes")
 heads = [w.text() for w in older.scroll.widget().findChildren(QLabel) if w.objectName() == "kcSection" and w.text()]
 check("change notes: every older build behind View Older", len(heads) == len(whatsnew.WHATS_NEW) - 5, len(heads))
@@ -563,7 +563,8 @@ env.settle()
 check("browse: a tap picks the whole row", table.len_selection() == 1 and len(table.get_selected_card_ids()) == 1)
 view.selectAll()
 env.settle()
-check("browse: the count of the picked", b._kc_line.text.text() == "30 cards, 30 selected", b._kc_line.text.text())
+picked = b.form.tableView._kc_choosing.bar.count.text()
+check("browse: the count of the picked, over what can be done with them (-138)", b._kc_line.text.text() == "30 cards" and picked == "30 Selected", (b._kc_line.text.text(), picked))
 from aqt.browser.table import table as anki_table  # noqa: E402
 
 layouts, keep = {}, anki_table.saveHeader

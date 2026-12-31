@@ -45,25 +45,25 @@ const FIELDS = {  // the setting's name: [label, its text]
   }],
   total: ["Total", (m) => m.remaining == null ? NONE : duration(m.elapsed + m.remaining)],
   done: ["Done", (m) => String(m.d.done)],
-  left: ["Cards left", (m) => m.d.counts ? String(m.d.counts[0] + m.d.counts[1] + m.d.counts[2]) : NONE],
+  left: ["Cards Left", (m) => m.d.counts ? String(m.d.counts[0] + m.d.counts[1] + m.d.counts[2]) : NONE],
   pace: ["Pace", (m) => {
     if (m.d.pace == null) return NONE;
     return (m.d.pace < 60 ? m.d.pace.toFixed(1) + "s" : duration(m.d.pace)) + "/card";
   }],
-  cpm: ["Cards/min", (m) => m.d.done && m.elapsed >= 1 ? (60 * m.d.done / m.elapsed).toFixed(1) : NONE],
-  card: ["This card", (m) => {
+  cpm: ["Cards/Min", (m) => m.d.done && m.elapsed >= 1 ? (60 * m.d.done / m.elapsed).toFixed(1) : NONE],
+  card: ["This Card", (m) => {
     if (m.onCard == null) return NONE;
     return duration(m.onCard) + (m.d.card_seconds == null ? "" : " / ~" + duration(m.d.card_seconds));
   }],
   retention: ["Retention", (m) => percent(m.d.retention)],
-  retention_today: ["Retention today", (m) => percent(m.d.retention_today)],
+  retention_today: ["Retention Today", (m) => percent(m.d.retention_today)],
   goal: ["Goal", (m) => {
     const goal = m.conf.daily_goal_minutes, studied = m.d.today_seconds;
     if (!(goal > 0) || studied == null) return NONE;
     return Math.round(studied / 60) + " / " + goal + "m" + (studied >= goal * 60 ? " ✓" : "");
   }],
   today: ["Today", (m) => duration(m.d.today_seconds)],
-  today_cards: ["Answers today", (m) => text(m.d.today_cards)],
+  today_cards: ["Answers Today", (m) => text(m.d.today_cards)],
   streak: ["Streak", (m) => m.d.streak == null ? NONE : m.d.streak + (m.d.streak === 1 ? " day" : " days")],
   rwkvp: ["R", (m) => percent(m.d.rwkvp)],
   avgp: ["Avg R", (m) => percent(m.d.avgp)],

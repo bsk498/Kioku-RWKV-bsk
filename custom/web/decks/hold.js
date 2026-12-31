@@ -9,7 +9,7 @@
     if (carry) { window.kcDeckDrag("cancel"); }
     cancel(); fired = false; held = null; carry = false; window.kcHeld = false;
     var row = e.target.closest && e.target.closest("tr.deck");
-    if (!row || e.touches.length !== 1 || e.target.closest(".opts, .collapse")) { return; }
+    if (!row || e.touches.length !== 1 || e.target.closest(".opts")) { return; }
     start = [e.touches[0].clientX, e.touches[0].clientY];
     timer = setTimeout(function () {
       row.classList.add("kc-held");

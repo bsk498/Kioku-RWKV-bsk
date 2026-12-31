@@ -1,10 +1,11 @@
-/* A deck's page as an iOS page (pagelook.py): its name as a large title, the counts as a card of rows, Study Now under them. */
+/* A deck's page as an iOS page (pagelook.py): its name as a large title, the counts in one card, Study Now, and what is under that
+   (underdeck.py). */
 
 /* up and down only, as the deck list */
 html, html body { overflow-x: hidden !important; overscroll-behavior-x: none; touch-action: pan-y; }
 html, html body { background: var(--canvas) !important; }
-/* 28 px at the page's end, under the capsules' own 18, as on the deck list: they stay clear of the home indicator once the page
-   scrolls (on the phone's side, or under a long description) */
+/* 28 px at the page's end, as on the deck list: it stays clear of the home indicator once the page scrolls (on the phone's side,
+   or under a long description) */
 html body { margin: 0 !important; min-height: 100vh; padding-bottom: 28px; box-sizing: border-box; }
 /* 792 less the 16 px a side is the deck list card's 760. No room of its own at the end: the body's keeps the page's end clear */
 html body > center { display: block; text-align: start; padding: 18px 16px 0; max-width: 792px;
@@ -18,21 +19,36 @@ center > .descfont { width: auto !important; margin: 0 4px 16px !important; padd
   font-size: 15px; text-align: start !important; }
 center > .smallLink { display: block; margin: -8px 4px 12px; font-size: 13px; }
 
-/* the counts and Study Now: a card of rows, the button under it */
+/* the counts and Study Now: a card, the button under it */
 center > table { display: block !important; width: 100% !important; }
 center > table > tbody, center > table > tbody > tr { display: flex !important; flex-direction: column;
   align-items: stretch; width: 100%; }
 center > table > tbody > tr > td { display: block !important; padding: 0 !important; width: 100%; }
-center > table table { display: table !important; width: 100% !important; border-spacing: 0 !important;
-  background: var(--canvas-elevated); border-radius: 26px; clip-path: inset(0 round 26px); padding: 4px 0; }
-center > table table td { height: 48px; padding: 0 16px !important; font-size: 17px; vertical-align: middle;
-  text-align: start; background-image: linear-gradient(var(--kc-sep), var(--kc-sep)); background-repeat: no-repeat;
-  background-size: 100% 1px; background-position: 16px 0; }
-center > table table td:last-child { text-align: end; background-size: calc(100% - 16px) 1px; background-position: 0 0; }
-center > table table tr:first-child td { background-image: none; }
+/* the counts beside each other, as the deck list's Today card has them (today.css), and in its order: Anki's rows have New first.
+   (--kc-tiles, --kc-line: deckskin.py, by the density) */
+center > table table { display: block !important; box-sizing: border-box; width: 100% !important; border-spacing: 0 !important;
+  background: var(--canvas-elevated); border-radius: 26px; clip-path: inset(0 round 26px); padding: var(--kc-tiles, 12px 0 11px); }
+center > table table > tbody { display: flex; flex-direction: row-reverse; }
+center > table table tr { flex: 1 1 0; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+center > table table tr + tr { border-right: 1px solid var(--kc-sep); }
+center > table table td { display: block; padding: 0 8px !important; text-align: center; }
+center > table table td:first-child { margin-top: 2px; font-size: 13px; line-height: 16px; white-space: nowrap; color: var(--fg-subtle); }
+center > table table td:last-child { font-size: 22px; line-height: 26px; }
 center > table table b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* how many more there may be, and how many are buried: small beside the number, or under it */
+center > table table :is(.review-limit, .bury-count) { display: inline-block; font-size: 13px; line-height: 16px; font-weight: 400; }
 /* nothing to do is grey, as the deck list's zeros (Anki's .zero-count) */
 center > table table .kc-zero { color: var(--fg-faint); }
+/* under each other where a word has no room so, in very large text (deckpage.js) */
+center > table table.kc-rows { display: table !important; padding: 4px 0; }
+center > table table.kc-rows > tbody { display: table-row-group; }
+center > table table.kc-rows tr { display: table-row; }
+center > table table.kc-rows tr td { display: table-cell; height: var(--kc-line, 48px); padding: 0 16px !important; font-size: 17px;
+  line-height: normal; vertical-align: middle; text-align: start; white-space: normal; color: inherit;
+  background-image: linear-gradient(var(--kc-sep), var(--kc-sep)); background-repeat: no-repeat;
+  background-size: 100% 1px; background-position: 16px 0; }
+center > table table.kc-rows tr td:last-child { text-align: end; background-size: calc(100% - 16px) 1px; background-position: 0 0; }
+center > table table.kc-rows tr:first-child td { background-image: none; }
 html body #study, html body #study:hover, html body #study:focus {
   display: block; box-sizing: border-box; width: 100%; height: 50px; margin: 16px 0 0 !important; padding: 0 16px;
   border: none !important; border-radius: 25px;
@@ -41,5 +57,17 @@ html body #study, html body #study:hover, html body #study:focus {
 html body #study:active { filter: brightness(.85); box-shadow: none !important; }
 html body #study[disabled] { background: var(--kc-press) !important; color: var(--fg-disabled) !important; }
 
-/* the heat map is inside the page's own 16 px here: as wide as the card and Study Now */
+/* under Study Now (underdeck.py). The time to finish lies over an unseen sentence like it, which is there from the first frame on;
+   its parts, each kept whole by the add-on, wrap where one is wider than the page */
+.kc-finish { display: grid; }
+.kc-finish > * { grid-area: 1 / 1; min-width: 0; }
+.kc-finish span { max-width: 100%; white-space: normal !important; }
+.kc-room { visibility: hidden; }
+/* these are inside the page's own 16 px here: as wide as the card and Study Now. The capsules show 16 px under the button, 10 under
+   the time, and 16 over the heat map (--kc-tap: capsules.css) */
+html body center > .kc-actions.kc-small { --kc-over: 16px; --kc-under: 16px; width: 100%; max-width: none;
+  margin: calc(var(--kc-over) - var(--kc-tap)) 0 calc(var(--kc-under) - var(--kc-tap)); }
+html body center > .kc-finish + .kc-actions.kc-small { --kc-over: 10px; }
+html body center > .kc-actions.kc-small:last-child { --kc-under: 18px; }
 html body #kc-heat { width: 100%; max-width: none; }
+html body .kc-actions + #kc-heat { margin-top: 0; }

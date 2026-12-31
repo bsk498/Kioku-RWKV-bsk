@@ -522,8 +522,9 @@ def real_section(tmp: str) -> None:
     finally:
         archive.pack = pack
     z2 = zipfile.ZipFile(os.path.join(tmp, "slow.ipa"))
+    # (bytecode says where it was made, a folder of the build's own; -138: code.pack is bytecode too)
     differ = [n for n in zo.namelist()
-              if not n.endswith((".pyc", "BUILD.json")) and zo.getinfo(n).CRC != z2.getinfo(n).CRC]
+              if not n.endswith((".pyc", "BUILD.json", "code.pack")) and zo.getinfo(n).CRC != z2.getinfo(n).CRC]
     check("real IPA: the same files as compressing everything again", sorted(zo.namelist()) == sorted(z2.namelist())
           and not differ, differ[:5])
     print(f"   build: {fast:.1f} s ({fast_cpu:.1f} s CPU) copying unchanged files, {slow:.1f} s "

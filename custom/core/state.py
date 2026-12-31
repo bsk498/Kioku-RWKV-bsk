@@ -1,8 +1,10 @@
-"""What many modules ask: is it dark, is Kioku in front, is a review on the screen, what does Anki call this."""
+"""What many modules ask: is it dark, is Kioku in front, is motion reduced, is a review on the screen, what does Anki
+call this."""
 
 from __future__ import annotations
 
 import logging
+import sys
 from collections.abc import Callable
 from typing import Any
 
@@ -27,6 +29,21 @@ def in_front() -> bool:
         return QGuiApplication.applicationState() == Qt.ApplicationState.ApplicationActive
     except Exception:
         return True
+
+
+def reduce_motion() -> bool:
+    """iOS's Reduce Motion is on. (The pages ask it of themselves.)"""
+    if sys.platform != "ios":
+        return False
+    try:
+        import ctypes
+
+        asked = ctypes.CDLL(None).UIAccessibilityIsReduceMotionEnabled
+        asked.restype = ctypes.c_bool
+        return bool(asked())
+    except Exception:
+        logger.info("Reduce Motion's state unavailable", exc_info=True)
+        return False
 
 
 def watch_front(changed: Callable[[Any], None]) -> None:

@@ -109,7 +109,7 @@ def _patch_saving(reviewer: Any) -> None:
 # --- a card that is no longer to be answered ------------------------------------------------------------------------
 
 
-def _inert(rev: Any) -> None:
+def inert(rev: Any) -> None:
     """The card stays on the screen until the next one comes, and nothing on it works: as after a grade."""
     rev.state = "transition"
     rev._clear_auto_advance_timers()
@@ -127,7 +127,7 @@ def _patch_gone(reviewer: Any, window: Any, scheduling_state: Callable[[Any], An
             and not getattr(rev, "_rwkv_undo_restored_card_active", False)
             and (rev.card.queue < 0 or scheduling_state(rev.card) != had)
         ):
-            _inert(rev)
+            inert(rev)
         return False
 
     @_around(window, "_check_day_rollover")  # as the new day starts, or as the phone is taken up again after that
@@ -140,7 +140,7 @@ def _patch_gone(reviewer: Any, window: Any, scheduling_state: Callable[[Any], An
             and mw._last_day_cutoff != mw.col.sched.day_cutoff
         ):
             rev._rwkv_undo_restored_card_active = False  # (else Anki leaves a card there that an undo has brought back)
-            _inert(rev)
+            inert(rev)
         own()
 
 

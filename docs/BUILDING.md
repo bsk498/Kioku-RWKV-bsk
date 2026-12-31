@@ -123,6 +123,11 @@ change `PB_VERSION` in `tools/ipa/hooks.py`.
 `patch_ipa.py` compiles every .py in the app into unchecked .pyc files. The app's folder is read-only on the phone, so without them
 Python compiles each module it imports at every cold start. It takes the app's own Python version (3.13) and adds about 16 MB.
 
+Of the modules that a start imports, some 980, the same .pyc files are written into one file as well, `custom/code.pack`, so
+that they don't have to be looked for and opened one by one (`custom/core/onefile.py`). Which ones is read from the sources
+(`tools/ipa/bytecode.py`). It adds 17 MB to the app and 6.6 MB to the IPA. The app uses it only with the BUILD.json of the same
+build. Without it, each module loads from its own file.
+
 ## App icons
 
 `appicons/` has Anki's logo, from [Anki's repository](https://github.com/ankitects/anki) (`qt/installer/app/resources/anki.icns`),

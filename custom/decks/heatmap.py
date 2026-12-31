@@ -22,7 +22,7 @@ from .deckfacts import nodes
 from .heatdata import Decks, Figures, Heat, figures, less, store
 
 SPANS = {"year": "Full Year", "half": "Six Months"}
-START = '<section id="kc-heat"'
+START, END = '<section id="kc-heat"', "</section>"
 
 _left_out: list[Decks] = [()]  # the decks of `heat_left_out` and those under them, as last looked up
 
@@ -84,7 +84,7 @@ def card(heat: Heat | None) -> str:
         f'{START} aria-label="Heat map" data-today="{today}"'
         f' data-done="{_line(done, min(done, default=0), 0)}" data-due="{_line(due, 0, max(due, default=-1))}"'
         f' data-average="{known.average if known else 0}">'
-        f'<div class="kc-heat-map"></div>{_figures(known) if on("heat_figures") else ""}</section>'
+        f'<div class="kc-heat-map"></div>{_figures(known) if on("heat_figures") else ""}{END}'
     )
 
 

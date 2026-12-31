@@ -12,6 +12,7 @@ from typing import Any
 
 from ..config import on, value
 from ..core import patch
+from . import startsync
 
 logger = logging.getLogger(__name__)
 
@@ -21,6 +22,7 @@ SETTLE_MS = 150  # after the deck's page, before its cards
 _first = True  # the start's move to the deck list hasn't come yet
 _study = False  # the deck's page that comes next is to go on to its cards
 _next = False  # ...which that deck has, as the finished deck's Next said
+_deck = 0  # the one of that page
 
 
 def choice() -> str:
@@ -72,11 +74,12 @@ def on_to_cards() -> None:
 
 
 def _state(new: str, _old: str) -> None:
-    global _study
+    global _study, _deck
     import aqt
 
     study, _study = _study, False  # (another screen came instead: not from there)
     if study and new == "overview":
+        _deck = int(aqt.mw.col.decks.get_current_id())
         aqt.mw.progress.single_shot(SETTLE_MS, _cards)
 
 
@@ -90,11 +93,13 @@ def _cards() -> None:
 
     from ..decks.deckfacts import facts
 
+    if startsync.when_over(_cards):  # (RWKV loads after the start's sync, and its queue is what the review needs)
+        return
     known, _next = _next, False
     mw = aqt.mw
-    if mw.state != "overview" or mw.col is None:
+    if mw.state != "overview" or mw.col is None or int(mw.col.decks.get_current_id()) != _deck:
         return
-    if int(mw.col.decks.get_current_id()) not in facts.finished if known else any(mw.col.sched.counts()):
+    if _deck not in facts.finished if known else any(mw.col.sched.counts()):
         mw.overview._linkHandler("study")
 
 

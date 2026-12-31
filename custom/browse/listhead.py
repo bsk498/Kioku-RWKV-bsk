@@ -9,7 +9,8 @@ from aqt.qt import QHBoxLayout, QLabel, QPoint, QPushButton, QSizePolicy, Qt, QV
 
 from ..core.state import is_night
 from ..ui import look, menus
-from .browseopen import waits
+from .browseopen import counts, waits
+from .choosing import chooses
 from .listplaces import LEFT
 from .listsort import choices, label, modes, sort_by, sort_key, sorts
 
@@ -103,13 +104,12 @@ class Line(QWidget):
 
     def _count(self) -> str:
         """In as many words as there is room for."""
-        table = self.browser.table
-        n, picked = table.len(), table.len_selection()
+        n, picked, notes = counts(self.browser)
         if not n and waits(self.browser):  # (not found yet: no "0 cards")
             return ""
-        kind = "note" if table.is_notes_mode() else "card"
+        kind = "note" if notes else "card"
         says = [f"{n:,} {kind}{'' if n == 1 else 's'}", f"{n:,}"]
-        if picked > 1:
+        if picked > 1 and not chooses(self.browser):  # (said over the buttons)
             says = [f"{says[0]}, {picked:,} selected", f"{picked:,} selected", f"{picked:,}"]
         beside = self.first.sizeHint().width() + self.sort.sizeHint().width() + LEFT + END + 2 * APART
         wide = self.text.fontMetrics().horizontalAdvance

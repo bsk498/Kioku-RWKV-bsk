@@ -1,9 +1,10 @@
-"""The row of small capsule buttons at the end of the deck list, a deck's page and the finished deck's.
+"""The row of small capsule buttons at the end of the deck list and the finished deck's page, and under Study Now on a
+deck's page.
 
 They are the links of Anki's bottom bar, which has no buttons in view when an add-on hides them and is then closed
-(topbar.py): Create Deck, Import File, Get Shared Decks; Options, Custom Study and the rest. They stand under everything
-else on the page, the heat map and what add-ons put there (Remaining Time's estimate) too. pagelook.py and congrats.py
-ask for them.
+(topbar.py): Create Deck, Import File, Get Shared Decks; Options, Custom Study and the rest. On a deck's page they stand
+over the heat map and what add-ons put there (underdeck.py), in view without scrolling; on the other two under
+everything else. pagelook.py and congrats.py ask for them.
 """
 
 from __future__ import annotations

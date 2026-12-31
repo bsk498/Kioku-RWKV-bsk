@@ -30,27 +30,27 @@ from . import rtbox
 
 # key: (name in the list, its label in the box, an example)
 FIELDS = {
-    "remaining": ("Time Left", "LEFT", "42m"),
+    "remaining": ("Time Left", "Left", "42m"),
     "eta": ("Finish Time", "ETA", "5:12 PM"),
-    "elapsed": ("Time So Far", "ELAPSED", "18m"),
-    "total": ("Total Time", "TOTAL", "1h 00m"),
-    "card": ("Time on This Card", "THIS CARD", "6s / 9s"),
-    "done": ("Cards Done", "DONE", "96"),
-    "left": ("Cards Left", "CARDS LEFT", "163"),
-    "pace": ("Time per Card", "PACE", "9.4s/card"),
-    "cpm": ("Cards per Minute", "CARDS/MIN", "5.8"),
-    "retention": ("Retention, This Session", "RETENTION", "91%"),
-    "retention_today": ("Retention, Today", "RETENTION TODAY", "90%"),
-    "today": ("Time Today", "TODAY", "1h 04m"),
-    "today_cards": ("Answers Today", "ANSWERS TODAY", "312"),
-    "goal": ("Daily Goal", "GOAL", "64 / 90m"),
-    "streak": ("Day Streak", "STREAK", "12"),
-    "pred": ("Chance You Pass", "PREDICTED", "88%"),
+    "elapsed": ("Time So Far", "Elapsed", "18m"),
+    "total": ("Total Time", "Total", "1h 00m"),
+    "card": ("Time on This Card", "This Card", "6s / 9s"),
+    "done": ("Cards Done", "Done", "96"),
+    "left": ("Cards Left", "Cards Left", "163"),
+    "pace": ("Time per Card", "Pace", "9.4s/card"),
+    "cpm": ("Cards per Minute", "Cards/Min", "5.8"),
+    "retention": ("Retention, This Session", "Retention", "91%"),
+    "retention_today": ("Retention, Today", "Retention Today", "90%"),
+    "today": ("Time Today", "Today", "1h 04m"),
+    "today_cards": ("Answers Today", "Answers Today", "312"),
+    "goal": ("Daily Goal", "Goal", "64 / 90m"),
+    "streak": ("Day Streak", "Streak", "12"),
+    "pred": ("Chance You Pass", "Predicted", "88%"),
     "rwkvp": ("Recall, This Card", "R", "87%"),
-    "avgp": ("Recall, Cards Left", "AVG R", "85%"),
-    "pagain": ("Chance of Again", "P(AGAIN)", "12%"),
-    "load": ("Card Load Time", "LOAD", "80 ms"),
-    "refresh": ("Queue Refresh Time", "QUEUE", "1.2 s"),
+    "avgp": ("Recall, Cards Left", "Avg R", "85%"),
+    "pagain": ("Chance of Again", "P(Again)", "12%"),
+    "load": ("Card Load Time", "Load", "80 ms"),
+    "refresh": ("Queue Refresh Time", "Queue", "1.2 s"),
 }
 GROUPS = (
     ("Time", ("remaining", "eta", "elapsed", "total", "card")),
@@ -93,7 +93,7 @@ class BoxPreview(QWidget):
         value, label = QFont(self.font()), QFont(self.font())
         value.setPixelSize(round(size))
         value.setWeight(QFont.Weight.DemiBold)
-        label.setPixelSize(max(8, round(size * 0.82)))
+        label.setPixelSize(round(size))
         rows = [FIELDS[f][1:] for f in conf["bar_fields"] if f in FIELDS]
         if rows:
             self._box(p, rows, value, label, size * 1.55, self.STRIP if conf["bar_progress"] else 0)
@@ -108,7 +108,7 @@ class BoxPreview(QWidget):
         per = max(1, int((self.height() - 4 * self.EDGE - strip) // line))
         columns = [rows[i : i + per] for i in range(0, len(rows), per)]
         widths = [
-            max(labels.horizontalAdvance(a) + 14 + values.horizontalAdvance(b) for a, b in column) for column in columns
+            max(labels.horizontalAdvance(a) + 12 + values.horizontalAdvance(b) for a, b in column) for column in columns
         ]
         w = sum(widths) + self.GAP * (len(columns) - 1) + 2 * self.SIDE
         h = len(columns[0]) * line + 2 * self.EDGE + strip

@@ -47,7 +47,7 @@ def _at_once(overview: Any) -> None:
             inplace.only(gui_hooks.overview_will_render_content, inplace.told, heatmap.put_on_deck),
             deckread.reads(_as_read(deck, node)),
         ):
-            inplace.at_once(DECK, overview._renderPage, bare=True)
+            inplace.at_once(DECK, overview._renderPage, bare=False)
     finally:
         overview._rwkv_counts_pending = own
 
@@ -58,7 +58,7 @@ def _as_read(deck: Any, node: Any) -> dict[str, Any]:
         "did": deck["id"],
         "deck": deck,
         "finished": False,
-        "buried": False,
+        "buried": deck["id"] in facts.buried,
         "node": node,
         "limit": _Screen.labels,
         "queued": SimpleNamespace(
@@ -86,6 +86,7 @@ def _wanted(counts: Any) -> bool:
 def _drawn(_counts: Any, read: Any) -> None:
     if read:
         _Screen.labels, facts.deck = bool(read["limit"]), read["deck"]
+        (facts.buried.add if read["buried"] else facts.buried.discard)(read["did"])
 
 
 def _patch() -> None:

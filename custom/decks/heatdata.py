@@ -4,10 +4,15 @@ A day is Anki's: it begins at "Next day starts at", and is counted back from the
 Statistics, Browse ("prop:rated=-3") and Remaining Time count. So a day here has the reviews that Browse then lists. A
 review is an answer: what Set Due Date, Forget or rescheduling write to the review log is none.
 
-The review log is read whole once and then kept, with what it looked like: how many reviews it held, the newest one,
-and for one deck's which cards the deck held. The next read compares those. Unchanged: the kept days. Only newer
-reviews: just those are read and added. Anything else (a review undone or synced into the past, a card that moved, a
-clock that was changed): all of it again. Kept across starts in the profile's folder, some 4 kB for a deck and year.
+The review log is read whole once and then kept, with what it looked like: how many reviews it held, the newest one, the
+newest one made here, and for one deck's which cards the deck held. The next read compares those. Unchanged: the kept
+days. Only newer reviews: just those are read and added. Anything else (a review undone or synced into the past, a card
+that moved, a clock that was changed): all of it again. Undo takes the newest one made here, which isn't the newest of
+all where another device's clock is ahead. Kept across starts in the profile's folder, some 4 kB for a deck and year.
+
+Every read is one that Anki's own indexes answer, as each return to the list waits for them. How many reviews there are
+and the newest one are asked apart: asked together, SQLite goes through the whole log. So are a deck's cards, those in
+it now (did) and its own that lie in a filtered deck (odid); and of the few new reviews, the card of each is looked up.
 
 Read on the thread that counts the decks (deckread.py), never while a page waits for it.
 """
@@ -29,9 +34,10 @@ logger = logging.getLogger(__name__)
 DAY = 86400
 AHEAD = 730  # days
 FILE = "kioku_custom_heatmap.json"
-FILE_VERSION = 1
+FILE_VERSION = 2
 RETIRED = "kioku_custom_history.json"  # (the same, of the add-on this took the place of)
 MAX_KEPT = 24
+FEW = 3000  # reviews: looking up the card of each is quicker than finding all of a deck's cards
 RATED = "r.ease > 0 and r.type < 4"  # (as Remaining Time's streak: rt_rwkv/revlog.py)
 
 
@@ -52,7 +58,8 @@ class Kept:
     days: dict[int, int]  # by the day's number since 1970
     n: int  # reviews in the whole log
     hi: int  # the newest one's id
-    cards: list[int]  # the deck's cards: how many, and the sum of their ids
+    own: int  # ... and that of the newest one made here up to now (and not synced yet); none: hi
+    cards: list[int]  # the deck's cards: how many, and a sum over their ids (_held)
 
 
 def less(all_of_it: Heat, part: Heat) -> Heat:
@@ -128,28 +135,31 @@ class Store:
         for (_col, ends, *_), heat in self.last.values():
             if ends - DAY <= now < ends:
                 return heat.today
-        return _date(int(now) + DAY, 4)
+        return (datetime.datetime.fromtimestamp(now - 4 * 3600).date() - datetime.date(1970, 1, 1)).days
 
     def _days(self, db: Any, decks: Decks, starts: int) -> dict[int, int]:
         key, cards = f"{starts}|{_ids(decks)}", _cards(decks)
         all_kept = self.kept  # (what is read while `forget` empties it is not kept)
         kept = all_kept.get(key)
-        n, hi, newer, there = db.first(
-            "select count(), coalesce(max(id), 0), (select count() from revlog where id > ?1), "
-            "(select count() from revlog where id = ?1) from revlog",
-            kept.hi if kept else 0,
+        n, hi, own, newer, there = db.first(
+            "select (select count() from revlog), (select coalesce(max(id), 0) from revlog), "
+            "(select max(id) from revlog where usn = -1 and id <= ?3), "
+            "(select count() from revlog where id > ?1), (select count() from revlog where id in (?1, ?2))",
+            *((kept.hi, kept.own) if kept else (0, 0)),
+            int(time.time() * 1000),
         )
-        held = db.first(f"select count(), coalesce(sum(id), 0) from cards where {cards}") if cards else [0, 0]
+        held = _held(db, decks) if decks else [0, 0]
         days: dict[int, int] = {}
-        if kept is None or kept.cards != held or not there or n != kept.n + newer:
-            rows = _read(db, starts, cards, 0, hi, few=bool(cards) and held[0] * 80 < n)
+        if kept is None or kept.cards != held or there != len({kept.hi, kept.own}) or n != kept.n + newer:
+            rows = _read(db, starts, cards, 0, hi, "cards" if held[0] * 80 < n else "log")
         else:
             days.update(kept.days)
-            rows = _read(db, starts, cards, kept.hi, hi, few=False) if newer else []
+            rows = _read(db, starts, cards, kept.hi, hi, "reviews" if newer <= FEW else "log") if newer else []
         for day, count in rows:
             days[day] = days.get(day, 0) + count
-        _put_last(all_kept, key, Kept(days, n, hi, held))
-        self.changed = self.changed or kept is None or (n, hi, held) != (kept.n, kept.hi, kept.cards)
+        now = Kept(days, n, hi, own or hi, held)
+        _put_last(all_kept, key, now)
+        self.changed = self.changed or now != kept
         return days
 
     # ... and the file
@@ -170,8 +180,10 @@ class Store:
                 data = json.load(f)
             if data["v"] == FILE_VERSION:
                 self.kept = {
-                    key: Kept({int(day): int(count) for day, count in days}, int(n), int(hi), [int(c) for c in cards])
-                    for key, (days, n, hi, cards) in data["kept"].items()
+                    key: Kept(
+                        {int(day): int(count) for day, count in days}, int(n), int(hi), int(own), list(map(int, cards))
+                    )
+                    for key, (days, n, hi, own, cards) in data["kept"].items()
                 }
         except FileNotFoundError:
             pass
@@ -183,7 +195,7 @@ class Store:
         if not self.changed or not self.path:
             return
         self.changed = False
-        kept = {key: [list(k.days.items()), k.n, k.hi, k.cards] for key, k in list(self.kept.items())}
+        kept = {key: [list(k.days.items()), k.n, k.hi, k.own, k.cards] for key, k in list(self.kept.items())}
         try:
             with open(f"{self.path}.tmp", "w", encoding="utf-8") as f:
                 f.write(
@@ -238,29 +250,50 @@ def _date(end: int, rollover: int) -> int:
     return (noon.date() - datetime.date(1970, 1, 1)).days
 
 
+def _held(db: Any, decks: Decks) -> list[int]:
+    """The decks' cards (_cards): how many, and a sum over their ids. Not of the ids as they are: cards made one after
+    the other have them in a row, and 1 and 4 come to as much as 2 and 3."""
+    ids = _ids(decks)
+    each = "coalesce(sum(id % 2000003 * (id % 2000029) * (id % 2000039) % 4294967291), 0)"  # (never over 63 bits)
+    (here, some), (out, others) = db.all(
+        f"select count(), {each} from cards where did in ({ids}) union all "
+        f"select count(), {each} from cards where odid != 0 and odid in ({ids}) and did not in ({ids})"
+    )
+    return [here + out, some + others]
+
+
 def _due(db: Any, decks: Decks, today: int) -> dict[int, int]:
-    """(a card in a filtered deck: the day it has in its own)"""
-    here, day = f"{_cards(decks)} and" if decks else "", "case when odue != 0 then odue else due end"
+    """The cards of each day by the index; then those in filtered decks, whose day there is taken away again (-1) for
+    the one they have in their own (1). A card in one is its own deck's too."""
+    here, cards = (f"did in ({_ids(decks)}) and", f"{_cards(decks)} and") if decks else ("", "")
+    day = "case when odue != 0 then odue else due end"
     return {
         due - today: count
         for due, count in db.execute(
-            f"select {day} as on_day, count() from cards where {here} queue in (2, 3) and on_day between ? and ? "
-            "group by on_day",
+            "select day, sum(n) from ("
+            f"select due as day, count() as n from cards where {here} queue in (2, 3) and due between ?1 and ?2 "
+            "group by due union all "
+            f"select due, -1 from cards where odid != 0 and {here} queue in (2, 3) and due between ?1 and ?2 union all "
+            f"select {day}, 1 from cards where odid != 0 and {cards} queue in (2, 3) and {day} between ?1 and ?2"
+            ") group by day having sum(n) > 0",
             today,
             today + AHEAD,
         )
     }
 
 
-def _read(db: Any, starts: int, cards: str, above: int, last: int, few: bool) -> list[list[int]]:
-    """[day, reviews] of these cards' reviews with an id above that one, up to the last one counted. `few`: the deck has
-    few of all cards, whose reviews are looked up card by card; else the log is gone through once."""
-    if few:
-        log = f"cards c cross join revlog r on r.cid = c.id where {cards} and"
-    elif cards:
-        log = f"revlog r where +r.cid in (select id from cards where {cards}) and"
-    else:
+def _read(db: Any, starts: int, cards: str, above: int, last: int, by: str) -> list[list[int]]:
+    """[day, reviews] of these cards' reviews with an id above that one, up to the last one counted. `by`: what is gone
+    through; "cards": the deck's, where it has few of all, each one's reviews looked up; "reviews": the new ones, where
+    they are few, each one's card looked up; "log": the review log, once, beside a list of the deck's cards."""
+    if not cards:
         log = "revlog r where"
+    elif by == "cards":
+        log = f"cards c cross join revlog r on r.cid = c.id where {cards} and"
+    elif by == "reviews":
+        log = f"revlog r cross join cards c on c.id = r.cid where {cards} and"
+    else:
+        log = f"revlog r where +r.cid in (select id from cards where {cards}) and"
     return db.all(
         f"select (r.id / 1000 - ?) / {DAY}, count() from {log} r.id > ? and r.id <= ? and {RATED} group by 1",
         starts,

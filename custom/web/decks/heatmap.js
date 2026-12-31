@@ -130,7 +130,8 @@
 
   var from = null, slid = false;  // the finger that is down on the days, and whether it goes along them
   function down(e) {
-    from = e.isPrimary && e.target.closest(".kc-days svg") ? {x: e.clientX, y: e.clientY, was: picked} : null;
+    if (!e.isPrimary) { return; }  // (a second finger: the first reads on)
+    from = e.target.closest(".kc-days svg") ? {x: e.clientX, y: e.clientY, was: picked} : null;
     slid = window.kcAlong = false;
   }
   function move(e) {
@@ -142,6 +143,7 @@
     if (day !== picked) { pick(day); }
   }
   function up(e) {
+    if (!e.isPrimary) { return; }
     if (from && slid && e.type === "pointercancel") { pick(from.was); }  // (the page scrolls after all)
     from = null;
     window.kcAlong = false;

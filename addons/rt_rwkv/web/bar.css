@@ -2,7 +2,7 @@
    text size is --rt-font: every size in it is in em. */
 .rt-bar {
   --rt-fg: var(--fg, #1f2328);
-  --rt-muted: var(--fg-subtle, #6b7280);
+  --rt-muted: rgba(60, 60, 67, 0.76);  /* the names: 4.5 to 1 on a card, which Anki's own grey isn't in dark */
   /* the answers' colours, as the settings and the dashboard's charts have them (Anki's own for a learning step is the
      red of Again) */
   --rt-pass: #22a55b;
@@ -22,6 +22,7 @@
   text-transform: none;
   font-weight: 400;
 }
+:root.night-mode .rt-bar { --rt-muted: rgba(235, 235, 245, 0.7); }
 .rt-bar.rt-fixed { position: fixed; }
 .rt-bar.rt-hidden { display: none; }
 .rt-bar.rt-turning { visibility: hidden !important; }  /* while the phone is turned */
@@ -53,7 +54,7 @@
   width: max-content;
   max-width: calc(100vw - var(--rt-l) - var(--rt-r));
 }
-.rt-bar.rt-fixed:not(.rt-col) .rt-row { flex-wrap: wrap; justify-content: center; gap: 0.45em 0.85em; }
+.rt-bar.rt-fixed:not(.rt-col) .rt-row { flex-wrap: wrap; justify-content: center; gap: 0.45em 0.75em; }
 .rt-bar.rt-fixed:not(.rt-col) .rt-fields { display: contents; }
 /* a stack has a height of its own for a page wider than it is tall */
 @media (orientation: landscape) {
@@ -75,9 +76,6 @@
 .rt-bar .rt-field { display: inline-flex; align-items: baseline; gap: 0.3em; }
 .rt-bar .rt-label {
   color: var(--rt-label-color, var(--rt-muted));
-  font-size: 0.82em;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 .rt-bar .rt-value {
   color: var(--rt-value-color, var(--rt-fg));
@@ -93,8 +91,8 @@
   gap: 0.7em;
   padding: 0.9em 0.8em;
 }
-.rt-bar.rt-col .rt-fields { display: flex; flex-direction: column; align-items: stretch; gap: 0.55em; }
-.rt-bar.rt-col .rt-field { display: flex; justify-content: space-between; gap: 1.2em; }
+.rt-bar.rt-col .rt-fields { display: flex; flex-direction: column; align-items: stretch; gap: 0.62em; }
+.rt-bar.rt-col .rt-field { display: flex; justify-content: space-between; gap: 0.95em; }
 .rt-bar.rt-col .rt-progress { width: 100%; }
 /* the panel behind it (column_background), as Kioku's cards are; its corners grow with the text, so a pinch keeps its
    shape */

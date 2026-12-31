@@ -277,7 +277,8 @@ decks_html = pages45.deck_list_page(penv)
 # table's body are boxes round the content, their padding no content of their own)
 GAP = """() => {
   const caps = document.querySelector('.kc-actions'); if (!caps) return null;
-  const top = caps.getBoundingClientRect().top; let bottom = 0;
+  const more = parseFloat(getComputedStyle(caps).getPropertyValue('--kc-tap'));  // (what takes taps over and under what shows: -138)
+  const top = caps.getBoundingClientRect().top + more; let bottom = 0;
   for (const e of document.querySelectorAll('body *')) {
     if (e === caps || caps.contains(e) || e.contains(caps)) continue;
     if (['STYLE', 'SCRIPT', 'CENTER', 'TBODY'].includes(e.tagName)) continue;
@@ -286,7 +287,7 @@ GAP = """() => {
       bottom = Math.max(bottom, b.bottom);
   }
   return [Math.round(top - bottom), Math.round(document.scrollingElement.scrollHeight
-          - caps.getBoundingClientRect().bottom)]; }"""
+          - caps.getBoundingClientRect().bottom + more)]; }"""
 
 
 async def gaps():

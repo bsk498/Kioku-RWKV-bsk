@@ -370,7 +370,8 @@ asked = [a for a in ASKED if a not in ("get_deck_legacy", "get_deck_names", "get
 page = mw.web.loads[-1]
 check("a deck tapped: its page is on its way before Anki has counted", len(mw.web.loads) == n + 1 and len(OPS) == 1, len(mw.web.loads) - n)
 check("... with the counts of its row", table_of(page)[:3] == ["6", "0", "0"], table_of(page))
-check("... Study Now, and no capsules yet", 'id="study"' in page and '<div class="kc-actions kc-small"></div>' in page)
+# (none before -138: they stood under what add-ons put there, which wasn't there yet; underdeck.py)
+check("... Study Now, and the capsules under it", 'id="study"' in page and 'data-kc="opts"' in page and page.index('id="study"') < page.index('data-kc="opts"'))
 check("... neither the queue nor the decks' counts are asked for", not [a for a in ASKED if "queue" in a or "tree" in a or "congrats" in a], ASKED)
 ASKED.clear()
 finish()

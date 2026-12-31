@@ -17,6 +17,15 @@ html[data-kc-join=line] .rt-bar.rt-fixed:not(.rt-dragging) {
 html[data-kc-join=line] .rt-bar:not(.rt-dragging) .rt-row {
   justify-content: space-evenly !important; padding: .75em __RADIUS__px .45em;
 }
+/* upright, in even columns (rtbox.js: data-kc-cols, the columns themselves and --kc-x1 and on, where each figure starts
+   in its own). Two lines of them are as high as two lines were */
+html[data-kc-cols=even] .rt-bar:not(.rt-dragging) .rt-row {
+  display: grid !important; justify-content: start !important; justify-items: start; align-items: center;
+  gap: .42em 0 !important; padding: .75em 14px .45em;
+}
+html[data-kc-cols] .rt-bar .rt-field { gap: .33em; }
+html[data-kc-cols] .rt-bar .rt-label { font-size: var(--kc-name); }
+html[data-kc-cols] .rt-bar .rt-value { font-size: 1.083em; }
 /* or the stacked box on its right or left end, with a curve where it rises from it */
 html[data-kc-join=right] .rt-bar.rt-fixed:not(.rt-dragging) { left: auto !important; right: var(--kc-join-side) !important; }
 html[data-kc-join=left] .rt-bar.rt-fixed:not(.rt-dragging) { right: auto !important; left: var(--kc-join-side) !important; }

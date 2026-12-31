@@ -7,4 +7,5 @@
     document.head.appendChild(s);
   }
   s.textContent = css;
+  if (window.kcNames) { window.kcNames(true); }  // (longnames.js: how much of a deck's name a line holds)
 })(__CSS__);

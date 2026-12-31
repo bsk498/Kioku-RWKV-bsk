@@ -76,60 +76,142 @@ document.addEventListener('keydown', function (e) {
   }
 });
 
-/* A chart's values show on hover with a mouse. A tap or a click shows them in a small box, the only way to read
-   them on a touch screen. */
+/* What a chart says of a place, in a small box over it. A finger that goes sideways along a chart reads it, column by
+   column, until it is lifted; up and down it scrolls the page (touch-action). A tap reads what is under it or close by,
+   and so does a mouse that is over it. What is said are the titles in the chart (charts.py). */
 (function () {
-  var tip = null, lit = null;
+  var CLOSE = 28;  // px: a line's points are too small for a finger, and most aren't drawn
+  var START = 8;  // px sideways, and it isn't a tap any more
+  var FINGER = 40;  // px over a finger, where it hides nothing
+  var tip = null, read = null, lit = [], finger = null, slid = false;
 
   function hide() {
-    if (tip) { tip.remove(); tip = null; }
-    if (lit) { lit.classList.remove('on'); lit = null; }
+    if (tip) tip.remove();
+    lit.forEach(function (el) { el.classList.remove('on'); });
+    if (read && read.line) read.line.remove();
+    tip = read = null;
+    lit = [];
   }
 
-  /* A line's points are too small to tap, and most aren't drawn: a tap takes the nearest one within 28 px, and marks it */
-  function near(svg, x, y) {
-    var best = null, d2 = 28 * 28;
-    svg.querySelectorAll('circle').forEach(function (c) {
-      var t = c.querySelector(':scope > title');
-      if (!t) return;
-      var r = c.getBoundingClientRect(), dx = r.left + r.width / 2 - x, dy = r.top + r.height / 2 - y;
-      if (dx * dx + dy * dy < d2) { d2 = dx * dx + dy * dy; best = t; }
+  /* What there is to read, each with its place in the drawing's own px and its elements. What a chart's lines have over
+     one another is one, but in a chart of single points (.points) */
+  function places(svg) {
+    if (svg.rtPlaces) return svg.rtPlaces;
+    var by = new Map(), single = svg.classList.contains('points');
+    svg.querySelectorAll('.hit, circle').forEach(function (el, i) {
+      var title = el.querySelector(':scope > title'), of = function (name) { return +el.getAttribute(name); };
+      if (!title) return;
+      var bar = el.matches('.hit'), x = bar ? of('x') : of('cx'), y = bar ? of('y') : of('cy');
+      var place = {left: x, right: x + of('width'), top: y, bottom: y + of('height'), bar: bar, all: [el],
+                   text: title.textContent};
+      var key = single ? i : place.left.toFixed(1) + bar, there = by.get(key);
+      if (!there) {
+        by.set(key, place);
+        return;
+      }
+      there.top = Math.min(there.top, y);
+      there.bottom = Math.max(there.bottom, y);
+      there.all.push(el);
+      there.text += place.text.slice(place.text.indexOf('\n'));  // (the first line is what both are of)
     });
-    return best;
+    return (svg.rtPlaces = Array.from(by.values()));
   }
 
-  /* the title of what was tapped, or of the closest thing round it that has one */
-  function titleOf(el) {
-    while (el && el.tagName && el.tagName.toLowerCase() !== 'svg') {
-      var t = el.querySelector(':scope > title');
-      if (t) return t;
-      el = el.parentNode;
+  /* The nearest place; along: whatever the height, else within CLOSE */
+  function nearest(svg, x, y, along) {
+    var box = svg.getBoundingClientRect(), px = svg.viewBox.baseVal.width / box.width, best = null, least = Infinity;
+    var single = svg.classList.contains('points');
+    x = (x - box.left) * px;
+    y = (y - box.top) * px;
+    places(svg).forEach(function (p) {
+      var across = Math.max(p.left - x, 0, x - p.right), down = Math.max(p.top - y, 0, y - p.bottom);
+      var far = along && !single ? across : Math.hypot(across, down);
+      if (far < least) { least = far; best = p; }
+    });
+    return along || least <= CLOSE * px ? best : null;
+  }
+
+  /* How high the plot is: from its first line across to its last */
+  function plot(svg) {
+    var at = Array.from(svg.querySelectorAll('.grid'), function (line) { return +line.getAttribute('y1'); });
+    return [Math.min.apply(null, at), Math.max.apply(null, at)];
+  }
+
+  function show(svg, place, y) {
+    if (read === place) return;
+    hide();
+    read = place;
+    lit = place.all;
+    lit.forEach(function (el) { el.classList.add('on'); });
+    var single = svg.classList.contains('points'), ends = plot(svg), middle = (place.left + place.right) / 2;
+    if (!single && !place.bar) {
+      place.line = document.createElementNS(svg.namespaceURI, 'line');
+      [['x1', middle], ['x2', middle], ['y1', ends[0]], ['y2', ends[1]]].forEach(function (a) {
+        place.line.setAttribute(a[0], a[1]);
+      });
+      place.line.setAttribute('class', 'at');
+      svg.insertBefore(place.line, svg.firstChild);
     }
-    return null;
-  }
-
-  function show(text, clickX, clickY) {
     tip = document.createElement('div');
     tip.className = 'rt-tip';
-    tip.textContent = text;
+    tip.textContent = place.text;
     document.body.appendChild(tip);
-    var x = clickX + 12, y = clickY + 12, r = tip.getBoundingClientRect();
-    if (x + r.width > window.innerWidth - 6) x = Math.max(6, clickX - r.width - 12);
-    if (y + r.height > window.innerHeight - 6) y = Math.max(6, clickY - r.height - 12);
-    tip.style.left = x + 'px';
-    tip.style.top = y + 'px';
+    /* over the chart, or over a single point and the finger; where the page's own top is in the way, beside it */
+    var box = svg.getBoundingClientRect(), px = box.width / svg.viewBox.baseVal.width;
+    var nav = document.querySelector('nav'), least = (nav ? nav.getBoundingClientRect().bottom : 0) + 6;
+    var over = box.top + px * (single ? place.top - 10 : ends[0]) - 4;
+    if (single) over = Math.min(over, y - FINGER);
+    var x = box.left + px * middle, left = x - tip.offsetWidth / 2, top = over - tip.offsetHeight;
+    if (top < least) {
+      top = least;
+      left = x + FINGER + tip.offsetWidth < window.innerWidth - 6 ? x + FINGER : x - FINGER - tip.offsetWidth;
+    }
+    tip.style.left = Math.max(6, Math.min(window.innerWidth - tip.offsetWidth - 6, left)) + 'px';
+    tip.style.top = top + 'px';
   }
 
+  function chart(e) { return e.target && e.target.closest ? e.target.closest('svg.chart') : null; }
+
+  function say(svg, e, along) {
+    var place = nearest(svg, e.clientX, e.clientY, along);
+    if (place) show(svg, place, e.clientY);
+    else hide();
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!e.isPrimary) return;  // (a second finger: the first reads on)
+    slid = false;
+    finger = e.pointerType !== 'mouse' && chart(e) ? {on: chart(e), x: e.clientX, y: e.clientY} : null;
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'mouse') {
+      var svg = chart(e);
+      if (!svg) { if (read && !finger) hide(); return; }
+      places(svg);
+      svg.querySelectorAll('title').forEach(function (t) { t.remove(); });  // (or the browser shows them as well)
+      say(svg, e, false);
+    } else if (finger && e.isPrimary) {
+      var across = Math.abs(e.clientX - finger.x);
+      if (!slid && (across < START || across <= Math.abs(e.clientY - finger.y))) return;
+      slid = true;
+      if (finger.on.isConnected) say(finger.on, e, true);
+      else hide();  // (drawn again meanwhile)
+    }
+  });
+  function lifted(e) {  // (or cancelled: the page scrolls, or iOS goes back)
+    if (!e.isPrimary) return;
+    if (slid) hide();
+    finger = null;
+  }
+  window.addEventListener('pointerup', lifted);
+  window.addEventListener('pointercancel', lifted);
   document.addEventListener('click', function (e) {
+    var svg = chart(e);
+    if (slid) return;
     hide();
-    var svg = e.target && e.target.closest ? e.target.closest('svg.chart') : null;
-    if (!svg) return;
-    var t = near(svg, e.clientX, e.clientY) || titleOf(e.target);
-    if (!t || !t.textContent) return;
-    lit = t.parentNode;
-    lit.classList.add('on');
-    show(t.textContent, e.clientX, e.clientY);
+    if (svg) say(svg, e, false);
   }, true);
+  document.documentElement.addEventListener('mouseleave', hide);
   window.addEventListener('scroll', hide, true);
   window.addEventListener('resize', hide);
 })();

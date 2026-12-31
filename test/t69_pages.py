@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pages45  # noqa: E402
 import paths  # noqa: E402
+import sync138  # noqa: E402
 import ui39  # noqa: E402
 
 FAILS, N = [], [0]
@@ -195,7 +196,11 @@ autosync.wanted = lambda mw=None: True
 autosync.online = lambda: True
 autosync.busy = lambda mw: busy_now[0]
 aqt.mw = types.SimpleNamespace(state="deckBrowser", _refresh_after_sync=None,
-                               _sync_collection_and_media=lambda after: calls.append("sync"))
+                               _sync_collection_and_media=lambda after: calls.append("sync"),
+                               media_syncer=types.SimpleNamespace(is_syncing=lambda: False),
+                               pm=types.SimpleNamespace(sync_auth=lambda: "AUTH"),
+                               col=types.SimpleNamespace(db=types.SimpleNamespace(scalar=lambda q: 0)))
+sync138.answers(aqt.mw)  # (-138: it is asked first whether there is anything to sync; there is)
 autosync.BUSY_MS = 60
 autosync._sync_now("test")
 QTest.qWait(150)

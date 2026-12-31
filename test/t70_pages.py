@@ -31,6 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pages45  # noqa: E402
 import paths  # noqa: E402
+import sync138  # noqa: E402
 import ui39  # noqa: E402
 
 FAILS, N = [], [0]
@@ -196,7 +197,7 @@ row_css = capsules.style()
 check("capsules' CSS: the card's rules gone (48 px rows, the card's corners and clip)",
       "48px" not in row_css and "clip-path" not in row_css
       and "border-radius: 26px" not in row_css and "border-radius: 16px" in row_css
-      and "height: 32px" in row_css, row_css)
+      and "calc(32px + 2 * var(--kc-tap))" in row_css, row_css)  # (32 px to the eye, since -138 more to a finger)
 check("deck card: no padding under its last row", "padding: 0 0 6px" not in assets.load("decks/decklist.css"))
 
 # ---- the pages in a browser ----------------------------------------------------------------------------------
@@ -509,6 +510,7 @@ mw = types.SimpleNamespace(
     _background_op_count=0, media_syncer=types.SimpleNamespace(is_syncing=lambda: False),
     _refresh_after_sync=lambda: None, _sync_collection_and_media=anki_sync,
     onRefreshTimer=lambda: refreshes.append("decks"))
+sync138.answers(mw)  # (-138: it is asked first whether there is anything to sync; there is)
 real_mw, aqt.mw = aqt.mw, mw
 import aqt.operations  # noqa: E402
 
@@ -540,6 +542,7 @@ def leave():
 def back_after(seconds):
     if autosync._state.left is not None:
         autosync._state.left -= seconds
+        autosync._state.heard -= seconds  # (-138: as long ago for what Anki's engine remembers of AnkiWeb)
     autosync._app_state(Qt.ApplicationState.ApplicationInactive)
     autosync._app_state(Qt.ApplicationState.ApplicationActive)
 
@@ -560,6 +563,7 @@ check("... and it comes then, once", calls == ["anki"] and not autosync._state.a
 # a glance at Control Center as the sync is coming (asked for: the quiet sync failed)
 calls.clear()
 autosync._state.attention = True
+autosync._state.heard -= 600  # (-138: the last sync that worked is some time ago)
 leave()
 back_after(30)
 autosync._app_state(Qt.ApplicationState.ApplicationInactive)

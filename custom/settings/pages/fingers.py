@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ...input import gestures as fingers
+from ...input import padzoom
 
 # the names of ACTIONS that read as sentences in the review's messages, as iOS names a menu's items
 ACTIONS = {**fingers.ACTIONS, "tools": "Tools Menu", "overview": "Deck Overview", "decks": "Deck List"}
@@ -31,8 +32,8 @@ def gestures(page: Any, phone: Any) -> None:
     card = page.section("Gamepad")
     phone.switch(card, "pad_turned", "Controller With A at the Top")
     page.note(
-        "For one held on its side: → on the controller is up then, ← is down. Undo takes back the last change "
-        "anywhere, settings too. General › Gamepad has every button."
+        "With it on, → on the controller is up and ← is down, for one held on its side. "
+        f"{padzoom.told()}Undo takes back the last change anywhere, settings too. General › Gamepad has every button."
     )
     card = page.section("Haptics")
     phone.switch(card, "flip_tick", "When a Card Turns")

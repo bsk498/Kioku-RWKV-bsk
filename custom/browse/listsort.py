@@ -12,6 +12,8 @@ from typing import Any
 from aqt.browser.table import Columns
 from aqt.utils import showInfo, tr
 
+from .browseopen import notes_wanted
+
 MenuRow = tuple[str, Callable[[], Any], bool]  # its text, what it does, whether it is ticked
 
 
@@ -82,10 +84,10 @@ def sorts(browser: Any) -> list[MenuRow]:
 
 
 def modes(browser: Any) -> list[MenuRow]:
-    notes = browser.table.is_notes_mode()
+    notes = notes_wanted(browser)
 
     def to(want: bool) -> None:
-        if browser.table.is_notes_mode() != want:
+        if notes_wanted(browser) != want:
             browser._switch.click()
 
     return [("Show Cards", lambda: to(False), not notes), ("Show Notes", lambda: to(True), notes)]

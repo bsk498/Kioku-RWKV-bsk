@@ -1,7 +1,8 @@
-"""What the charts draw of the review log: its answers by day, by hour, by length and by deck.
+"""What the charts draw of the review log: its answers by day, by week, by hour, by length and by deck.
 
 Each function takes the collection and how many days back, and runs on another thread. An answer's time is
-Anki's own, which stops at 60 seconds or what the deck's options say.
+Anki's own, which stops at 60 seconds or what the deck's options say. The database adds up what is by day and by hour
+(a year is some hundred thousand answers); only the lengths, which need a median, are read one by one.
 """
 
 from __future__ import annotations
@@ -14,7 +15,16 @@ from ..revlog import KIND_SQL, RATED_SQL, REVIEW_LIKE_SQL, answer_kind, first_an
 KINDS = ("new", "lrn", "rev")
 CAP_MS = 60000
 DAY = 86400
+WEEK = 7  # days
+QUARTER_MS = 900000  # every time zone's hours begin at a quarter of an hour of the others'
 REVIEW = 1  # KIND_SQL's
+# an answer's place in KINDS, of a row r (what answer_kind says): one of a card's first row is new, else learning
+KIND_AT_SQL = (
+    f"(case {KIND_SQL} when {REVIEW} then 2 when 0 then "
+    "exists (select 1 from revlog e where e.cid = r.cid and e.id < r.id) else 1 end)"
+)
+ADDED_SQL = f"count(), sum(min(time, {CAP_MS})), sum(ease > 1)"  # of some answers: how many, their ms, those passed
+FEWEST_REVIEWS = 5  # in a day or a week, to say its retention
 FEWEST_IN_HOUR = 20  # answers, and a hundredth of all of them, to say how an hour goes
 FEWEST_OF_CARD = 3  # answers, for a card to be among those that took the most time: one left open counts 60 s
 ENOUGH_REVIEWS = 50  # of a deck, to say its retention
@@ -42,9 +52,10 @@ def _share(part: float, whole: int, fewest: int) -> float | None:
 
 @dataclass
 class Daily:
-    """The answers of each day, the last one today."""
+    """The answers of each day, the last one today. Or of each week, the last one up to today: its minutes are then
+    those of its average day."""
 
-    labels: list[str]
+    labels: list[str]  # of a week its first day
     minutes: dict[str, list[float]]  # by kind
     total_minutes: list[float]
     total_cards: list[int]
@@ -64,31 +75,53 @@ def day_label(cutoff: int, offset: int) -> str:
 
 
 def daily(col, days: int = 30) -> Daily:
-    firsts = first_answers(col, _since(col, days))
     cutoff = col.sched.day_cutoff
-    first_day = cutoff - days * DAY
-    minutes = {k: [0.0] * days for k in KINDS}
-    cards = {k: [0] * days for k in KINDS}
-    passed = [0] * days
-    for rid, cid, kind_sql, ease, ms in _answers(col, days):
-        i = (rid // 1000 - first_day) // DAY
-        if not 0 <= i < days:
-            continue
-        kind = answer_kind(kind_sql, firsts.get(cid) == rid)
-        minutes[kind][i] += ms / 60000.0
-        cards[kind][i] += 1
-        if kind == "rev":
-            passed[i] += ease > 1
-    total_cards = [sum(cards[k][i] for k in KINDS) for i in range(days)]
-    total_minutes = [sum(minutes[k][i] for k in KINDS) for i in range(days)]
+    return _daily(cutoff, _by_day(col, cutoff, days, days))
+
+
+def weekly(col, days: int) -> tuple[Daily, Daily]:
+    """The days of the range, and the range in weeks, from one read. A week is seven days and the last one ends today,
+    so that none is unfinished: as many as come nearest to the range, 13 for 90 days and 52 for 365."""
+    span, cutoff = WEEK * max(1, round(days / WEEK)), col.sched.day_cutoff
+    counted = _by_day(col, cutoff, days, max(days, span))
+    return _daily(cutoff, counted[-days:]), _daily(cutoff, counted[-span:], WEEK)
+
+
+def _by_day(col, cutoff: int, days: int, read: int) -> list:
+    """Of each of the last `read` days, the last one today, by KINDS: what ADDED_SQL says. days: the range
+    that is shown. (An answer in the very millisecond in which that begins has never been part of it.)"""
+    began = cutoff - read * DAY
+    out = [[[0, 0, 0] for _ in KINDS] for _ in range(read)]
+    for i, kind, *added in col.db.all(
+        f"select (id / 1000 - ?) / {DAY}, {KIND_AT_SQL}, {ADDED_SQL} from revlog r "
+        f"where id > ? and id <> ? and {RATED_SQL} and time > 0 group by 1, 2",
+        began,
+        began * 1000,
+        (cutoff - days * DAY) * 1000,
+    ):
+        if 0 <= i < read:  # (not what a clock that was wrong put after today)
+            out[i][kind] = added
+    return out
+
+
+def _daily(cutoff: int, counted: list, each: int = 1) -> Daily:
+    """counted: _by_day's. each: how many days are put together."""
+    begins = range(0, len(counted), each)
+    added = [
+        [[sum(of) for of in zip(*(day[kind] for day in counted[i : i + each]))] for kind in range(len(KINDS))]
+        for i in begins
+    ]
+    minutes = {name: [kinds[k][1] / 60000.0 / each for kinds in added] for k, name in enumerate(KINDS)}
+    totals = [[sum(of) for of in zip(*kinds)] for kinds in added]
+    reviews = [kinds[KINDS.index("rev")] for kinds in added]
     return Daily(
-        labels=[day_label(cutoff, i - days + 1) for i in range(days)],
+        labels=[day_label(cutoff, i - len(counted) + 1) for i in begins],
         minutes=minutes,
-        total_minutes=total_minutes,
-        total_cards=total_cards,
-        sec_per_card=[_share(60 * m, n, 1) for m, n in zip(total_minutes, total_cards)],
-        retention=[_share(p, n, 5) for p, n in zip(passed, cards["rev"])],
-        review_retention=_share(sum(passed), sum(cards["rev"]), 1),
+        total_minutes=[ms / 60000.0 / each for _, ms, _ in totals],
+        total_cards=[answers for answers, _, _ in totals],
+        sec_per_card=[_share(ms / 1000.0, answers, 1) for answers, ms, _ in totals],
+        retention=[_share(passed, answers, FEWEST_REVIEWS) for answers, _, passed in reviews],
+        review_retention=_share(sum(r[2] for r in reviews), sum(r[0] for r in reviews), 1),
     )
 
 
@@ -108,15 +141,21 @@ class ByHour:
 
 
 def by_hour(col, days: int = 90, h24: bool = False) -> ByHour:
+    """By the clock as it was when each answer was given: a quarter of an hour is of one hour in every time zone, and
+    summer time begins and ends with one."""
     answers, reviews, passed = [0] * 24, [0] * 24, [0] * 24
     seconds, review_seconds = [0.0] * 24, [0.0] * 24
-    for rid, _cid, kind_sql, ease, ms in _answers(col, days):
-        h = time.localtime(rid / 1000).tm_hour
-        answers[h] += 1
+    for quarter, review, n, ms, ok in col.db.all(
+        f"select id / {QUARTER_MS}, {KIND_SQL} = {REVIEW}, {ADDED_SQL} from revlog "
+        f"where id > ? and {RATED_SQL} and time > 0 group by 1, 2",
+        _since(col, days),
+    ):
+        h = time.localtime(quarter * QUARTER_MS // 1000).tm_hour
+        answers[h] += n
         seconds[h] += ms / 1000.0
-        if kind_sql == REVIEW:
-            reviews[h] += 1
-            passed[h] += ease > 1
+        if review:
+            reviews[h] += n
+            passed[h] += ok
             review_seconds[h] += ms / 1000.0
     few = max(FEWEST_IN_HOUR, sum(answers) // 100)  # (an hour with a handful of answers says nothing)
     return ByHour(

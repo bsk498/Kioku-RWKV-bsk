@@ -866,8 +866,9 @@ async def web():
                 res[(night, width)]["redrawn"] = redrawn
                 await pg.close()
         ph, wd = res[(False, PORTRAIT[0])], res[(False, 1000)]
-        check("dashboard: every chart's text is 11 px, on a phone and in a wide window (drawn 1 to 1)",
-              all(abs(c["px"] - 11) < 0.4 for r in res.values() for c in r["charts"]), res)
+        # (13 since -138: at Text Size 85 % the page's px are 0.85 points, and 11 of them were 9)
+        check("dashboard: every chart's text is 13 px with the phone's styles, narrow and on its side (drawn 1 to 1)",
+              all(abs(c["px"] - 13) < 0.4 for r in res.values() for c in r["charts"]), res)
         check("... no label over the next or out of its card", not any(c["over"] or c["out"] for r in res.values() for c in r["charts"]), res)
         check("... more of them with more room", wd["charts"][0]["labels"] > ph["charts"][0]["labels"], (ph, wd))
         check("... another width: drawn again, the same: not", wd["redrawn"] and not charts.fit(1000 - 64, True))

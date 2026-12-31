@@ -694,10 +694,15 @@ backups._hold(oldest)
 written, wait_for_it = threading.Event(), mw.backend.await_backup_completion
 
 
+thinning, thinned = threading.Lock(), []
+
+
 def late():  # (a large collection: Anki's backup is still written as the profile opens, and thins the old ones then)
     written.wait(8)
-    if os.path.exists(oldest):
-        os.remove(oldest)
+    with thinning:  # (that one backup thins them once, however many wait for it)
+        if not thinned:
+            thinned.append(True)
+            os.remove(oldest)
     wait_for_it()
 
 

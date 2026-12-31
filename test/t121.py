@@ -233,10 +233,10 @@ finger(port, [(200, 30), (200, 30)])
 settle(600)
 finger(port, [(200, 90), (201, 90)], hold=700)
 settle(100)
-check("a hold adds a card", table.len_selection() == 2, table.len_selection())
+check("a hold takes a card, and that alone", table.len_selection() == 1, table.len_selection())  # (the open one came along until -138)
 finger(port, [(200, 150)] + [(200 + i, 150 + 2 * i) for i in range(12)], hold=700)
 rest()
-check("... also when the finger moves on after it", table.len_selection() == 3, table.len_selection())
+check("... another one adds its own, also when the finger moves on after it", table.len_selection() == 2, table.len_selection())
 shown = []
 keep, menus.show = menus.show, lambda _p, items, *a, **k: shown.append(items)
 finger(line.names, [(60, 12), (60, 12)], hold=600)
@@ -431,7 +431,7 @@ check("⋯: Select All comes first", top[0] is b.form.actionSelectAll and top[1]
 check("... and is in Edit as before", b.form.actionSelectAll in b.form.menuEdit.actions())
 top[0].trigger()
 settle()
-check("... it chooses all", table.len_selection() == 60 and "60 selected" in line.text.text(), line.text.text())
+check("... it chooses all", table.len_selection() == 60 and view._kc_choosing.bar.count.text() == "60 Selected", line.text.text())  # (-138: said there)
 
 # --- the menus -----------------------------------------------------------------------------------------------------------------------------------------
 app = QApplication.instance()

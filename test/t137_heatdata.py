@@ -6,6 +6,7 @@ Remaining Time give.
 """
 
 import collections
+import dataclasses
 import datetime
 import importlib
 import json
@@ -271,7 +272,7 @@ class Meanwhile(dict):
 
 
 held = dict(store.kept)
-store.kept = {k: heatdata.Kept(Meanwhile(v.days), v.n, v.hi, v.cards) for k, v in held.items()}
+store.kept = {k: dataclasses.replace(v, days=Meanwhile(v.days)) for k, v in held.items()}
 store.changed = True
 try:
     store.save()

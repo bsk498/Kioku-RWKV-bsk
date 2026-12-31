@@ -60,6 +60,7 @@ POINTS = {
             Inside("class Actions", "self.deck_id: str | None = None"),
             Inside("class Gamepads", "self.actions = Actions()"),
         ),
+        "controller: its mark round a long deck name": ("tr.kioku-pad a.deck { outline: 3px solid ",),
         "controller: A and B outside a review": ('"select": ["A"],\n        "back": ["B", "View"],',),
         "controller: ↑ and ↓ scroll a card": ('"scroll-up": ["Up"],\n        "scroll-down": ["Down"],',),
         "controller: first presses in the log": (
@@ -78,6 +79,19 @@ POINTS = {
             "def instance(",
             "def load_settings(",
             "def save_settings(",
+        ),
+        "controller: the D-pad zooms": (
+            "class Action:",
+            "ACTIONS: list[Action] = [",
+            "ACTION_BY_ID = {",
+            "REPEATING = {",
+            "STICK_THRESHOLD = ",
+            "META_KEY = ",
+            "def overlaps(",
+            "def action_label(",
+            Inside("class Settings", "def remove("),
+            Inside("class Gamepads", "def _down("),
+            Inside("class Gamepads", "def connected("),
         ),
         "controller: scrolling right after the answers in Controls…": (
             Inside("class ControlsDialog(", "def actions_in("),
@@ -309,6 +323,26 @@ POINTS = {
             "self.table.select_single_card(card.id)",
             "self._closeEventHasCleanedUp = False",
             "self._lastSearchTxt = search",
+            "    def on_all_or_selected_rows_changed(self)",
+            "    def on_current_row_changed(self)",
+            "    def onNote(self)",
+            "self._switch = ",
+            "self.table.toggle_state(checked, self._lastSearchTxt)",
+        ),
+        "choosing cards in Browse": (
+            "self.current_card = self.table.get_current_card()",
+            "    def suspend_selected_cards(self, checked: bool)",
+            "    def toggle_mark_of_selected_notes(self, checked: bool)",
+            "    def set_flag_of_selected_cards(self, flag: int)",
+            "self.form.actionToggle_Suspend.setEnabled(has_selection)",
+            "self.form.menuFlag.setEnabled(has_selection)",
+        ),
+        "Undo in Browse's messages": (
+            " suspend_cards(parent=self, card_ids=cids)",
+            " unsuspend_cards(parent=self.mw, card_ids=cids)",
+            " bury_cards(parent=self, card_ids=cids)",
+            " unbury_cards(parent=self.mw, card_ids=cids)",
+            " remove_notes(parent=self, note_ids=nids)",
         ),
         "Browse as a list": ("    def updateTitle(self)",),
         "Fast Sidebar in Browse": (
@@ -404,7 +438,15 @@ POINTS = {
         "Browse opens before its cards are found": (
             "context.ids = self._state.find_items(",
             "self.columns[self._state.sort_column]",
+            "if context.order is True:",
+            "if context.ids is None:",
+            "context.addon_metadata = {}",
+            "gui_hooks.browser_will_search(context)",
+            "self._state = self._state.toggle_state()",
+            "    def search(self, context: SearchContext)",
+            "    def toggle_state(self, context: SearchContext)",
         ),
+        "choosing cards in Browse": ("self._items = context.ids",),
         "columns in Browse": (
             "    def _fetch_row_from_backend(self, item",
             "self._fetch_row_from_backend(item)",
@@ -419,6 +461,8 @@ POINTS = {
         "Browse opens before its cards are found": (
             Inside("class CardState(ItemState)", "def find_items("),
             Inside("class NoteState(ItemState)", "def find_items("),
+            Inside("class CardState(ItemState)", "self._active_columns = "),
+            Inside("class NoteState(ItemState)", "self._active_columns = "),
         ),
         "columns in Browse": (
             "def column_label(",
@@ -435,7 +479,20 @@ POINTS = {
             "def len_selection(",
             "def get_selected_card_ids(",
         ),
-        "Browse opens before its cards are found": ("    def search(self, txt: str)",),
+        "Browse opens before its cards are found": (
+            "    def search(self, txt: str)",
+            "    def toggle_state(self, is_notes_mode: bool, last_search: str)",
+            "    def select_single_card(",
+            "    def select_all(self)",
+            "    def invert_selection(self)",
+            "    def clear_selection(self)",
+            "self._state = self._model.toggle_state(",
+        ),
+        "choosing cards in Browse": (
+            "    def _qualify_selected_rows(self, rows",
+            "rows = self._qualify_selected_rows(rows, current)",
+            "return self._len_selection",
+        ),
         "columns in Browse": (
             "def _on_column_toggled(",
             "def _save_selection(",
@@ -563,6 +620,11 @@ POINTS = {
             "def _refresh_after_sync(",
             "_background_op_count = ",
         ),
+        "the sync at the start asks first": (
+            "    def maybe_auto_sync_on_open_close(\n        self,\n        after_sync: Callable[[bool], None],",
+            "        gui_hooks.profile_did_open()\n\n        self.maybe_auto_sync_on_open_close(",
+            "after_sync(False)",
+        ),
         "Undo: what Anki is still saving": (
             "gui_hooks.backend_will_block()",
             "gui_hooks.backend_did_block()",
@@ -599,6 +661,13 @@ POINTS = {
         "no dimming behind the progress window": ("    def fade_out_webview(self)",),
         "leaving a review": ("def _reviewCleanup(",),
         "opening on the last deck": ("def moveToState(",),
+        "the opening screen: the profile chooser": (
+            Inside("def showProfileManager(", 'self.moveToState("profileManager")'),
+        ),
+        "a sync over a review that has just opened: its deck, then its card": (
+            "gui_hooks.sync_did_finish()",
+            "def finish_sync() -> None:\n                after_sync()\n",
+        ),
         "decks and add-ons from the share sheet": ("def onAppMsg(",),
         "a held card's menu, Edit Previous Card": ("def onEditCurrent(",),
         "Fast Deck Pages": ("def _selectedDeck(self)",),
@@ -637,10 +706,16 @@ POINTS = {
     "app_packages/aqt/operations/__init__.py": {
         "untouched notes not saved": ("aqt.gui_hooks.operation_did_execute(changes, initiator)",),
         "Fast Sidebar in Browse": (Inside("class CollectionOp(", "        self._op = op"),),
+        "Undo in Browse's messages": (Inside("class CollectionOp(", "self._success(result)"),),
     },
     "app_packages/aqt/operations/deck.py": {
         "dragging a deck": ("def reparent_decks(",),
         "Fast Sidebar in Browse": ("def set_deck_collapsed(",),
+    },
+    "app_packages/aqt/operations/note.py": {
+        "Undo in Browse's messages": (  # (all that Delete does at its end, which the kit's message is in place of)
+            Inside("def remove_notes(", ").success(lambda out: tooltip(tr.browsing_cards_deleted(count=out.count)))"),
+        ),
     },
     "app_packages/aqt/operations/scheduling.py": {
         "rounded cards: Reposition, Reset": ("dialog = QDialog(parent)",),
@@ -685,6 +760,10 @@ POINTS = {
     },
     "app_packages/aqt/profiles.py": {
         "Text Size, and the opening screen": ("def setupMeta(",),
+        "a sync nobody tapped: whether there is anything to sync": (
+            Inside("def sync_auth(self)", "io_timeout_secs="),
+            "def set_current_sync_url(self, url: str | None)",
+        ),
         "the kit's settings stored at once": (
             "update profiles set data = ? where name = ? collate nocase",
             "def _pickle(self, obj",
@@ -705,6 +784,7 @@ POINTS = {
         "the sync's box after the opening screen": (
             "def _showWin(self)",
             "self._levels",
+            "        parent: QWidget | None = None,\n        immediate: bool = False,\n        title: str",
         ),
         "capsule messages": (Inside("class ProgressManager:", "def timer("),),
         "answers saved without a window made first, no dimming behind the progress window": (
@@ -721,6 +801,7 @@ POINTS = {
             "class ReviewerBottomBar",
         ),
         "answer bar timer": ("def _showAnswerButton(",),
+        "a sync over a review that has just opened: its card": ("def refresh_if_needed(self) -> None:",),
         "answer bar settings on each answer": ("def _showEaseButtons(",),
         "due counts in the top bar": (
             "def _remaining(self) -> str:",
@@ -732,6 +813,10 @@ POINTS = {
         ),
         "card text size (Aa)": ('<div id="qa"',),
         "text size in the ⋯ menu": ("reviewer_will_show_context_menu",),
+        "a pinched card keeps its size where it is only drawn again": (
+            'return f"{kind}:{self._qa_update_id}:{self.card.id}"',
+            'f"_showQuestion({json.dumps(q)}, {json.dumps(a)}, "',
+        ),
         "review gestures": ("def _linkHandler(",),
         "Tools overlay": (
             "def _contextMenu(",
@@ -867,7 +952,19 @@ POINTS = {
     "app_packages/aqt/studydeck.py": {
         "iOS look for Anki's Study Deck window": ("class StudyDeck(",),
     },
+    "app_packages/aqt/mediasync.py": {
+        "a sync nobody tapped: the media sync, quietly": (
+            "def start(self, is_periodic_sync: bool = False)",
+            "def is_syncing(self)",
+        ),
+    },
     "app_packages/aqt/sync.py": {
+        "a message of AnkiWeb's that the sync on leaving got": ("if out.server_message:",),
+        "a sync nobody tapped: no warning without a connection": (
+            "def handle_sync_error(mw: aqt.main.AnkiQt, err: Exception)",
+            Inside("def sync_collection(", "handle_sync_error(mw, err)"),
+            Inside("def _run_full_sync(", "gui_hooks.collection_will_temporarily_close(col)"),
+        ),
         "rounded cards: the AnkiWeb sign-in": ("diag = QDialog(mw)",),
     },
     "app_packages/aqt/taskman.py": {
@@ -923,6 +1020,7 @@ POINTS = {
             "_tooltipLabel: ",
         ),
         "the iPhone's own text prompt": (Inside("class GetTextDialog(", "self.l = edit"),),
+        "a sync over a review that has just opened: no window over it": ("def current_window()",),
     },
     "app_packages/aqt/webview.py": {
         "two pages soon after each other: which one is ready": ('pycmd("domDone");',),
@@ -1008,6 +1106,15 @@ POINTS = {
             "self.verticalLayout = ",
             "self.verticalLayout_2 = ",
             "self.verticalLayout_3 = ",
+        ),
+        "choosing cards in Browse": (
+            "self.actionSelectAll = ",
+            "self.actionChange_Deck = ",
+            "self.actionAdd_Tags = ",
+            "self.actionRemove_Tags = ",
+            "self.action_set_due_date = ",
+            "self.actionToggle_Mark = ",
+            "self.actionDelete = ",
         ),
     },
     "app_packages/_aqt/forms/clayout_top_qt6.py": {
@@ -1132,12 +1239,16 @@ POINTS = {
         "the kit's reviewer_will_end hook": ("reviewer_will_end = _ReviewerWillEnd",),
         "the kit's operation_did_execute hook": ("operation_did_execute = _OperationDidExecute",),
         "the kit's collection_did_load hook": ("collection_did_load = _CollectionDidLoad",),
+        "the kit's collection_will_temporarily_close hook": (
+            "collection_will_temporarily_close = _CollectionWillTemporarilyClose",
+        ),
         "the kit's editor_did_load_note hook": ("editor_did_load_note = _EditorDidLoadNote",),
         "the kit's editor_will_load_note hook": ("editor_will_load_note = _EditorWillLoadNote",),
         "the kit's editor_will_use_font_for_field hook": (
             "editor_will_use_font_for_field = _EditorWillUseFontForField",
         ),
         "the kit's browser_did_change_row hook": ("browser_did_change_row = _BrowserDidChangeRow",),
+        "the kit's browser_did_search hook": ("browser_did_search = _BrowserDidSearch",),
     },
     "app_packages/anki/cards.py": {
         "Show Answer without the engine": ("def autoplay(self) -> bool:",),
@@ -1147,6 +1258,7 @@ POINTS = {
             "def sync_collection(",
             "def abort_sync(",
         ),
+        "a sync nobody tapped: whether there is anything to sync": ("def sync_status(self, auth: SyncAuth)",),
         "backups in Settings: how the last one went": ("def create_backup(", "def get_preferences("),
         "untouched notes not saved": ("def op_made_changes(self, changes: OpChanges)",),
         "columns in Browse": ("self._backend.set_active_browser_columns(columns)",),
@@ -1154,8 +1266,18 @@ POINTS = {
     "app_packages/anki/dbproxy.py": {
         "the heat map; slow reads named": ("def _query(", "first_row_only: bool = False", "def executemany("),
     },
+    "app_packages/anki/errors.py": {
+        "a sync nobody tapped: no warning without a connection": ("class NetworkError(BackendError)",),
+    },
     "app_packages/anki/hooks_gen.py": {
         "untouched notes not saved": ("note_will_flush = _NoteWillFlushHook()",),
+    },
+    "app_packages/anki/httpclient.py": {
+        "a sync nobody tapped: whether AnkiWeb answers at all": (
+            Inside("class HttpClient(", "    timeout = "),
+            Inside("class HttpClient(", "def __exit__("),
+            Inside("class HttpClient(", "def get(self, url: str, "),
+        ),
     },
     "app_packages/anki/notes.py": {
         "untouched notes not saved": (

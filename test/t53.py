@@ -417,8 +417,9 @@ for night in (False, True):
         ("last", "() => document.body.lastElementChild.className", 0),
         ("below", "() => document.getElementById('fake-addon').getBoundingClientRect().bottom <="
                   " document.querySelector('.kc-actions').getBoundingClientRect().top", 0),
-        ("size", "() => { const r = document.querySelector('.kc-actions a').getBoundingClientRect();"
-                 " return [Math.round(r.width), Math.round(r.height)]; }", 0),
+        # (its ::before is what shows, the link itself takes taps over and under that: -138)
+        ("size", "() => { const a = document.querySelector('.kc-actions a'), r = a.getBoundingClientRect();"
+                 " return [Math.round(r.width), Math.round(r.height - 2 * parseFloat(getComputedStyle(a, '::before').top))]; }", 0),
         ("one_row", "() => new Set([...document.querySelectorAll('.kc-actions a')]"
                     ".map(a => Math.round(a.getBoundingClientRect().top))).size", 0),
         ("late", "() => { const d = document.createElement('div'); d.id = 'late'; d.textContent = 'later';"

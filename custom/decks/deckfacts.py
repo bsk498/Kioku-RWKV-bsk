@@ -41,6 +41,7 @@ class Facts:
         None  # the one just tapped in the list, read as it was made the current one; when
     )
     html: dict[str, str] = field(default_factory=dict)  # descriptions in Markdown -> as HTML
+    buried: set[int] = field(default_factory=set)  # decks that had buried cards, as last read: with an Unbury button
 
     def forget(self) -> None:
         vars(self).update(vars(Facts()))

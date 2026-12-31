@@ -1,5 +1,5 @@
 """Remaining Time's dashboard on ui39's phone: its real window, its page in Chromium, beside a real collection (stock
-Anki's engine) with a made-up log. For t135_insight.py and for pictures:
+Anki's engine) with a made-up log. For t135_insight.py, t138_timepage.py and for pictures:
 
     python3 board135.py OUT [light|dark] [NAME ...]     (names: see PICTURES at the end)
 
@@ -17,6 +17,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import types
 from concurrent.futures import Future
 
@@ -204,19 +205,98 @@ class Board:
                     card, rng.uniform(0.6, 29), rng.randrange(9000, 42000), rng.choice((1, 3, 3)), rng.choice((1, 1, 2))
                 )
 
+    def year(self, days: int = 400, a_day: int = 60, off: tuple = ()) -> list:
+        """An answer log of so many days, written at once: days off now and then and those of `off`, more study in some
+        weeks than in others, answers that get faster and better. Its rows. (The day ends in some hours: this Anki's own
+        ends in 1970.)"""
+        rng, rows, seen, at, end = self.rng, [], set(), 0, int(time.time()) // 3600 * 3600 + 6 * 3600
+        type(self.col.sched).day_cutoff = property(lambda _s: end)
+        cards = [c for deck, _, _ in decks_of(SUBJECTS) for c in self.cards(deck, 20)]
+        for ago in range(days - 1, -1, -1):
+            if ago in off or (ago and rng.random() < 0.08):
+                continue
+            n = round(a_day * rng.uniform(0.6, 1.4) * (1.6 if ago // 30 % 4 == 1 else 1))
+            at = max(at + 1, (end - (ago + 1) * DAY + 3600) * 1000)
+            for i in range(n):
+                card, passed = rng.choice(cards), rng.random() < 0.94 - ago / 4000
+                kind = 0 if card not in seen else rng.choice((1, 1, 1, 3, 3, 2))
+                seen.add(card)
+                ms = min(60000, int(1000 * rng.lognormvariate(2 + ago / 900, 0.5)))
+                at += ms + (rng.randrange(1, 4) * 3600000 if i % (n // 3 + 1) == n // 3 else 600)
+                rows.append((at, card, -1, rng.choice((2, 3, 3, 4)) if passed else 1, 10, 9, 2500, ms, kind))
+        self.col.db.executemany("insert into revlog values (?,?,?,?,?,?,?,?,?)", rows)
+        return rows
+
+    def _used(self, rows: list):
+        """What someone's phone has besides the log of year(): a session, predictions, a time model, past sessions."""
+        rng, now = self.rng, time.time()
+        names = ("session", "predictions", "timefit", "revlog", "training")
+        of = {n: importlib.import_module(f"rt_rwkv.{n}") for n in names}
+        sitting = of["session"].Session(start=now - 3600, deck="Geography::Capitals")
+        at = sitting.start
+        for i in range(260):
+            at, r = at + rng.uniform(5, 13), min(0.99, rng.betavariate(8, 1.1))
+            passed, kind = rng.random() < r, rng.choice(("rev",) * 8 + ("lrn", "new"))
+            sitting.answers.append(
+                of["session"].Answer(
+                    cid=i, kind=kind, ease=3 if passed else 1, at=at, active=rng.lognormvariate(2, 0.5),
+                    p=r if kind == "rev" else None, p_pred=r, taken=8.0,
+                )
+            )
+            remaining = 5000 - 14 * i + rng.uniform(-60, 60)
+            sitting.trajectory.append(of["session"].Point(at - sitting.start, remaining, i + 1))
+            sitting.stages.append(
+                {"save": rng.gauss(120, 20), "show": rng.gauss(170, 20), "addon": 6.0, "paint": rng.gauss(260, 30)}
+            )
+        sitting.last_answer_at = at
+
+        def prediction(row) -> list:
+            r = min(0.995, max(0.05, rng.betavariate(6, 1.1)))
+            kind = "rev" if row[8] in (1, 3) else "lrn"
+            return [row[0] // 1000, r, rng.random() < r, kind, rng.lognormvariate(5.6, 0.4), 1 - r, r * 0.9 + 0.09, r]
+
+        of["predictions"]._write([prediction(r) for r in rows[-9000:]])
+        model = of["timefit"].train_from_revlog(*of["revlog"].newest_answers(self.col, 60000))
+        model.meta.update(in_log=len(rows), trained_at=now - 7200)
+        blocks = [[rows[0]]]
+        for row in rows[1:]:
+            if row[0] - blocks[-1][-1][0] > 600000:
+                blocks.append([])
+            blocks[-1].append(row)
+        decks = [d for d, _, _ in decks_of(SUBJECTS)]
+        past = [
+            {
+                "start": b[0][0] / 1000 - 9, "end": b[-1][0] / 1000 + 2, "n": len(b), "deck": rng.choice(decks),
+                "finished": rng.random() < 0.5, "projected_total": (b[-1][0] - b[0][0]) / 1000 * rng.uniform(0.85, 1.2),
+            }
+            for b in blocks[-60:]
+        ]
+        importlib.import_module("rt_rwkv.dashboard.replay_part").load_history = lambda *_a, **_k: past
+        est = types.SimpleNamespace(
+            model=model,
+            trainer=types.SimpleNamespace(busy=False, model=model, retrain=lambda *_a, **_k: None),
+            predictor=types.SimpleNamespace(fit=object()),
+            snapshot=lambda **_k: {"remaining": 3300, "method": "model", "avgp": 0.87},
+            replay=of["training"].SessionReplay(self.mw),
+        )
+        return sitting, est
+
     # the window
 
-    def open(self, tab: str = "speed"):
+    def open(self, tab: str = "speed", rows: list | None = None):
+        """rows: of year(), for every tab to have something."""
         import aqt.webview
 
         window = importlib.import_module("rt_rwkv.dashboard.window")
         parts = importlib.import_module("rt_rwkv.session")
         aqt.webview.AnkiWebView = Page
         sitting = parts.Session()
-        tracker = types.SimpleNamespace(session=sitting, pending_predictions=[], ensure=lambda: sitting, recording=True)
         est = types.SimpleNamespace(
             model=None, trainer=types.SimpleNamespace(busy=False, model=None), snapshot=lambda **_k: None
         )
+        if rows:
+            sitting, est = self._used(rows)
+        tracker = types.SimpleNamespace(session=sitting, pending_predictions=[], ensure=lambda: sitting, recording=True)
         self.dash = window.Dashboard(self.mw, tracker, est, lambda _changed=None: None)
         self.dash.settings_elsewhere = lambda: TOUCH
         self.dash.show(tab)

@@ -7,7 +7,7 @@ The list is where the thumb is. The keyboard comes up over it, and not over the 
 - Anki knows the two by their places in a splitter. It hides the second one, the card, while more than one is chosen,
   and saves their heights by their places. `Parts` answers for them as if the list still came first.
 - Hidden, the card would give its room to the list. From the bottom that pulls the rows up from under the finger that
-  chooses them: the room stays, and says how many are chosen.
+  chooses them: the room stays, for what can be done with them (choosing.py).
 - Held sideways (Anki has the two beside each other), and on an iPad, everything is as Anki has it.
 """
 
@@ -18,7 +18,8 @@ from typing import Any
 from ..config import on
 from ..core import guard, later, patch
 from ..core.state import is_night
-from .browseopen import waits
+from .browseopen import counts, waits
+from .choosing import chooses, placed
 from .shape import PHONE
 
 SHARE = 46  # of a hundred: the card's, until the bar between the two has been moved
@@ -84,12 +85,16 @@ class Parts:
 
     def say(self, b: Any) -> None:
         """How many are chosen, in the card's place when it isn't one."""
-        chosen, kind = b.table.len_selection(), "note" if b.table.is_notes_mode() else "card"
+        if chooses(b):  # (said over the buttons)
+            self.said.hide()
+            return
+        there, chosen, notes = counts(b)
+        kind = "note" if notes else "card"
         if chosen == 1:
             text = ""
         elif chosen:
             text = f"{chosen:,} {kind}s selected"
-        elif b.table.len():
+        elif there:
             text = f"Tap a {kind} to see it here."
         else:
             text = "" if waits(b) else "No Results"
@@ -132,6 +137,7 @@ def place(b: Any) -> None:
     else:
         _list_first(b)
         form.verticalLayoutWidget.setVisible(one)
+    placed(b)
     # (a double tap on the bar between them makes them alike: the bar is another one now)
     alike = split.findChild(QSplitterHandleEventFilter)
     if alike is not None:

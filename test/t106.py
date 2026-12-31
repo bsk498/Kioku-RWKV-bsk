@@ -149,7 +149,10 @@ bar.setValue(0)
 finger(table, [100, 100])
 finger(table, [140, 140], first=listtaps.LONG_PRESS_MS + 250)
 rows = {i.row() for i in table.selectionModel().selectedIndexes()}
-check("the cards: a hold still adds a row", len(rows) == 2, rows)
+check("the cards: a hold takes a row, and that alone", len(rows) == 1, rows)  # (the open one came along until -138)
+finger(table, [100, 100], first=listtaps.LONG_PRESS_MS + 250)
+rows = {i.row() for i in table.selectionModel().selectedIndexes()}
+check("... and another one adds its own", len(rows) == 2, rows)
 kit.config.save({"long_press_select": False})
 finger(table, [180, 180], first=listtaps.LONG_PRESS_MS + 250)
 QTest.qWait(30)

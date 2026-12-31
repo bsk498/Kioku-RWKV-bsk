@@ -138,9 +138,11 @@ def deck_list_page(env: ui39.Env, current: str = "Animal Biology Lectures::Cardi
 
 
 def overview_page(env: ui39.Env, deck: str = "Animal Biology Lectures::Cardiology",
-                  counts: tuple = (12, 3, 148)) -> str:
-    """Anki's overview for a deck (the fork's markup, built here without the scheduler)."""
-    from aqt.overview import Overview
+                  counts: tuple = (12, 3, 148), told: bool = False) -> str:
+    """Anki's overview for a deck (the fork's markup, built here without the scheduler). told: with what Anki's hook
+    puts under it, as on the phone (the heat map, what an add-on has to say)."""
+    from aqt import gui_hooks
+    from aqt.overview import Overview, OverviewContent
     from aqt.webview import AnkiWebView
     from kioku import webscripts
 
@@ -164,7 +166,10 @@ def overview_page(env: ui39.Env, deck: str = "Animal Biology Lectures::Cardiolog
     ov = Overview.__new__(Overview)
     ov.mw = env.mw
     web = Capture()
-    body = Overview._body % dict(deck=deck, shareLink="", desc="<p>", table=table)
+    content = OverviewContent(deck=deck, deck_id=env.mw.col.decks.get_current_id(), shareLink="", desc="<p>", table=table)
+    if told:
+        gui_hooks.overview_will_render_content(ov, content)
+    body = Overview._body % content.__dict__
     AnkiWebView.stdHtml(web, body, css=["css/overview.css"], js=["js/vendor/jquery.min.js"], context=ov)
     return webscripts.with_viewport(web.html)
 

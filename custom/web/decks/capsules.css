@@ -1,9 +1,18 @@
-/* The row of small capsules at a page's end (capsules.py). */
-.kc-actions.kc-small { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: calc(100% - 32px);
-  max-width: 760px; margin: 26px auto 18px; box-sizing: border-box; }
-.kc-actions.kc-small a { display: flex; align-items: center; height: 32px; padding: 0 14px; border-radius: 16px;
+/* The row of small capsules at a page's end, or under Study Now (capsules.py). Each shows 32 px high and takes taps on --kc-tap more
+   over and under it: 52 px, 44 points at the usual text size. */
+.kc-actions.kc-small { --kc-tap: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; width: calc(100% - 32px);
+  max-width: 760px; margin: calc(26px - var(--kc-tap)) auto calc(18px - var(--kc-tap)); box-sizing: border-box; }
+.kc-actions.kc-small a { position: relative; isolation: isolate; box-sizing: border-box; display: flex; align-items: center;
+  height: calc(32px + 2 * var(--kc-tap)); padding: 0 14px;
   font-size: 15px; font-weight: 500; color: var(--kc-act, var(--kc-accent)) !important; text-decoration: none !important;
-  -webkit-tap-highlight-color: transparent; background: var(--kc-act-on, rgba(0, 136, 255, .12)) !important; }
-.kc-actions.kc-small a:active { background: rgba(0, 136, 255, .24) !important; }
-.night-mode .kc-actions.kc-small a { background: rgba(0, 145, 255, .2) !important; }
-.night-mode .kc-actions.kc-small a:active { background: rgba(0, 145, 255, .34) !important; }
+  -webkit-tap-highlight-color: transparent; }
+.kc-actions.kc-small a::before { content: ""; position: absolute; z-index: -1; inset: var(--kc-tap) 0; border-radius: 16px;
+  background: var(--kc-act-on, rgba(0, 136, 255, .12)); }
+.kc-actions.kc-small a:active::before { background: rgba(0, 136, 255, .24); }
+.night-mode .kc-actions.kc-small a::before { background: rgba(0, 145, 255, .2); }
+.night-mode .kc-actions.kc-small a:active::before { background: rgba(0, 145, 255, .34); }
+/* (Unbury is the fourth: still in one line on an upright phone) */
+.kc-actions.kc-small:has(a:nth-child(4)) { column-gap: 6px; }
+.kc-actions.kc-small:has(a:nth-child(4)) a { padding: 0 12px; }
+/* (larger text: a point is less than a px here, and they stand in two lines) */
+@media (max-width: 340px) { .kc-actions.kc-small { --kc-tap: 4px; } }

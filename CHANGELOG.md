@@ -3,6 +3,56 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -138 (2026-12-31)
+
+### Added
+
+- **Text size on a game controller:** while you study, the two D-pad directions that don't scroll make the card's text and pictures
+  larger and smaller: right and left as you hold the controller, or up and down where left and right scroll. Held down it goes on,
+  and a short message says the size. It is the same setting as in the ⋯ menu, so it stays from card to card. General › Gamepad ›
+  Controls… can change the buttons. A job that was on one of them and has no other button moves to the first free one of L2, R2, L3
+  and R3.
+- **Choosing cards in Browse:** hold one card, then tap the others to add them or take them away, until Done. Select All, the number
+  chosen, and buttons for Suspend, Flag, Change Deck, Add Tags, Remove Tags, Set Due Date, Mark and Delete Notes stand where the
+  editor is otherwise. Each is Anki's own action, so Undo works as before. Delete Notes asks first if it would also take cards you
+  didn't choose, or more than 20 notes. It works in Cards and in Notes, on its side, on an iPad, and with a keyboard or a controller.
+- **Undo** in the message after cards or notes are suspended, buried or deleted, in a review and in Browse. It takes back exactly
+  that, also when the review ends with that card.
+- **Remaining Time:** a finger that slides along a chart reads the value under it. Scrolling and a plain tap work as before.
+
+### Changed
+
+- **A deck's page** fits on one screen: To Review, Learning and New side by side as in the Today card, then Study Now, the time to
+  finish, and Options, Custom Study and Description. The heat map comes last.
+- **Deck list:** a name too long for its line takes two lines, in rows as high as before. Compact rows keep one line. The fold arrow
+  answers over its whole row's height and out to the card's edge.
+- **Remaining Time over the answer buttons** stands in columns where they fit, so that a number that changes doesn't move its
+  neighbors there. The names are larger and easier to read on every bar color. They are no longer in capitals wherever the box is,
+  also on its side, floating or stacked.
+- **Remaining Time's dashboard:** 90 and 365 days are shown as weeks, each as an average per day; 30 days stay days, and Goal Met
+  still counts days. Text is larger on every tab, the small buttons are easier to hit, and Days and Hours are added up in less time,
+  with the same figures.
+- **Sync:** at the start and on coming back, Kioku first asks in the background whether there is anything to sync. The sync window
+  only appears if there is. When iOS has no connection there is no window and no warning, and the sync is made up for later. If you
+  have just opened a review and answered nothing yet, the sync still comes first when AnkiWeb has something new, so you don't get
+  cards you have already done on another device.
+- **Speed:** the opening screen leaves as soon as the pages have drawn, about 0.4 seconds sooner. The code that a start needs is loaded
+  from one file, which makes the app 17 MB larger and its download 6.6 MB. The heat map reads only new reviews.
+- With a new text size, the line in the middle of the card stays where it is.
+- With several cards chosen in Browse, Suspend and Mark, as buttons and in the ⋯ menu, and the Flag button go by all of them and not
+  by the last one tapped.
+
+### Fixed
+
+- Browse stood still during a search, a sort or a change between Cards and Notes, up to about a second with a big collection.
+- A card that was pinched larger left the next one zoomed, and swiping to grade stopped working.
+- On a slow connection, the sync at the start could end in an error box.
+- Late in the day the heat map could take tomorrow for today until the first figures were read.
+- In larger text, Remaining Time's tables scrolled sideways and the first tab's name was cut.
+- The heat map could stay one review off after an undo when a review had been synced from a device whose clock is ahead, and when
+  cards were swapped between two decks.
+- A second finger on the screen stopped the one that slides along the heat map's days.
+
 ## -137 (2026-12-31)
 
 ### Added

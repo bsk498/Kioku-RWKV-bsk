@@ -23,6 +23,7 @@ FEATURES = (
     "core.guard",
     "core.lookups",  # (these two before anything of the kit's or Kioku's makes a web view)
     "core.loads",
+    "core.onefile",
     "core.madeonce",
     "ui.textsize",  # (first: its AnkiApp and setupMeta wrappers the innermost of the kit's)
     "system.opening",
@@ -37,6 +38,7 @@ FEATURES = (
     "core.fastpb",
     "input.touch",
     "input.statustap",
+    "input.padzoom",  # (before padturn: its directions are as the controller is held)
     "input.padturn",  # (before padinput, which is told the controller's own names)
     "input.padinput",
     "input.padbindings",
@@ -111,10 +113,12 @@ FEATURES = (
     "review.editlast",
     "review.together",  # (after all that wrap the bar's two drawing functions)
     "system.autosync",
+    "system.startsync",
     "input.gestures",
     "input.haptics",
     "review.swipegrade",
     "review.cardhold",
+    "review.cardzoom",
     "system.lastdeck",
     "system.openin",
     "decks.sidebar",
@@ -144,6 +148,8 @@ FEATURES = (
     "browse.nokeyboard",
     "browse.browsetree",  # (after browseside)
     "browse.browseopen",  # (after nokeyboard: both go around setupSearch)
+    "browse.choosing",  # (after browseopen: it is there before the first search)
+    "browse.donemessage",
     "browse.sidewidth",  # (after browsetree)
     "browse.cardontop",
     "browse.editorahead",
@@ -193,6 +199,7 @@ def before_anki(documents: str) -> None:
     """Before anything of Anki is imported: is the kit on, and how are Anki, RWKV's engine and protobuf loaded? One that
     fails doesn't keep the others from running."""
     for name, step in (
+        ("core.onefile", lambda onefile: _why_off(documents) or onefile.begin()),  # (first: the others come out of it)
         ("core.madeonce", lambda madeonce: _why_off(documents) or madeonce.begin(_caches())),
         ("core.later", lambda later: _why_off(documents) or later.begin()),
         ("rwkv.rwkvcores", lambda rwkvcores: rwkvcores.choose(documents)),

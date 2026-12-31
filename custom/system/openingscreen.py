@@ -3,9 +3,9 @@
 iOS's plain background as on Kioku's launch screen, so nothing jumps; the Home Screen icon's picture (Kioku's own is
 drawn: its PNG is Apple's CgBI, which Qt can't read), the name, and three dots that pulse while it shows.
 
-It goes once the first screen's pages have said they are done, and it never keeps the app from being used: any window
-that asks something (the profile chooser, a sync's question, an error) ends it at once, and LIMIT_MS does whatever
-happens.
+It goes once the first screen's pages have said they are done and have drawn, and it never keeps the app from being
+used: any window that asks something (the profile chooser, a sync's question, an error) ends it at once, and LIMIT_MS
+does whatever happens.
 """
 
 from __future__ import annotations
@@ -35,17 +35,19 @@ from aqt.qt import (
 )
 
 from ..core import guard
+from ..core.state import reduce_motion
 
 logger = logging.getLogger(__name__)
 
 LIMIT_MS = 8000
 MIN_MS = 700  # so that it isn't a flash
-SETTLE_MS = 300  # after the first screen's pages say they are done, for the bars to fit and draw
+SETTLE_MS = 300  # after the first screen's pages say they are done, at most, for them and the bars to draw
 PAGES_MS = 2500  # after the first screen's state, whether or not the pages said so
 CHECK_MS = 120  # looks for other windows, and keeps itself in front, this often
 PAGES_CHECK_MS = 25  # ... and from the first screen's state on, whether its pages are done
-FADE_MS = 300  # into the deck list
+FADE_MS = 150  # into the deck list
 FADE_FAST_MS = 120  # ... and for a window that asks something
+STILL_MS = 60  # Reduce Motion: gone without a fade, once what the pages have drawn is on the screen
 FADE_LATE_MS = 200  # after the fade should have ended: gone even if it never said so
 DOT_MS = 1100  # one pulse of the dots
 
@@ -156,16 +158,26 @@ class Drawing(QWidget):
 
 
 class Screen(Drawing):
-    """pages_done() says whether the first screen has drawn; gone() is called when this has left."""
+    """pages_done() says whether the first screen's pages are built. ask_drawn(turn) then asks them to say when they
+    have drawn: it returns the names that will come to `drawn`. gone() is called when this has left."""
 
-    def __init__(self, dark: bool, picture: str, pages_done: Callable[[], bool], gone: Callable[[], None]) -> None:
+    def __init__(
+        self,
+        dark: bool,
+        picture: str,
+        pages_done: Callable[[], bool],
+        gone: Callable[[], None],
+        ask_drawn: Callable[[int], set[str]] = lambda _turn: set(),
+    ) -> None:
         super().__init__(dark, picture)
-        self._pages_done = pages_done
+        self._pages_done, self._ask_drawn = pages_done, ask_drawn
         self._then: Callable[[], None] | None = gone
         self.born = time.monotonic()
         self.reason = ""  # why it goes
         self.state_at = 0.0  # when the first screen's state came
         self.done_at = 0.0  # when its pages had all said they are done
+        self.asked = 0  # how many times they were asked to say when they have drawn
+        self.waits: set[str] = set()  # those that haven't said so
         self.check = QTimer(self)
         self.check.setInterval(CHECK_MS)
         self.check.timeout.connect(self._check)
@@ -205,27 +217,43 @@ class Screen(Drawing):
 
     @guard.safe(None)
     def _check(self) -> None:
+        import aqt
+
         others = (w for w in QApplication.topLevelWidgets() if w is not self and w.isVisible())
-        if any(w.windowType() in ASKS or w.isModal() for w in others) or QApplication.activeModalWidget() is not None:
+        if (
+            any(w.windowType() in ASKS or w.isModal() for w in others)
+            or QApplication.activeModalWidget() is not None
+            or getattr(aqt.mw, "state", "") == "profileManager"  # (its window is one like the main one)
+        ):
             self.finish("window")
             return
         self._cover()
         self.raise_()  # over the main window and its bars, which show after it
         if not self.state_at:
             return
-        if self.done_at:
-            return
-        now = time.monotonic()
-        if self._pages_done() or now - self.state_at >= PAGES_MS / 1000:
-            self.done_at = now
-            self.check.setInterval(CHECK_MS)
-            left = max(SETTLE_MS, MIN_MS - (now - self.born) * 1000)
-            QTimer.singleShot(round(left), self._ready)
-        elif self.check.interval() != PAGES_CHECK_MS:
+        if self.check.interval() != PAGES_CHECK_MS:
             self.check.setInterval(PAGES_CHECK_MS)
+        if not self._built():
+            self.done_at = 0.0  # (also when another page has begun to load in its place)
+        elif not self.done_at:
+            self.done_at = time.monotonic()
+            self.asked += 1
+            self.waits = {"asking"}  # (if that fails: the longest wait)
+            self.waits = self._ask_drawn(self.asked)
+        elif time.monotonic() - self.done_at >= SETTLE_MS / 1000:
+            self.waits = set()  # (a page that doesn't answer keeps nothing up)
+        self._if_ready()
 
-    def _ready(self) -> None:
-        self.finish("ready")
+    def _built(self) -> bool:
+        return self._pages_done() or time.monotonic() - self.state_at >= PAGES_MS / 1000
+
+    def drawn(self, name: str) -> None:
+        self.waits.discard(name)
+        self._if_ready()
+
+    def _if_ready(self) -> None:
+        if self.done_at and not self.waits and self._built() and time.monotonic() - self.born >= MIN_MS / 1000:
+            self.finish("ready")
 
     def _too_long(self) -> None:
         self.finish("limit")
@@ -236,7 +264,12 @@ class Screen(Drawing):
         self.reason = reason
         self.check.stop()
         self.limit.stop()
-        logger.info("opening screen: %s after %.0f ms", reason, (time.monotonic() - self.born) * 1000)
+        now = time.monotonic()
+        drew = f", {(now - self.done_at) * 1000:.0f} ms from its pages" if self.done_at else ""
+        logger.info("opening screen: %s after %.0f ms%s", reason, (now - self.born) * 1000, drew)
+        if reduce_motion():
+            QTimer.singleShot(STILL_MS, self._gone)
+            return
         duration = FADE_MS if reason == "ready" else FADE_FAST_MS
         QTimer.singleShot(
             duration + FADE_LATE_MS, self._gone

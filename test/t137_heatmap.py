@@ -2,7 +2,8 @@
 draws over a real collection, loaded in a browser. (What it counts: t137_heatdata.py.)
 
 - Every day of the year has its square, in the step its reviews come to, today outlined; a tap on one tells what it was, and
-  Show Cards asks Browse for just those. A finger along the days goes from one to the next, and doesn't leave the page.
+  Show Cards asks Browse for just those. A finger along the days goes from one to the next, and doesn't leave the page;
+  a second finger changes nothing for it.
 - Other years by the arrows, which end where the reviews and the due days do; the year and the day picked stay while the page
   is brought up to date in place.
 - Back on the list, and into a deck, the card is there at once, as high as it will be, and nothing asks the collection for it
@@ -196,6 +197,38 @@ async def on_the_list(ph):
         await ph.finger("end")
         await pg.wait_for_timeout(150)
         check(f"a finger that scrolls the page picks no day ({across} aside for {down} down)", (await pg.evaluate(READ))["line"] == line)
+
+
+async def two_fingers(ph):
+    """A thumb that rests on the page, or a second finger on the days: the first one reads on."""
+    pg = ph.pg
+    await ph.to("deckBrowser", 150)
+    late = NOW - 3 if NOW - 70 >= number(datetime.date(TODAY.year, 1, 1)) else number(datetime.date(TODAY.year, 1, 1)) - 20
+    await turn_to(ph, late)
+
+    async def fingers(kind, *at):  # (a touch is sent with all that are down; its end with those that are lifted)
+        await ph.cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [{"x": x, "y": y, "id": i} for i, x, y in at]})
+        await pg.wait_for_timeout(40)
+        got = await pg.evaluate(READ)
+        return got["line"] if got["picked"] else None
+
+    await ph.finger("start", 5, 5), await ph.finger("end")
+    a, b, c, d = [await pg.evaluate(WHERE, late - 7 * k) for k in (0, 3, 6, 8)]
+    under = await pg.evaluate("(() => { const b = document.querySelector('#kc-heat dl').getBoundingClientRect(); return [b.left + 40, b.top + 20]; })()")
+    for name, there in (("on the days", d), ("under them", under)):
+        await fingers("touchStart", (0, *a))
+        one = await fingers("touchMove", (0, *b))
+        await fingers("touchStart", (0, *b), (1, *there))
+        two = await fingers("touchMove", (0, *c), (1, *there))
+        await fingers("touchEnd", (1, *there))
+        again = await fingers("touchMove", (0, *b))
+        wanted = [f"{reviews(many(NOW - day))} {said(day)}" for day in (late - 21, late - 42, late - 21)]
+        check(f"a second finger {name}: the first one goes on along them", [(line or "").removesuffix(" Show Cards") for line in (one, two, again)] == wanted, one, two, again, wanted)
+        check("... and still is no pull", await pg.evaluate("kcAlong") is True)
+        await fingers("touchStart", (0, *b), (1, *there))
+        await fingers("touchEnd", (0, *b))
+        check("... until it is lifted: the other one reads nothing", await pg.evaluate("kcAlong") is False and await fingers("touchMove", (1, there[0] - 60, there[1])) == again, again)
+        await fingers("touchEnd", (1, there[0] - 60, there[1]))
 
 
 async def pulling(ph):
@@ -699,7 +732,7 @@ async def main():
         ph = await Phone(ctx).on()
         only = os.environ.get("PART", "")
         mw.state = "startup"
-        for part in (on_the_list, pulling, years, decks_page, folding, settings_of_it, sizes, colors, words, nothing_yet):
+        for part in (on_the_list, two_fingers, pulling, years, decks_page, folding, settings_of_it, sizes, colors, words, nothing_yet):
             if not only or part.__name__ == only:
                 await part(ph)
         await browser.close()

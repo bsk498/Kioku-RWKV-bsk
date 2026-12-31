@@ -2,13 +2,13 @@
 
     python3 pictures.py [OUT]     → OUT/<name>.jpg and the two strips (docs/images unless said)
 
-Each of NAMES is one phone, drawn at two pixels a point. `strip.png` has the first four beside each other and
-`strip-more.png` the others. Needs KIOKU_APP and KIOKU_REAL, a
+Each of NAMES is one phone, drawn at two pixels a point. `strip.png` has four of them beside each other and
+`strip-more.png` four others. Needs KIOKU_APP and KIOKU_REAL, a
 Japanese font (fonts-noto-cjk) and Pillow.
 
 The deck list, a card and a deck's page are Anki's own pages with the kit's hooks (screens84.py), Settings is its web
-page in the window it has on the phone (web94.py), and Remaining Time its dashboard's. What iOS draws, the clock and
-the island, is put on top.
+page in the window it has on the phone (web94.py), Remaining Time its dashboard's, and Browse Anki's own window
+(browse84.py). What iOS draws, the clock and the island, is put on top.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 STRIPS = {"strip": ("decks", "card", "settings", "calibration"), "strip-more": ("decks-dark", "deck", "bars", "session")}
-NAMES = [n for strip in STRIPS.values() for n in strip]
+NAMES = [n for strip in STRIPS.values() for n in strip] + ["browse"]
 WIDTH, GAP = 390, 28  # of a phone in a strip, and between two
 
 
@@ -41,13 +41,12 @@ def screens(name: str, out: str) -> None:
                            "Vocabulary": (15, 3, 118), "Music Theory": (0, 0, 9), "Programming": (3, 0, 31)})  # fmt: skip
     current = "Japanese::Vocabulary"
     pages45.deck_list_page.__defaults__ = (current,)
-    pages45.overview_page.__defaults__ = (current, (15, 3, 118))
-    from aqt.overview import Overview
+    pages45.overview_page.__defaults__ = (current, (15, 3, 118), True)
+    from aqt import gui_hooks
 
     from kioku.custom.decks import heatmap
 
-    heatmap.of_all = lambda _col: history(148)
-    Overview._body = Overview._body.replace("%(table)s", "%(table)s" + heatmap.card(history(52)).replace("%", "%%"))
+    heatmap.of_all, heatmap.of_deck = lambda _col: history(148), lambda _col, _node: history(52)
     style = """<style>.card { font-family: -apple-system, Inter, "Noto Sans CJK JP", sans-serif; text-align: center; padding: 18px; }
 .w { font-size: 72px; line-height: 1.3; margin-top: 90px; } .r { font-size: 28px; margin-top: 18px; } .m { font-size: 24px; font-weight: 600; margin: 6px 0 26px; }
 .s { font-size: 21px; line-height: 1.6; } .e { font-size: 18px; opacity: .65; }</style>"""
@@ -60,6 +59,7 @@ def screens(name: str, out: str) -> None:
     dark = name.endswith("-dark")
     shot = {"decks": "decks", "card": "answer", "deck": "overview"}[name.removesuffix("-dark")]
     s = screens84.Screens(dark, as_new())
+    gui_hooks.overview_will_render_content.append(time_to_finish)  # (after the kit's, as add-ons are)
     s.decks()  # (makes the decks and chooses the current one, for the deck's page too)
     ahead = int(os.environ["KC_PICTURE"]) * 1000  # (Chromium knows no time zone that TZ makes up)
     js = (
@@ -73,8 +73,31 @@ def screens(name: str, out: str) -> None:
     os.replace(os.path.join(out, f"{shot}-public.png"), os.path.join(out, f"{name}.png"))
 
 
+def time_to_finish(_overview, content) -> None:  # noqa: ANN001
+    """What Remaining Time puts on a deck's page (its bar.py), for as long as the box on the card says."""
+    bar = remaining_time("bar")
+    content.table += f'<div id="{bar.FINISH}">{bar.overview_html(2520, 0.88, False)}</div>'
+
+
+def remaining_time(module: str):
+    """A module of the add-on, from a copy of it and without what starts it in Anki."""
+    import importlib
+    import shutil
+    import tempfile
+    import types
+
+    if "rt_rwkv" not in sys.modules:
+        folder = os.path.join(tempfile.mkdtemp(prefix="pictures-"), "rt_rwkv")
+        theirs = os.path.join(os.path.dirname(HERE), "addons", "rt_rwkv")
+        shutil.copytree(theirs, folder, ignore=shutil.ignore_patterns("__pycache__", "user_files"))
+        package = sys.modules["rt_rwkv"] = types.ModuleType("rt_rwkv")
+        package.__path__ = [folder]
+    return importlib.import_module(f"rt_rwkv.{module}")
+
+
 def history(today: int):
-    """Made-up reviews of the last two years, and the cards due from now on."""
+    """Made-up reviews of two years up to a day in autumn, and the cards due from then on: whenever the pictures are
+    made, the year on them has both."""
     import math
     import random
 
@@ -88,7 +111,9 @@ def history(today: int):
     }
     done.pop(-47, None)
     due = {day: max(1, round(chance.gauss(today * math.exp(-day / 70), today * 0.12))) for day in range(1, 240)}
-    return heatdata.Heat((datetime.date.today() - datetime.date(1970, 1, 1)).days, {0: today, **done}, due)
+    now = datetime.date.today()
+    day = datetime.date(now.year - (now < datetime.date(now.year, 10, 14)), 10, 14)
+    return heatdata.Heat((day - datetime.date(1970, 1, 1)).days, {0: today, **done}, due)
 
 
 def as_new() -> dict:
@@ -101,7 +126,7 @@ def as_new() -> dict:
 
 
 def on_phone(window, web, page: bytes, path: str) -> None:  # noqa: ANN001
-    """A window of Qt's with a web page in it (drawn by Chromium), under iOS's clock and island."""
+    """A window of Qt's, with a web page in it (drawn by Chromium) if it has one, under iOS's clock and island."""
     import base64
     import io
 
@@ -114,8 +139,9 @@ def on_phone(window, web, page: bytes, path: str) -> None:  # noqa: ANN001
     held.open(QBuffer.OpenModeFlag.ReadWrite)
     window.grab().toImage().save(held, "PNG")
     phone = Image.open(io.BytesIO(bytes(held.data()))).convert("RGB").resize((2 * screens84.W, 2 * screens84.H))
-    at = web.mapTo(window, QPoint(0, 0))
-    phone.paste(Image.open(io.BytesIO(page)).convert("RGB"), (2 * at.x(), 2 * at.y()))
+    if web is not None:
+        at = web.mapTo(window, QPoint(0, 0))
+        phone.paste(Image.open(io.BytesIO(page)).convert("RGB"), (2 * at.x(), 2 * at.y()))
     made = io.BytesIO()
     phone.save(made, "PNG")
     s = screens84.Screens.__new__(screens84.Screens)
@@ -190,24 +216,14 @@ def a_year_of_reviews(bench) -> None:  # noqa: ANN001
 
 def session(name: str, out: str) -> None:
     """Remaining Time's dashboard, in the middle of a sitting."""
-    import importlib
     import random
-    import shutil
-    import tempfile
     import time
     import types
 
     os.environ["RT_RWKV_TOUCH"] = "1"
     import web94
 
-    folder = tempfile.mkdtemp(prefix="pictures-")
-    addon = os.path.join(os.path.dirname(HERE), "addons", "rt_rwkv")
-    shutil.copytree(addon, os.path.join(folder, "rt_rwkv"), ignore=shutil.ignore_patterns("__pycache__", "user_files"))
-    sys.path.insert(0, folder)
-    package = types.ModuleType("rt_rwkv")  # (without what starts it in Anki)
-    package.__path__ = [os.path.join(folder, "rt_rwkv")]
-    sys.modules["rt_rwkv"] = package
-    parts, window = (importlib.import_module(f"rt_rwkv.{n}") for n in ("session", "dashboard.window"))
+    parts, window = remaining_time("session"), remaining_time("dashboard.window")
 
     class Page(web94.FakeWeb):
         def stdHtml(self, body: str, head: str = "", **_k) -> None:  # noqa: N802
@@ -248,6 +264,39 @@ def session(name: str, out: str) -> None:
     on_phone(dashboard.dialog, dashboard.web, dashboard.web.view.screenshot(), os.path.join(out, f"{name}.png"))
 
 
+def browse(name: str, out: str) -> None:
+    """Browse with some cards chosen, and the buttons for them (browse/choosing.py)."""
+    os.environ.update(UI39_SCREEN="393x852", UI39_SAFE="59,34", UI39_DPR="3")  # (points: the window has no page)
+    import browse84
+    import ui39
+    from aqt.flags import FlagManager
+
+    from kioku.custom.input import scrolling
+    from kioku.custom.ui import textsize
+
+    env = ui39.Env(night=False, settings={**as_new(), "browse_behind": False})  # (nothing here runs in the background)
+    textsize.FACTOR[0] = 0.85  # (as the pages of the others)
+    env.mw.flags = FlagManager(env.mw)
+    col = env.mw.col
+    kind = col.models.by_name("Basic")
+    for deck, front in (
+        ("Geography::Capitals", "Argentina"), ("Geography::Capitals", "Australia"), ("Geography::Capitals", "Canada"),
+        ("Music Theory", "Circle of fifths"), ("Geography::Flags", "Denmark"), ("Geography::Capitals", "Finland"),
+        ("Geography::Flags", "Iceland"), ("Geography::Capitals", "Kenya"), ("Music Theory", "Major scale"),
+        ("Geography::Capitals", "Mongolia"), ("Geography::Flags", "Norway"), ("Geography::Capitals", "Peru"),
+    ):  # fmt: skip
+        note = col.new_note(kind)
+        note.fields[0] = front
+        col.add_note(note, col.decks.id(deck))
+    window = browse84.opened(env)
+    scrolling.scan(window)  # (as when it comes to the front on a phone: the list's thin bar)
+    view = window.form.tableView
+    for row in (1, 2, 4):
+        view._kc_choosing.hold(view.model().index(row, 0))
+    env.settle()
+    on_phone(window, None, b"", os.path.join(out, f"{name}.png"))
+
+
 def strip(name: str, made: str, out: str) -> None:
     from PIL import Image, ImageDraw
 
@@ -265,7 +314,7 @@ def main() -> None:
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(HERE), "docs", "images")
     if "KC_PICTURE" in os.environ:
         name = sys.argv[2]
-        kinds = {"settings": settings, "bars": settings, "calibration": settings, "session": session}
+        kinds = {"settings": settings, "bars": settings, "calibration": settings, "session": session, "browse": browse}
         kinds.get(name, screens)(name, out)
         sys.stdout.flush()
         os._exit(0)  # (Qt offscreen may crash as Python ends)

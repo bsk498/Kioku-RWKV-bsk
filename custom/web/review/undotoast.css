@@ -15,6 +15,10 @@
 #kc-undo button { position: relative; flex: none; height: 28px; margin: 0; padding: 0 11px; border: none;
   border-radius: 14px; background: transparent; color: #0088ff; font: 600 14px/1 -apple-system, system-ui, sans-serif; }
 #kc-undo .kc-undo { margin-left: -7px; }
+/* a card suspended, buried or deleted: Anki's words and Undo */
+#kc-undo.kc-plain { padding-left: 16px; }
+#kc-undo.kc-plain :is(.kc-dot, .kc-ivl, .kc-edit) { display: none; }
+#kc-undo.kc-plain .kc-undo { margin-left: 0; }
 /* 44 points high for the finger, at the smaller text sizes too */
 #kc-undo button::before { content: ""; position: absolute; inset: -12px 0; }
 /* iOS 26's blue, as every other Undo and OK in the app */

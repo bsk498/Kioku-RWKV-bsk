@@ -41,6 +41,8 @@ BUTTON_GAP = 10
 BUTTON_TEXT, SMALLEST_TEXT = 17, 12
 BUTTON_ENDS = 16  # left and right of a button's name, at the least
 FITTED = "kcFitted"  # on a button whose name was too long: it has a style sheet of its own
+DANGER = "kcDanger"  # a button that takes something away: red, and all of it once a keyboard or a controller is on it
+QUIET = "kcQuiet"  # Cancel beside one: what Return does, and no colour asks for it
 SHORT = 60  # characters: a text up to this (one line) is the alert's title
 
 
@@ -81,7 +83,8 @@ def _system(night: bool) -> dict[str, str]:
 
 def style_sheet(night: bool) -> str:
     """On each alert: a window's own sheet wins over the app's, whatever its rules' weight."""
-    c = colours(night)
+    c, red = colours(night), look.palette(night)["danger"]
+    danger, quiet = (f'QPushButton[{kind}="true"]' for kind in (DANGER, QUIET))
     r = BUTTON_H // 2
     return f"""
 QDialog, QMessageBox {{ background: transparent; }}
@@ -98,6 +101,10 @@ QPushButton:disabled {{ color: {c["dim"]}; }}
 QPushButton:default, QPushButton:default:hover, QPushButton:default:focus {{
     background: {c["accent"]}; color: #ffffff; font-weight: 600; border: none; border-radius: {r}px; }}
 QPushButton:default:pressed {{ background: {c["default_pressed"]}; }}
+{danger} {{ color: {red}; font-weight: 600; }}
+{danger}:default, {danger}:default:pressed {{ background: {red}; color: #ffffff; }}
+{quiet}:default {{ background: {c["button"]}; color: {c["fg"]}; font-weight: 500; }}
+{quiet}:default:pressed {{ background: {c["pressed"]}; }}
 QProgressBar {{ background: {c["track"]}; border: none; border-radius: 3px;
     min-height: 6px; max-height: 6px; margin: 4px 0px; }}
 QProgressBar::chunk {{ background: {c["accent"]}; border-radius: 3px; }}

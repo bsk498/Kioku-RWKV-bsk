@@ -9,6 +9,51 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-138 · December 31",
+        [
+            (
+                "Zoom With the D-Pad",
+                "While you study, right on a controller's D-pad makes the card's text larger and left makes it "
+                "smaller, as you hold the controller. Keep it pressed to go on. General › Gamepad › Controls… changes "
+                "the buttons.",
+            ),
+            (
+                "Choose Cards in Browse",
+                "Hold one card, then tap the others. Suspend, Flag, Change Deck, tags, Set Due Date, Mark and Delete "
+                "Notes are buttons over the list, and Done ends it.",
+            ),
+            (
+                "A Deck's Page",
+                "The counts stand side by side, with the time to finish and the buttons right under Study Now, so "
+                "everything fits on one screen. The heat map comes last.",
+            ),
+            (
+                "The Deck List",
+                "Long names take two lines, and the fold arrow is easier to hit.",
+            ),
+            (
+                "Studying",
+                "Undo is in the message after you suspend, bury or delete a card, in Browse too. A card you pinched "
+                "larger no longer carries its zoom to the next one.",
+            ),
+            (
+                "Remaining Time",
+                "The figures over the answer buttons stand in columns where they fit, and their names are larger. Days "
+                "shows 90 and 365 days as weeks, and a finger that slides along a chart reads its values. Text is "
+                "larger on every tab.",
+            ),
+            (
+                "Sync",
+                "At the start and when you come back, the sync window only appears if there is something to sync. When "
+                "iOS has no connection there is no warning.",
+            ),
+            (
+                "Faster",
+                "The opening screen leaves sooner, and Browse no longer stops while it looks for cards or sorts them.",
+            ),
+        ],
+    ),
+    (
         "-137 · December 31",
         [
             (

@@ -7,10 +7,17 @@ own looks.
 At the bottom of the screen in Bar Style › Capsule the box is part of the answer bar's capsule (`rt_join`): one line
 across it, or the stacked box rising from its left or right end, in its own colour if that is another. The box stays the
 add-on's, in the card's page. web/rwkv/rtbox.js tells which part of the capsule's top is under it, and the bar's page
-squares that part off."""
+squares that part off.
+
+With the phone upright the line stands in columns, as even as their contents allow: four, over the four answers, where
+its figures don't go on one line, or three or two where four are too narrow. Each has its name and its number on one
+line, and stays where it is while the number changes, also to a dash and back: RWKV's can come with the answer only, and
+the line is as high on the question. The names are as large as fits with the most the chosen figures usually say, so
+their size stays the same from card to card. rtbox.js works all this out; rtbox-joined.css has the look."""
 
 from __future__ import annotations
 
+from functools import lru_cache
 from typing import Any
 
 from ..bars import barstyle
@@ -23,6 +30,8 @@ TONES = {"auto": "Automatic", "light": "Always Light", "dark": "Always Dark"}
 ENDS = ("line", "left", "right")  # where on the capsule the box can be
 RADIUS = 22  # px: the joined box's upper corners
 CURVE = 12  # px: where the stacked box rises from the capsule
+FIGURES = 24  # as many can stand in columns (the add-on has 21)
+READABLE = 4.6  # to 1: a name over the box's colour, at least (4.5 is what small text needs)
 TAB_REACH = 48  # points above and below the middle of the tab the box leaves (bar.css: 56 px high)
 
 
@@ -63,9 +72,32 @@ def fill(night: bool) -> str:
     return barstyle.TINTS["gray"][2 if night else 1] if dark(night) else "#ffffff"
 
 
-def inks(night: bool) -> tuple[str, str]:
-    """The values' colour and the labels'."""
-    return ("#f5f5f7", "rgba(235, 235, 245, .66)") if dark(night) else ("#1c1c1e", "rgba(60, 60, 67, .72)")
+def _light(rgb: list[float]) -> float:
+    """How bright a colour is to the eye, 0 to 1."""
+    lin = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+
+@lru_cache(maxsize=16)
+def names_ink(colour: str, is_dark: bool) -> str:
+    """The names' colour over this one: the bars' grey, and only as strong as it takes to be read. The card shows
+    through the box a little (rtbox-bars.css, --kc-join), so one that is white or black is reckoned with."""
+    ink = (235, 235, 245) if is_dark else (60, 60, 67)
+    page = 255 if is_dark else 0
+    bar = [(int(colour[i : i + 2], 16) * 0.9 + page * 0.1) / 255 for i in (1, 3, 5)]
+    for strength in range(70, 100, 2):
+        name = [v / 255 * strength / 100 + b * (1 - strength / 100) for v, b in zip(ink, bar)]
+        low, high = sorted((_light(name), _light(bar)))
+        if (high + 0.05) / (low + 0.05) >= READABLE:
+            break
+    else:
+        strength = 100
+    return f"rgba({', '.join(map(str, ink))}, {strength / 100:g})"
+
+
+def _card(is_dark: bool) -> str:
+    """What is behind the box in Card, and about what is in None."""
+    return "#2c2c2e" if is_dark else "#ffffff"
 
 
 def joins() -> bool:
@@ -97,12 +129,11 @@ def _look_css() -> str:
 
 def _theme_css(night: bool, look: str) -> str:
     root = "html.night-mode" if night else "html:not(.night-mode)"
-    fg, label = inks(night)
     colour, is_dark = fill(night), dark(night)
+    fg, label = "#f5f5f7" if is_dark else "#1c1c1e", names_ink(colour if look == "bars" else _card(is_dark), is_dark)
     out = [assets.load("rwkv/rtbox-colours.css", ROOT=root, FG=fg, LABEL=label, FILL=colour)]
     if look == "panel":
-        card = "#2c2c2e" if is_dark else "#ffffff"
-        out.append(f"{root} .rt-bar.rt-col.rt-panel .rt-row {{ background: {card}e0 !important; }}")
+        out.append(f"{root} .rt-bar.rt-col.rt-panel .rt-row {{ background: {_card(is_dark)}e0 !important; }}")
     elif look == "bars":
         edge = "rgba(255, 255, 255, .1)" if is_dark else "rgba(0, 0, 0, .08)"
         out.append(assets.load("rwkv/rtbox-bars.css", ROOT=root, FILL=colour, EDGE=edge))
@@ -120,7 +151,14 @@ def _capsule_css() -> str:
     line = assets.load("rwkv/rtbox-line.css", SIDE=barstyle.SIDE, WIDE_SIDE=barstyle.WIDE_SIDE)
     if not joins():
         return line
-    return line + assets.load("rwkv/rtbox-joined.css", RADIUS=RADIUS, CURVE=CURVE, INSIDE=CURVE - 0.5)
+    # (where each figure starts in its column, and how wide it is kept: the add-on writes them anew with each number,
+    # their places stay)
+    at = "".join(
+        f"html[data-kc-join=line] .rt-bar .rt-field:nth-child({n}) "
+        f"{{ margin-left: var(--kc-x{n}, 0px); min-width: var(--kc-w{n}, auto); }}"
+        for n in range(1, FIGURES + 1)
+    )
+    return line + assets.load("rwkv/rtbox-joined.css", RADIUS=RADIUS, CURVE=CURVE, INSIDE=CURVE - 0.5) + at
 
 
 # --- on the capsule or not --------------------------------------------------------------------------

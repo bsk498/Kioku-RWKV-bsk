@@ -59,7 +59,7 @@ class _View:
     content: Any = None  # Anki's object, which add-ons may still add to
     table: str = ""  # a deck's page: Anki's own table, before add-ons
     early: bool = False  # it is made from what is known
-    bare: bool = False  # ...and leaves something out that comes later: no capsules yet, they are under it
+    bare: bool = False  # ...and leaves something out that comes later: the list has no capsules yet, they are under it
     or_else: bool = False  # it must go in place, or not at all (Loads)
     # since Kioku started
     off: set[str] = field(default_factory=lambda: {LIST, DECK})  # not shown at once (none, once _patch_web is in)

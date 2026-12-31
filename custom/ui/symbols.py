@@ -338,6 +338,40 @@ def _flag(p: QPainter) -> None:
     p.drawPath(cloth)
 
 
+@_symbol("deck")
+def _deck(p: QPainter) -> None:
+    p.drawRoundedRect(QRectF(-8, -2.6, 16, 10.6), 2.4, 2.4)
+    _line(p, -6, -5.6, 6, -5.6)
+    _line(p, -4, -8.4, 4, -8.4)
+
+
+def _label(p: QPainter) -> None:
+    """A luggage label, its lower right corner left free."""
+    p.save()
+    around, cover = QPainterPath(), QPainterPath()
+    around.addRect(QRectF(-_HALF - 2, -_HALF - 2, SIZE + 4, SIZE + 4))
+    cover.addRect(QRectF(1.4, 1.4, 12, 12))
+    p.setClipPath(around.subtracted(cover), Qt.ClipOperation.IntersectClip)
+    _shape(p, (-8.2, -8.2), (-1.4, -8.2), (6.8, 0), (0, 6.8), (-8.2, -1.4), closed=True)
+    p.setBrush(p.pen().color())
+    p.setPen(Qt.PenStyle.NoPen)
+    _ring(p, 1.4, -4.6, -4.6)
+    p.restore()
+
+
+@_symbol("tag.plus")
+def _tag_plus(p: QPainter) -> None:
+    _label(p)
+    _line(p, 2.6, 5.8, 9, 5.8)
+    _line(p, 5.8, 2.6, 5.8, 9)
+
+
+@_symbol("tag.minus")
+def _tag_minus(p: QPainter) -> None:
+    _label(p)
+    _line(p, 2.6, 5.8, 9, 5.8)
+
+
 @_symbol("share")
 def _share(p: QPainter) -> None:
     _shape(p, (-3.2, -2.6), (-6.6, -2.6), (-6.6, 8.2), (6.6, 8.2), (6.6, -2.6), (3.2, -2.6))

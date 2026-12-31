@@ -15,6 +15,7 @@ sys._kc_autosync_test = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pageparts  # noqa: E402
 import paths  # noqa: E402
+import sync138  # noqa: E402
 import ui39  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
 
@@ -205,6 +206,8 @@ mw = types.SimpleNamespace(
     _refresh_after_sync=lambda: None,
     _sync_collection_and_media=lambda after: calls.append(("anki",)))
 aqt.mw = mw
+new = [1]
+sync138.answers(mw, lambda: new[0])  # (-138: it is asked first whether there is anything to sync)
 held = []
 autosync._hold = lambda on_: held.append(on_)
 autosync.online = lambda: True
@@ -240,6 +243,11 @@ changes[0] = False
 come_back(6 * 60)
 check("back after 6 minutes: Anki's own sync", calls == [("anki",)], calls)
 calls.clear()
+new[0] = 0
+leave()
+come_back(6 * 60)
+check("-138: ... and none when nothing is new", calls == [], calls)
+new[0] = 1
 leave()
 check("leaving without changes: nothing", calls == [], calls)
 come_back(30)

@@ -1,4 +1,8 @@
-"""The Days tab: how long was studied each day, the seconds per answer and the retention."""
+"""The Days tab: how long was studied each day, the seconds per answer and the retention.
+
+Over a month and it is drawn in weeks: hundreds of days are a block and two scribbles, of which nothing can be read or
+tapped. The tiles count days in every range.
+"""
 
 from __future__ import annotations
 
@@ -6,11 +10,17 @@ from ..formats import NONE, duration, many, percent, seconds
 from . import charts, revstats
 from .parts import KINDS, beside, card, range_picker, tile, tiles
 
+DAYS_UP_TO = 31  # days: a longer range is drawn in weeks
+
 
 def html(col, days: int, goal: int) -> str:
     """goal: minutes a day, or 0."""
-    d = revstats.daily(col, days)
-    return tiles(*_tiles(d, days, goal)) + _minutes_card(d, days, goal) + _rates(d)
+    if days <= DAYS_UP_TO:
+        d = drawn = revstats.daily(col, days)
+    else:
+        d, drawn = revstats.weekly(col, days)
+    weeks = drawn is not d
+    return tiles(*_tiles(d, days, goal)) + _minutes_card(drawn, days, goal, weeks) + _rates(drawn, weeks)
 
 
 def _tiles(d: revstats.Daily, days: int, goal: int) -> list[str]:
@@ -33,20 +43,40 @@ def _tiles(d: revstats.Daily, days: int, goal: int) -> list[str]:
     return out
 
 
-def _minutes_card(d: revstats.Daily, days: int, goal: int) -> str:
+def _names(d: revstats.Daily, weeks: bool) -> list[str]:
+    return [f"Week of {label}" for label in d.labels] if weeks else d.labels
+
+
+def _title(name: str, weeks: bool) -> str:
+    return f"{name}, by\u00a0Week" if weeks else name
+
+
+def _minutes(minutes: float) -> str:
+    return "under 1m" if minutes < 0.5 else charts.MINUTES(minutes)
+
+
+def _minutes_card(d: revstats.Daily, days: int, goal: int, weeks: bool) -> str:
     bars = charts.stacked_bars(
         d.labels,
         [(name, kind, d.minutes[kind]) for name, kind in KINDS],
         charts.MINUTES,
+        _minutes,
         from_last=True,
         ref=goal or None,
-        ref_label=f"Goal {goal}m" if goal else "",
+        names=_names(d, weeks),
+        total=(lambda minutes: f"{_minutes(minutes)} per day") if weeks else None,
+        none="No study",
+        airy=weeks,
     )
-    return card("Minutes per Day", charts.legend(KINDS) + bars, tools=range_picker("days", days))
+    note = ""
+    if weeks:
+        note = f"Each bar is a week's average per day.{' Goal Met counts days.' if goal else ''}"
+    keys = charts.legend([*KINDS, (f"Goal {goal}m", "exact")] if goal else KINDS)
+    return card(_title("Minutes per Day", weeks), keys + bars, note=note, tools=range_picker("days", days))
 
 
-def _rates(d: revstats.Daily) -> str:
-    size = {"wide": False, "from_last": True}
+def _rates(d: revstats.Daily, weeks: bool) -> str:
+    size = {"wide": False, "from_last": True, "names": _names(d, weeks)}
     per_answer = charts.line_chart(
         d.labels,
         [("Seconds per answer", "accent", d.sec_per_card)],
@@ -56,4 +86,6 @@ def _rates(d: revstats.Daily) -> str:
         **size,
     )
     retention = charts.line_chart(d.labels, [("Retention", "rev", d.retention)], charts.PERCENT, **size)
-    return beside(card("Seconds per Answer", per_answer), card("Review Retention", retention))
+    return beside(
+        card(_title("Seconds per Answer", weeks), per_answer), card(_title("Review Retention", weeks), retention)
+    )

@@ -2,7 +2,8 @@
 the iOS look of the rest of Settings.
 
 Only how they look changes, each once as it is made (gamepadwindows.py); kioku.gamepad does all the work. Scroll up
-and Scroll down come right after the answers under Studying, not among the last."""
+and Scroll down, and the kit's own Zoom in and Zoom out (input/padzoom.py), come right after the answers under
+Studying, not among the last."""
 
 from __future__ import annotations
 
@@ -35,12 +36,16 @@ def _styled(cls: Any, look: str) -> None:
 
 
 def _scroll_first(gamepad: Any) -> None:
+    from ..input import padzoom
+
     @patch.around(gamepad.ControlsDialog, "actions_in")
     def actions_in(plain: Any, self: Any, context: str) -> list[str]:
         ids = plain(self, context)
-        if context != gamepad.REVIEW or not on("enabled") or "easy" not in ids:
+        if not on("enabled"):  # (switched off since the start: they do nothing)
+            return [i for i in ids if i not in padzoom.LABELS]
+        if context != gamepad.REVIEW or "easy" not in ids:
             return ids
-        scroll = [i for i in ("scroll-up", "scroll-down") if i in ids]
+        scroll = [i for i in (*padzoom.SCROLLING, *padzoom.LABELS) if i in ids]
         ids = [i for i in ids if i not in scroll]
         at = ids.index("easy") + 1
         return ids[:at] + scroll + ids[at:]

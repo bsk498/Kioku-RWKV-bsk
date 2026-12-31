@@ -1,4 +1,5 @@
-// The capsule after an answer (undotoast.py): what was graded, Edit and Undo
+// The capsule after an answer (undotoast.py): what was graded, Edit and Undo. `plain`: what Anki says of a card
+// suspended, buried or deleted, and Undo alone
 (function () {
   var hideTimer = null, stays = 3500;
   function button(t, name, message) {
@@ -52,8 +53,11 @@
     var line = lift || 14;
     if (window.kcUndoLine !== line) { window.kcUndoLine = line; pycmd("kc-undo-line:" + line); }
   }
+  // (rtbox.js: Remaining Time's box came or moved, and a message may come before the first capsule)
+  window.kcUndoClear = function () { clear(el()); };
   window.kcUndoToast = function (info) {
     var t = el();
+    t.classList.toggle("kc-plain", !!info.plain);
     t.querySelector(".kc-dot").style.background = info.color || "#8e8e93";
     t.querySelector(".kc-name").textContent = info.name || "";
     t.querySelector(".kc-ivl").textContent = info.ivl || "";

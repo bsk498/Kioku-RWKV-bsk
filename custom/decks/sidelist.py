@@ -6,6 +6,7 @@ Qt's classes are made as this is imported, so sidebar.py imports it when the lis
 from __future__ import annotations
 
 import logging
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -43,6 +44,25 @@ logger = logging.getLogger(__name__)
 WIDTH, ROW = 300, 46
 DATA = Qt.ItemDataRole.UserRole
 MARGIN, STEP = 8, 18  # a row's shade from the list's edge; a subdeck's step to the right
+LINE = 18.5  # each of a long name's two
+
+
+def lines(name: str, room: float, metrics: Any) -> list[str]:
+    """A deck's name in one line, or in two if that is too short for it, broken between words; "…" for what those don't
+    hold, and for a word that is wider than the line (web/decks/longnames.js does the same in the deck list)."""
+
+    def cut(text: str) -> str:
+        return metrics.elidedText(text, Qt.TextElideMode.ElideRight, int(room))
+
+    if metrics.horizontalAdvance(name) <= room:
+        return [name]
+    words = re.findall(r"[^\s-]*(?:-+|\s+|$)", name)
+    if any(metrics.horizontalAdvance(word.strip()) > room for word in words):
+        return [cut(name)]
+    first = 1
+    while metrics.horizontalAdvance("".join(words[: first + 1]).rstrip()) <= room:
+        first += 1
+    return ["".join(words[:first]).rstrip(), cut("".join(words[first:]))]
 
 
 class _Rows(QStyledItemDelegate):
@@ -81,8 +101,10 @@ class _Rows(QStyledItemDelegate):
         font.setWeight(QFont.Weight.DemiBold if here else QFont.Weight.Normal)
         p.setFont(font)
         p.setPen(QColor(c["fg"]))
-        name = p.fontMetrics().elidedText(d["name"], Qt.TextElideMode.ElideRight, int(right - x))
-        p.drawText(QRectF(x, r.top(), right - x, r.height()), Qt.AlignmentFlag.AlignVCenter, name)
+        name = lines(d["name"], right - x, p.fontMetrics())
+        for n, text in enumerate(name):
+            line = r if len(name) == 1 else QRectF(x, r.center().y() + LINE * (n - 1), right - x, LINE)
+            p.drawText(QRectF(x, line.top(), right - x, line.height()), Qt.AlignmentFlag.AlignVCenter, text)
         p.restore()
 
     def _chevron(self, p: Any, x: float, y: float, colour: Any, folded: bool) -> None:

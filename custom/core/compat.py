@@ -40,6 +40,7 @@ ANKI = (
         "a card held down, taps and swipes",
     ),
     ("aqt.reviewer:Reviewer", "lastCard op_executed", "Edit Previous Card"),
+    ("aqt.reviewer:Reviewer", "refresh_if_needed", "sync when back, over a review just opened"),
     ("aqt.reviewer:Reviewer", "_review_limit_label", "review limit count in the background"),
     ("aqt.reviewer", "rwkv_review_potential_label", "review limit count in the background"),
     ("aqt.reviewer:Reviewer", "run_deck_count_refresh", "deck list counts after drawing"),
@@ -65,6 +66,8 @@ ANKI = (
         "memory cleaned up between reviews",
     ),
     ("aqt.main:AnkiQt", "can_auto_sync _sync_collection_and_media _refresh_after_sync", "sync when back"),
+    ("aqt.utils", "current_window", "sync when back, over a review just opened"),
+    ("aqt.main:AnkiQt", "maybe_auto_sync_on_open_close", "the sync at the start asks first"),
     ("aqt.main:AnkiQt", "on_sync_button_clicked", "pull to sync"),
     ("aqt.main:AnkiQt", "undo undo_actions_info", "Undo for a moment"),
     ("aqt.main:AnkiQt", "moveToState _selectedDeck", "going from screen to screen"),
@@ -83,11 +86,13 @@ ANKI = (
         "light and dark switched at once",
     ),
     ("anki.collection:Collection", "sync_collection", "sync when Kioku is left"),
+    ("anki.collection:Collection", "sync_status", "a sync nobody tapped asks first"),
+    ("aqt.mediasync:MediaSyncer", "start is_syncing", "a sync nobody tapped asks first"),
     ("anki.scheduler.v3:Scheduler", "describe_next_states", "Undo for a moment"),
     (
         "aqt.gui_hooks",
         "main_window_did_init profile_did_open state_will_change state_did_change state_did_undo theme_did_change "
-        "style_did_init operation_did_execute collection_did_load sync_will_start "
+        "style_did_init operation_did_execute collection_did_load sync_will_start sync_did_finish "
         "webview_will_set_content webview_did_receive_js_message "
         "top_toolbar_will_set_left_tray_content top_toolbar_will_set_right_tray_content "
         "reviewer_did_show_question reviewer_did_show_answer reviewer_did_answer_card reviewer_will_end "
@@ -110,10 +115,23 @@ ANKI = (
         "Browse as a list",
     ),
     (
-        "aqt.browser.browser:Browser",
-        "setupSearch search reopen delete_selected_notes updateTitle",
+        "aqt.browser.table.table:Table",
+        "search toggle_state select_single_card select_all invert_selection clear_selection",
         "Browse opens before its cards are found",
     ),
+    ("aqt.browser.table.table:Table", "_qualify_selected_rows", "choosing cards in Browse"),
+    (
+        "aqt.browser.browser:Browser",
+        "setupSearch search reopen delete_selected_notes updateTitle on_all_or_selected_rows_changed "
+        "on_current_row_changed onNote",
+        "Browse opens before its cards are found",
+    ),
+    (
+        "aqt.browser.browser",
+        "suspend_cards unsuspend_cards bury_cards unbury_cards remove_notes",
+        "Undo in Browse's messages",
+    ),
+    ("aqt.browser.table.model:DataModel", "search toggle_state", "Browse opens before its cards are found"),
     (
         "aqt.browser.table.model:DataModel",
         "_fetch_row_from_backend get_row active_column_index mark_cache_stale",
@@ -158,6 +176,12 @@ KIOKU = (
         "controller",
     ),
     ("kioku.gamepad:Gamepads", "action_for axes button reload", "controller"),
+    (
+        "kioku.gamepad",
+        "Action ACTIONS ACTION_BY_ID REPEATING STICK_THRESHOLD META_KEY overlaps action_label",
+        "the D-pad's zoom",
+    ),
+    ("kioku.gamepad:Gamepads", "_down connected", "the D-pad's zoom"),
     ("kioku.gamepad:ControlsDialog", "actions_in", "controller"),
     ("kioku.gamepad:Actions", "run", "the controller's Undo"),
     ("kioku.fullscreen", "SWIPE", "no full screen"),

@@ -24,6 +24,11 @@ logger = logging.getLogger(__name__)
 
 DENSITY = {"compact": "Compact", "standard": "Standard", "roomy": "Roomy"}
 ROWS = {"compact": (42, 42, 46), "standard": (50, 48, 52), "roomy": (60, 56, 60)}  # deck list, a deck's page, Settings
+ARROW = 22  # the deck list's arrow (web/decks/decklist.css)
+TILES = {
+    "compact": "8px 0 7px",
+    "roomy": "16px 0 15px",
+}  # over and under the counts of the Today card and a deck's page
 
 TINTS = {  # name, the colour; the page is a tint of it with a soft light of the same colour behind the cards
     "sky": ("Sky", (64, 156, 255)),
@@ -92,14 +97,15 @@ def _density_css(kind: str) -> str:
         return ""
     row, line, _settings = ROWS[chosen]
     if kind != "DeckBrowser":
-        return f"center > table table td {{ height: {line}px; }}"
+        return f":root {{ --kc-line: {line}px; --kc-tiles: {TILES[chosen]}; }}"
     if chosen == "compact":
-        text, today, cover = "16px", "8px 0 7px", "width: 25px; height: 25px; border-radius: 7px; font-size: 13px;"
+        text, cover = "16px", "width: 25px; height: 25px; border-radius: 7px; font-size: 13px;"
     else:
-        text, today, cover = "18px", "16px 0 15px", "width: 34px; height: 34px; border-radius: 10px; font-size: 18px;"
+        text, cover = "18px", "width: 34px; height: 34px; border-radius: 10px; font-size: 18px;"
     return (
-        f"html body tr.deck td {{ height: {row}px; }} a.deck {{ font-size: {text}; }}"
-        f" #kc-today {{ padding: {today}; }} .kc-cover {{ {cover} }}"
+        f":root {{ --kc-reach: {(row - ARROW) // 2}px; }}"
+        f" html body tr.deck td {{ height: {row}px; }} a.deck {{ font-size: {text}; }}"
+        f" #kc-today {{ padding: {TILES[chosen]}; }} .kc-cover {{ {cover} }}"
     )
 
 

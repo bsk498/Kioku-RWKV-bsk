@@ -116,8 +116,9 @@ def head(content: Any, browser: Any) -> str:
 
 
 def foot() -> str:
-    """For the page's end, once all of it is there (Due Only first: it hides rows)."""
-    return "<script>window.kcSift && kcSift(); window.kcPut && kcPut();</script>"
+    """For the page's end, once all of it is there (Due Only first: it hides rows; longnames.js last: it begins with
+    those in view, and no row gets higher or lower by it)."""
+    return "<script>window.kcSift && kcSift(); window.kcPut && kcPut(); window.kcNames && kcNames();</script>"
 
 
 def install() -> None:

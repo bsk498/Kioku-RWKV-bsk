@@ -19,7 +19,8 @@ What it does, each step in a module of tools/ipa:
 4. gives the app a version and a build number of its own, 26.11.19133 and 19.133.0 for Kioku 26.11 build 19 with kit
    -133, so that BariStore, SideStore and AltStore see every new build as an update; adds the alternate icons, the file
    types it opens, a black launch screen, the compiled protobuf;
-5. compiles the app's Python, writes what went in to app/kioku/custom/BUILD.json (Diagnostics shows it);
+5. compiles the app's Python, puts what a start needs of it into one file (app/kioku/custom/code.pack) as well, and
+   writes what went in to app/kioku/custom/BUILD.json (Diagnostics shows it);
 6. writes the new IPA, unsigned, for SideStore, AltStore or Sideloadly. Files it didn't change are copied from the IPA
    as they were, still compressed.
 
@@ -100,7 +101,9 @@ def patch(
         if os.path.exists(target):
             shutil.rmtree(target)
         shutil.copytree(
-            custom, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "BUILD.json", ".DS_Store", "._*")
+            custom,
+            target,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "BUILD.json", bytecode.ONE_FILE, ".DS_Store", "._*"),
         )
         built_in = os.path.join(target, "addons", kit.ADDON, "manifest.json")
         addon = kit.add_addon(
@@ -135,7 +138,11 @@ def patch(
             "fastpb": fastpb,
             "moved": problems,
         }
+        # last of all that touches a source file: the bytecode, and what the start needs of it in one file
         report["bytecode"] = bytecode.precompile(app)
+        together = bytecode.one_file(app, target)
+        report["bytecode"] += together["text"]
+        report[bytecode.MARK] = together[bytecode.MARK]  # custom/core/onefile.py compares it
         with open(os.path.join(target, "BUILD.json"), "w", encoding="utf-8") as f:
             json.dump(report, f, indent=1)
         packed = archive.pack(new, output, reuse=ipa)

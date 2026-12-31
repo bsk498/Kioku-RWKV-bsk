@@ -1,6 +1,6 @@
 // The page on the screen made into another one of the same kind, part by part (inplace.py; pageparts.py says what p holds).
-// kcMark, kcSift, kcTidy, kcToday and kcShut are what decklist.js, dueonly.js, deckpage.js, today.js and deckmenu.js do to a page's
-// rows as it opens; kcRoom takes away the room place.js left for what comes under them.
+// kcMark, kcSift, kcNames, kcTidy, kcToday and kcShut are what decklist.js, dueonly.js, longnames.js, deckpage.js, today.js and
+// deckmenu.js do to a page's rows as it opens; kcRoom takes away the room place.js left for what comes under them.
 (function (p) {
   function no(why) { pycmd("kcplace:" + why + ":" + p.page); }
   if (p.page && window.kcPage !== p.page) { return no("late"); }  // (another page, still or already)
@@ -50,6 +50,7 @@
     }
     if (window.kcSift) { window.kcSift(); }
     if (window.kcToday) { window.kcToday(); }
+    if (window.kcNames && (p.swap || p.cut)) { window.kcNames(); }
     if (back) { back(false, moved); }
     return true;
   }

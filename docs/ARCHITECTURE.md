@@ -17,7 +17,8 @@ Three promises shape everything below:
 ```
 patch_ipa.py            puts custom/ into the app, adds two calls to kioku/__main__.py, checks tools/ipa/points.py
     │
-kioku/__main__.py       before_anki(documents) ─→ core/madeonce   code that Python would make anew at each start, kept
+kioku/__main__.py       before_anki(documents) ─→ core/onefile    the code of a start's modules, out of one file
+    │                                             core/madeonce   code that Python would make anew at each start, kept
     │                                             core/later      what is imported only once it is used
     │                                             core/fastpb     compiled or plain protobuf, chosen before its first import
     │                   Kioku's own patches

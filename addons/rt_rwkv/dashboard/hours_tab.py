@@ -9,7 +9,8 @@ from .parts import beside, card, range_picker
 
 def html(col, days: int, h24: bool) -> str:
     h = revstats.by_hour(col, days, h24)
-    volume = charts.stacked_bars(h.labels, [("Answers", "accent", h.answers)])
+    names = [f"{n}:00" if h24 else f"{(n + 11) % 12 + 1} {'AM' if n < 12 else 'PM'}" for n in range(24)]
+    volume = charts.stacked_bars(h.labels, [("Answers", "accent", h.answers)], names=names, none="No answers")
     few = "Too few answers at any hour of this range."
     speed = charts.line_chart(
         h.labels,
@@ -18,9 +19,10 @@ def html(col, days: int, h24: bool) -> str:
         seconds,
         wide=False,
         instead=few,
+        names=names,
     )
     retention = charts.line_chart(
-        h.labels, [("Retention", "rev", h.retention)], charts.PERCENT, wide=False, instead=few
+        h.labels, [("Retention", "rev", h.retention)], charts.PERCENT, wide=False, instead=few, names=names
     )
     return card("When You Study", volume, note=_fastest(h), tools=range_picker("hours", days)) + beside(
         card("Seconds per Answer", charts.legend([("All answers", "accent"), ("Reviews", "rev")]) + speed),

@@ -1,7 +1,8 @@
 """Small SVG charts without a library. Their colours are the page's (web/dashboard.css), so they follow the theme.
 
 A chart is drawn as wide as the page shows it (fit), so its lines, gaps and texts have the size they are given here on
-a phone and in a wide window alike. Labels, values and tips are texts.
+a phone and in a wide window alike. Labels, values and tips are texts. What a column or a point says is its <title>,
+which dashboard.js shows for a finger, a tap or a mouse.
 """
 
 from __future__ import annotations
@@ -10,17 +11,22 @@ import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
+from ..device import TOUCH
 from ..formats import esc, many
 
-TOP, RIGHT, BOTTOM = 14, 10, 24  # px round the plot; at the left there is room for the axis's figures
-CHAR = 6.3  # px, about what a character of an axis takes
+TEXT = 13 if TOUCH else 11  # px, as in web/dashboard-….css: 11 points on a phone, whose page has 0.85 to a px
+TOP, RIGHT, BOTTOM = TEXT + 3, 10, 2 * TEXT + 2  # px round the plot; at the left there is room for the axis's figures
+LINE = TEXT + 5  # from one line of text to the next
+APART = 8  # px between two labels
 THICKEST = 24  # a bar
+AIRY, SLIM = 0.65, 10  # of its room, what a bar takes that leaves some free; px, one as thin as this needs none
 GAP = 2  # between bars that touch, and the parts of one
 ROUND = 4  # a bar's corners at its end
 STEPS = (1, 2, 3, 4, 5, 6, 7, 10, 12, 14, 20, 30, 60, 90)  # from one label under a chart to the next
 TENS = (1, 2, 5, 10, 20, 25, 50, 100)  # ... of a count
 LEAST_SPAN = 0.15  # of the highest value: what a line's axis spans at least, so that a small change doesn't look large
 FEW = 14  # points: a line of so many shows each
+DOT = 11  # px, across: points closer than this don't get one
 SPLIT_FROM = 5  # px: the parts of a thinner bar have no gap
 
 COLORS = {
@@ -36,6 +42,15 @@ COLORS = {
 Values = Sequence["float | None"]  # (in quotes: it is worked out as this is imported, and Anki's Python can be 3.9)
 Series = Sequence[tuple[str, str, Values]]  # (name, a colour of COLORS, a value per label)
 Format = Callable[[float], str]
+
+# how wide a character is, against the text's size: a system font's, roundly
+_WIDE = {**dict.fromkeys("mwMW%", 0.88), **dict.fromkeys(" .,:1fijlrtI", 0.36)}
+
+
+def width_of(text: str) -> float:
+    """px, on an axis"""
+    return TEXT * sum(_WIDE.get(c, 0.63) for c in text)
+
 
 _width = {"page": 398, "half": 398}  # px, until the page has said how wide it is
 
@@ -113,7 +128,7 @@ class Plot:
         names = [unit(t) for t in ticks]
         self.w = _width["page" if wide else "half"]
         self.h = height or round(min(240, max(176, self.w * 0.46)))
-        self.left = 8 + CHAR * max(map(len, names))
+        self.left = 8 + max(map(width_of, names))
         self.width = self.w - self.left - RIGHT
         self.height = self.h - TOP - below
         self.base = TOP + self.height
@@ -121,7 +136,7 @@ class Plot:
         self._low, self._span = ticks[0], (ticks[-1] - ticks[0]) or 1
         for t, name in zip(ticks, names):
             self.line(self.y(t), "grid")
-            self.text(self.left - 7, self.y(t) + 4, "ylab", name)
+            self.text(self.left - 7, self.y(t) + 0.36 * TEXT, "ylab", name)
 
     def y(self, value: float) -> float:
         return TOP + self.height * (1 - (value - self._low) / self._span)
@@ -133,9 +148,9 @@ class Plot:
         self.parts.append(f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}">{esc(text)}</text>')
 
     def x_label(self, x: float, text: str) -> None:
-        """Under the plot, and never over the chart's edge."""
-        half = CHAR * len(text) / 2
-        self.text(min(max(x, half), self.w - half), self.base + 17, "xlab", text)
+        """Under the plot, and never over the chart's edge (label_places leaves room for that)."""
+        half = width_of(text) / 2
+        self.text(min(max(x, half), self.w - half), self.base + TEXT + 6, "xlab", text)
 
     def x_labels(self, labels: Sequence[str], from_last: bool) -> None:
         slot = self.width / max(1, len(labels))
@@ -162,9 +177,13 @@ class Plot:
             self.parts.append(f'<polygon points="{ends[0]} {d} {ends[1]}" class="wash" style="fill:{COLORS[color]}"/>')
         self.parts.append(f'<polyline points="{d}" class="line" style="stroke:{COLORS[color]}"/>')
 
-    def svg(self, said: str) -> str:
-        """said: what it shows, for who can't see it."""
-        begins = f'<svg class="chart" viewBox="0 0 {self.w} {self.h}" role="img" aria-label="{esc(said)}">'
+    def svg(self, said: str, cls: str = "") -> str:
+        """said: what it shows, in a sentence for who can't see it. cls: "points" of a chart whose points are each by
+        itself; in the others what stands over one another is of one column (dashboard.js)."""
+        begins = (
+            f'<svg class="{" ".join(filter(None, ("chart", cls)))}" viewBox="0 0 {self.w} {self.h}" role="img" '
+            f'aria-label="{esc(said)}">'
+        )
         return f"{begins}{''.join(self.parts)}</svg>"
 
 
@@ -172,7 +191,9 @@ def label_places(labels: Sequence[str], slot: float, from_last: bool) -> list[in
     """Which of the labels are drawn, one every slot px: as many as fit side by side, a round number apart. Of a count
     the round numbers."""
     n = len(labels)
-    least = (CHAR * max(map(len, labels), default=0) + 8) / slot
+    widest = max(map(width_of, labels), default=0)
+    moved = max(0.0, (widest - slot) / 2 - RIGHT)  # by how much the last one may be, to stay on the chart
+    least = (widest + APART + moved) / slot
     counted = all(label.isdigit() for label in labels) and n > 1 and int(labels[1]) - int(labels[0]) == 1
     step = next((s for s in (TENS if counted else STEPS) if s >= least), math.ceil(least))
     if counted:
@@ -181,12 +202,18 @@ def label_places(labels: Sequence[str], slot: float, from_last: bool) -> list[in
 
 
 def legend(items: Sequence[tuple[str, str]]) -> str:
-    """items: [(label, a colour of COLORS, or "exact": the dashed line of against)]"""
+    """items: [(label, a colour of COLORS, or "exact": the dashed line of against, or that of a goal)]"""
     keys = []
     for label, color in items:
         look = 'class="exact"' if color == "exact" else f'style="background:{COLORS[color]}"'
         keys.append(f'<span class="lg"><i {look}></i>{esc(label)}</span>')
     return f'<div class="legend">{"".join(keys)}</div>'
+
+
+def _hit(x: float, y: float, width: float, height: float, tip: str) -> str:
+    """A column that says something, all of it."""
+    place = f'x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="{height:.1f}"'
+    return f'<rect {place} class="hit"><title>{esc(tip)}</title></rect>'
 
 
 def nothing(why: str = "Nothing in this range.") -> str:
@@ -201,12 +228,18 @@ def stacked_bars(
     wide: bool = True,
     from_last: bool = False,
     ref: float | None = None,
-    ref_label: str = "",
     height: int = 0,
+    names: Sequence[str] = (),
+    total: Format | None = None,
+    none: str = "",
+    airy: bool = False,
 ) -> str:
     """The first series is at the bottom. from_last: the last label is drawn whatever else is (a chart's today). ref
-    draws a dashed line at that value, with its name."""
+    draws a dashed line at that value ("exact" in the legend). names: what a tip calls each column, where that is not
+    its label. total: how a tip says all of a column, before its parts. none: what it says of an empty one. airy: room
+    between the bars, so that a few of them don't make a wall."""
     n = len(labels)
+    names = names or labels
     totals = [sum((values[i] or 0) for _, _, values in series) for i in range(n)]
     highest = max([*totals, (ref or 0) * 1.05])
     if highest <= 0:
@@ -215,10 +248,16 @@ def stacked_bars(
     plot.x_labels(labels, from_last)
     slot = plot.width / n
     thick = min(THICKEST, max(1, slot - min(GAP, slot * 0.3)))
-    for i, total in enumerate(totals):
-        if total <= 0:
+    if airy:
+        thick = min(thick, max(SLIM, slot * AIRY))
+    for i, all_of_it in enumerate(totals):
+        x, told, below = plot.left + slot * i, [names[i]], 0.0
+        if all_of_it <= 0:
+            if none:
+                plot.parts.append(_hit(x, TOP, slot, plot.height, f"{names[i]}\n{none}"))
             continue
-        x, told, below = plot.left + slot * i, [labels[i]], 0.0
+        if total:
+            told.append(total(all_of_it))
         parts = [(name, color, values[i] or 0) for name, color, values in series if (values[i] or 0) > 0]
         for part, (name, color, v) in enumerate(parts):
             bottom, top = plot.y(below), plot.y(below + v)
@@ -227,15 +266,11 @@ def stacked_bars(
             plot.bar(x + (slot - thick) / 2, top + split, thick, max(0.5, bottom - top - split), color, last)
             told.append(f"{name}: {(tip or unit)(v)}")
             below += v
-        plot.parts.append(  # (the whole column shows the values)
-            f'<rect x="{x:.1f}" y="{TOP}" width="{slot:.1f}" height="{plot.height}" class="hit">'
-            f"<title>{esc(chr(10).join(told))}</title></rect>"
-        )
+        plot.parts.append(_hit(x, TOP, slot, plot.height, "\n".join(told)))
     if ref:
         plot.line(plot.y(ref), "ref")
-        plot.text(plot.w - RIGHT, plot.y(ref) - 5, "reflab", ref_label)
     most = max(range(n), key=totals.__getitem__)
-    return plot.svg(f"{labels[0]} to {labels[-1]}: at most {(tip or unit)(totals[most])}, {labels[most]}")
+    return plot.svg(f"{names[0]} to {names[-1]}. The most is {(total or tip or unit)(totals[most])}, {names[most]}.")
 
 
 def line_chart(
@@ -248,10 +283,12 @@ def line_chart(
     from_last: bool = False,
     shaded: bool = False,
     instead: str = "Nothing in this range.",
+    names: Sequence[str] = (),
 ) -> str:
     """A None among the values is a gap in the line; if there is nothing else, instead is said. The points are dots
     where they are few, else only one with no neighbour and, in a chart up to now (from_last), each line's last, with
-    its value where there is one line."""
+    its value where there is one line. Where there is no room for dots, a point with no neighbour is a piece of line.
+    names: what a tip calls each point, where that is not its label."""
     known = [v for _, _, values in series for v in values if v is not None]
     if not known:
         return nothing(instead)
@@ -266,28 +303,31 @@ def line_chart(
         lo = max(0.0, lo - (hi - lo) * 0.15)
     plot = Plot(nice_ticks(lo, hi), unit, wide)
     plot.x_labels(labels, from_last)
-    slot = plot.width / len(labels)
+    slot, names = plot.width / len(labels), names or labels
     for name, color, values in series:
         points = [None if v is None else (plot.left + slot * (i + 0.5), plot.y(v)) for i, v in enumerate(values)]
         for stretch in _stretches(points):
             if len(stretch) > 1:
                 plot.path(stretch, color, shaded)
+            elif slot < DOT:
+                x, y = stretch[0]
+                plot.path([(x - slot / 2 + 1, y), (x + slot / 2 - 1, y)], color, shaded)
         last = max((i for i, p in enumerate(points) if p is not None), default=None)
         few = sum(p is not None for p in points) <= FEW
         for i, point in enumerate(points):
             if point is None:
                 continue
-            alone = (i == 0 or points[i - 1] is None) and (i + 1 == len(points) or points[i + 1] is None)
-            said = f"{labels[i]}\n{name}: {(tip or unit)(values[i])}"  # type: ignore[arg-type]
+            alone = slot >= DOT and (i == 0 or points[i - 1] is None) and (points[i + 1 :] or [None])[0] is None
+            said = f"{names[i]}\n{name}: {(tip or unit)(values[i])}"  # type: ignore[arg-type]
             plot.dot(*point, color, said, seen=alone or few or (from_last and i == last))
         if last is not None and from_last and len(series) == 1:
             y, before = points[last][1], points[last - 1] if last else None  # type: ignore[index]
             above = before is None or before[1] >= y
             value = (tip or unit)(values[last])  # type: ignore[arg-type]
-            right = min(plot.w - 2, points[last][0] + CHAR * len(value) / 2 + 2)  # type: ignore[index]
-            plot.text(right, y - 10 if above and y > TOP + 12 else y + 19, "end", value)
-    said = [f"{name} {_from_to(values, tip or unit)}" for name, _, values in series]
-    return plot.svg(f"{labels[0]} to {labels[-1]}: {', '.join(said)}")
+            right = min(plot.w - 2, points[last][0] + width_of(value) / 2 + 2)  # type: ignore[index]
+            plot.text(right, y - 10 if above and y > TOP + 12 else y + TEXT + 8, "end", value)
+    said = "".join(f" {name} {_from_to(values, tip or unit)}." for name, _, values in series)
+    return plot.svg(f"{names[0]} to {names[-1]}.{said}")
 
 
 def _from_to(values: Values, named: Format) -> str:
@@ -332,7 +372,7 @@ def against(
     hi = hi or max(max(p[:2]) for r in real for p in r.points)
     ticks = nice_ticks(lo, hi)
     strip = 58 if counts else 0
-    below = BOTTOM + 16 + strip
+    below = BOTTOM + LINE + strip
     plot = Plot(ticks, unit, False, min(330, max(230, round(half_width() * 0.62))) + strip, below)
     low, span = ticks[0], ticks[-1] - ticks[0]
 
@@ -341,7 +381,7 @@ def against(
 
     named = unit.at(ticks[1] - ticks[0])
     for t in ticks:
-        plot.text(min(x(t), plot.w - CHAR * len(named(t)) / 2), plot.h - 20, "xlab", named(t))
+        plot.text(min(x(t), plot.w - width_of(named(t)) / 2), plot.h - 4 - LINE, "xlab", named(t))
     plot.text(plot.left + plot.width / 2, plot.h - 4, "axlab", xlabel)
     for r in real:
         if len(r.band) > 1:
@@ -359,7 +399,7 @@ def against(
             plot.dot(a, b, r.color, tip)
     _strip(plot, counts, x, strip)
     at = [f"{unit(a)} {unit(b)}" for a, b, _ in real[-1].points]
-    return plot.svg(f"{xlabel} and what happened: {', '.join(at)}")
+    return plot.svg(f"{xlabel} and what happened, {', '.join(at)}.", "points")
 
 
 def _strip(plot: Plot, counts: Sequence[tuple[float, float, int]], x: Callable[[float], float], strip: int) -> None:
@@ -374,7 +414,4 @@ def _strip(plot: Plot, counts: Sequence[tuple[float, float, int]], x: Callable[[
             slot, height = x(b) - x(a), max(1, room * n / most)
             thick = min(THICKEST, max(1, slot - GAP))
             plot.bar(x(a) + (slot - thick) / 2, base - height, thick, height, "muted")
-            plot.parts.append(
-                f'<rect x="{x(a):.1f}" y="{base - room:.1f}" width="{slot:.1f}" height="{room}" class="hit">'
-                f"<title>{esc(many(n, 'answer'))}</title></rect>"
-            )
+            plot.parts.append(_hit(x(a), base - room, slot, room, many(n, "answer")))
