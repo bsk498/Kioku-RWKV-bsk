@@ -10,8 +10,9 @@ import time
 from types import SimpleNamespace
 from typing import Any
 
+from ..config import on
 from ..core import guard, patch
-from . import deckread, inplace
+from . import deckread, heatmap, inplace
 from .deckfacts import enabled, facts, last_counts
 from .pageparts import DECK
 
@@ -43,7 +44,7 @@ def _at_once(overview: Any) -> None:
     overview._rwkv_counts_pending = deck["id"] in mw.deckBrowser._rwkv_pending_deck_ids
     try:
         with (
-            inplace.only(gui_hooks.overview_will_render_content, inplace.told),
+            inplace.only(gui_hooks.overview_will_render_content, inplace.told, heatmap.put_on_deck),
             deckread.reads(_as_read(deck, node)),
         ):
             inplace.at_once(DECK, overview._renderPage, bare=True)
@@ -130,8 +131,17 @@ def _patch() -> None:
         facts.deck = deck
         return deck
 
+    def read(col: Any) -> dict[str, Any] | None:
+        got = deckread.read_deck(col)
+        return got and {**got, "heat": heatmap.of_deck(col, got["node"])}
+
+    def least(col: Any) -> dict[str, Any] | None:
+        if not on("heat_deck"):  # (or every deck would be counted for nothing)
+            return None
+        return {"heat": heatmap.of_deck(col, col.sched.deck_due_tree(col.decks.get_current_id()))}
+
     deckread.alongside(
-        module, "get_counts", read=deckread.read_deck, wanted=_wanted, before=lambda _counts: None, after=_drawn
+        module, "get_counts", read=read, wanted=_wanted, before=lambda _counts: None, after=_drawn, least=least
     )
 
 

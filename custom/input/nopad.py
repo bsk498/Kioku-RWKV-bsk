@@ -19,9 +19,9 @@ SLOP = 6  # px around the box that still count as on it
 
 def _number_box(widget: Any) -> Any:
     """The spin box a focus widget belongs to (its line edit, or itself)."""
-    from aqt.qt import QAbstractSpinBox
+    from aqt.qt import QAbstractSpinBox, QObject
 
-    for w in (widget, widget.parent()):
+    for w in (widget, QObject.parent(widget)):  # (an add-on's own `parent` may hide it)
         if isinstance(w, QAbstractSpinBox):
             return w
     return None

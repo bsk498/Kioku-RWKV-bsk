@@ -87,9 +87,9 @@ def bottom_bar_page(env: ui39.Env) -> str:
 
 DECKS = ["Animal Biology Lectures", "Animal Biology Lectures::Cardiology",
          "Animal Biology Lectures::Comparative & Evolutionary Anatomy", "Animal Biology Lectures::Nephrology",
-         "Clinical Cases", "Skills::ECG Cases", "Skills::Missed Questions", "Pharmacology"]
-COUNTS = {"Cardiology": (12, 3, 148), "Comparative & Evolutionary Anatomy": (20, 1, 37), "Clinical Cases": (0, 0, 5),
-          "ECG Cases": (0, 0, 0), "Missed Questions": (4, 2, 61), "Pharmacology": (0, 0, 0)}
+         "Worked Examples", "Skills::Map Cases", "Skills::Harder Questions", "Pharmacology"]
+COUNTS = {"Cardiology": (12, 3, 148), "Comparative & Evolutionary Anatomy": (20, 1, 37), "Worked Examples": (0, 0, 5),
+          "Map Cases": (0, 0, 0), "Harder Questions": (4, 2, 61), "Pharmacology": (0, 0, 0)}
 
 
 def _inline_images(html: str) -> str:

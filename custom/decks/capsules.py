@@ -2,7 +2,7 @@
 
 They are the links of Anki's bottom bar, which has no buttons in view when an add-on hides them and is then closed
 (topbar.py): Create Deck, Import File, Get Shared Decks; Options, Custom Study and the rest. They stand under everything
-else on the page, also what add-ons put there (Review Heatmap, Remaining Time's estimate). pagelook.py and congrats.py
+else on the page, the heat map and what add-ons put there (Remaining Time's estimate) too. pagelook.py and congrats.py
 ask for them.
 """
 

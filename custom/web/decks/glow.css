@@ -11,5 +11,5 @@ html body::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer
   background: linear-gradient(var(--canvas), transparent 140px, transparent 65%, var(--canvas)),
     radial-gradient(120% 60% at 20% 30%, var(--kc-g1), transparent),
     radial-gradient(110% 60% at 100% 70%, var(--kc-g2), transparent); }
-html body table.kc-decks, #kc-today, #studiedToday, center > table table, html body .rh-container { background: var(--kc-card) !important; }
+html body table.kc-decks, #kc-today, #studiedToday, center > table table, #kc-heat { background: var(--kc-card) !important; }
 @media (prefers-reduced-transparency: reduce) { html body::before { display: none; } }

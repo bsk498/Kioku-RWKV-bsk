@@ -1,5 +1,5 @@
 """-79: Text Size (textsize.py), the page's colour for the bars (pagecolour.py), the
-smaller Undo capsule, the heatmap's rounded calendar. (The opening screen's 2 s and its wait for
+smaller Undo capsule. (The opening screen's 2 s and its wait for
 the pages: t76.) Needs KIOKU_APP and KIOKU_REAL (ui39);
 
     python3 t79.py [shots-folder]
@@ -32,7 +32,6 @@ from kioku.custom.core import assets, pagescale  # noqa: E402
 from kioku.custom.bars import barpages, pagecolour  # noqa: E402
 from kioku.custom.review import undotoast  # noqa: E402
 from kioku.custom.settings import migrate  # noqa: E402
-from kioku.custom.system import heatmap  # noqa: E402
 from kioku.custom.ui import textsize  # noqa: E402
 
 # --- Text Size --------------------------------------------------------------------------------
@@ -124,9 +123,8 @@ check("the safe-area script carries page px", "'69px'" in windows._safe_area_js(
       windows._safe_area_js(QMargins(0, 59, 0, 34))[:160])
 pagescale.RATIO[0] = saved_ratio
 
-# --- smaller Undo capsule, rounded heatmap ------------------------------------------------------
+# --- smaller Undo capsule ------------------------------------------------------------------------
 check("the Undo capsule smaller (34 px, 14 px text)", "height: 34px" in assets.load("review/undotoast.css") and "500 14px" in assets.load("review/undotoast.css"))
-check("the heatmap in a rounded card, its days rounded (-99)", "border-radius: 26px" in heatmap.look() and "rx: 2px" in heatmap.look())
 check("no rounded corners setting any more (-87)", "corners" not in custom.config.DEFAULTS and "corners" not in migrate.NO_ROW)
 
 

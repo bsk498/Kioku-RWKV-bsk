@@ -63,17 +63,15 @@ async def deck_list(html):
         got = await page.evaluate("""() => {
             const box = q => { const e = document.querySelector(q); const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.height]; };
             const s = getComputedStyle(document.querySelector('#studiedToday')), b = getComputedStyle(document.body);
-            return { list: box('table.kc-decks'), line: box('#studiedToday span'), heat: box('.rh-container'), color: s.color, page: b.color,
+            return { list: box('table.kc-decks'), line: box('#studiedToday span'), heat: box('#kc-heat'), color: s.color, page: b.color,
                      shown: s.display, tiles: [...document.querySelectorAll('#kc-today .kc-tile span')].map(e => e.textContent) }; }""")
         await browser.close()
     return got
 
 
-gui_hooks.deck_browser_will_render_content.append(lambda _b, c: setattr(
-    c, "stats", c.stats + '<div class="rh-container rh-view-deckbrowser"><div class="heatmap" style="height:90px"></div></div>'))
 got = asyncio.run(deck_list(pages45.deck_list_page(env)))
 check("the cards studied today are on the deck list", got["shown"] != "none" and got["line"][2] > 10, got)
-check("... right under the decks, and clear of the heatmap's box",
+check("... right under the decks, and clear of the heat map's box",
       6 <= got["line"][0] - got["list"][1] <= 24 and 8 <= got["heat"][0] - got["line"][1] <= 24, got)
 check("... in the page's text color", got["color"] == got["page"], got)
 check("... with the counts over the list as they were", got["tiles"] == ["Due", "Learning", "New"], got["tiles"])

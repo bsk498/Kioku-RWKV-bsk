@@ -94,30 +94,35 @@ def alongside(
     wanted: Callable[[Any], bool],
     before: Callable[[Any], None],
     after: Callable[[Any, Any], None],
+    least: Callable[[Any], Any],
 ) -> None:
     """The query `name` of one of Anki's modules also reads what its drawing will ask for. `before` sees the result
-    ahead of Anki's code, `after` the result and what was read once it has drawn."""
+    ahead of Anki's code, `after` the result and what was read once it has drawn. With the pages drawn Anki's way only
+    `least` is read, for what the kit adds to them."""
     plain = module.QueryOp  # (a class: patch.around is for functions)
 
     def QueryOp(*, op: Callable[[Any], Any], success: Callable[[Any], Any], **more: Any) -> Any:  # noqa: N802
-        if getattr(op, "__name__", "") != name or not enabled():
+        if getattr(op, "__name__", "") != name:
             return plain(op=op, success=success, **more)
         got: list[Any] = [None]
+        whole = enabled()
 
         def both(col: Any) -> Any:
             result = op(col)
             try:
                 if wanted(result):
-                    got[0] = read(col)
+                    got[0] = read(col) if whole else least(col)
             except Exception:
                 logger.exception("reading ahead for the %s", name)
             return result
 
         def done(result: Any) -> None:
-            before(result)
+            if whole:
+                before(result)
             with reads(got[0]):
                 success(result)
-            after(result, got[0])
+            if whole:
+                after(result, got[0])
 
         return plain(op=both, success=done, **more)
 

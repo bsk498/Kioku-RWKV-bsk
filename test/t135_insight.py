@@ -8,8 +8,8 @@
   on), cards in a filtered deck in their own. What was open stays open with another range, the order also once the
   window was closed. A deck that is alone begins open, a long list says how many more there are. 380 decks, and names
   of one level.
-- Neither that tab nor RWKV Calibration, whose reads of the review log begin with "with", costs Review Heatmap its kept
-  answers (custom/system/history.py). A write that begins so does.
+- Neither that tab nor RWKV Calibration, whose reads of the review log begin with "with", costs the heat map what it
+  has kept (custom/decks/heatdata.py). A write that begins so does.
 
 The window and its page are the real ones, beside a real collection (board135.py). RT_ADDONS: another copy of the
 add-on.
@@ -173,29 +173,25 @@ check(
     greek.inside[0].retention == 0.75 and tree[1].retention is None and languages.inside[0].retention is None,
 )
 
-# --- Review Heatmap's kept answers ------------------------------------------------------------------------------------
+# --- the heat map's kept answers ---------------------------------------------------------------------------------------
+from kioku.custom.core import start  # noqa: E402
+from kioku.custom.decks import heatdata  # noqa: E402
 from kioku.custom.rwkv import rwkvlog  # noqa: E402
-from kioku.custom.system import dbreads, history  # noqa: E402
+from kioku.custom.system import dbreads  # noqa: E402
 
-HEATMAP = (
-    "SELECT CAST(STRFTIME('%s', id / 1000 - 14400, 'unixepoch', 'localtime', 'start of day') AS int) AS day, "
-    "COUNT() FROM revlog GROUP BY day ORDER BY day"
-)
-keep_s, history.KEEP_S = history.KEEP_S, 0  # (this log is read in no time)
+start._backend_ready = True
+dbreads._patch()
 
 
 def still_kept(then):
-    """Whether what Review Heatmap was given, and the file of it, outlast that."""
-    col.db.all(HEATMAP)
-    kept = dbreads._history
-    kept.changed = True
-    kept.save()
-    assert kept.entries and os.path.exists(kept.path), "Review Heatmap's read isn't kept"
+    """Whether what the heat map has read outlasts that."""
+    heatdata.store.read(col, ())
+    assert heatdata.store.known(), "the heat map's read isn't kept"
     then()
-    return bool(kept.entries) and os.path.exists(kept.path)
+    return bool(heatdata.store.kept)
 
 
-check("the Speed tab's read leaves what is kept for Review Heatmap", still_kept(lambda: revstats.spent(col, 30)))
+check("the Speed tab's read leaves what the heat map has kept", still_kept(lambda: revstats.spent(col, 30)))
 check("... RWKV Calibration's kind of read too", still_kept(lambda: rwkvlog.read_days(col, start_today * 1000)))
 first = "(select min(id) from revlog)"
 for write in (
@@ -206,7 +202,6 @@ for write in (
     check(
         f"... but not a write: {' '.join(write.split())[:30]}…", not still_kept(lambda sql=write: col.db.execute(sql))
     )
-history.KEEP_S = keep_s
 
 # --- the start of a question ------------------------------------------------------------------------------------------
 questions = importlib.import_module("rt_rwkv.dashboard.questions")

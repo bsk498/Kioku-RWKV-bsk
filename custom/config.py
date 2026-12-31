@@ -116,6 +116,15 @@ DEFAULTS: dict[str, Any] = {
     "due_only": False,  # deckfind.py: Due Only is on, as last tapped there
     "pull_sync": True,  # pagelook.py: pull the deck list down to sync
     "next_deck": True,  # nextdeck.py: the finished deck's page offers the next one with cards due
+    # heatmap.py: a square for every day's reviews
+    "heat_list": True,  # under the deck list
+    "heat_deck": True,  # on a deck's page: that deck's
+    "heat_figures": True,  # the average, the days learned and the streaks under it
+    "heat_color": "green",  # one of accent.COLOURS, or accent: the same as that
+    "heat_span": "year",  # year / half (six months)
+    "heat_due": True,  # the days ahead by the cards due then
+    "heat_left_out": [],  # deck ids: with their subdecks, not counted under the deck list
+    "heat_from_addon": False,  # heataddon.py: Review Heatmap's own settings have been taken over
     "density": "standard",  # deckskin.py: compact / standard / roomy rows
     "page_tint": "accent",  # deckskin.py: the color behind the decks (TINTS, OTHER_TINTS)
     "page_depth": "medium",  # deckskin.py: how deep it is: soft / medium / deep
@@ -241,7 +250,6 @@ DEFAULTS: dict[str, Any] = {
     "backup_hours": 3,  # battery.py: hours between Anki's automatic backups
     "backup_skipped": None,  # backups.py: the last automatic one had no room in memory (when, and which profile's)
     "open_in": True,  # openin.py: decks and add-ons from the share sheet
-    "history_reads": True,  # history.py: Review Heatmap's history read is kept and topped up
     "recover_pages": True,  # recover.py: Anki draws a page again when iOS ended its process
     # --- speed, battery, readings ---
     "speed": True,  # speed.py, lookups.py, loads.py, eventfilter.py, pagescripts.py, gcquiet.py, barmeasure.py
@@ -317,7 +325,7 @@ def reset() -> None:
     import aqt
 
     # (records of what was done once, not settings: a deleted Remaining Time stays away, its place is left alone)
-    kept = {k: value(k) for k in ("rt_built_in", "rt_placed")}
+    kept = {k: value(k) for k in ("rt_built_in", "rt_placed", "heat_from_addon")}
     aqt.mw.pm.meta[KEY] = {}
     # (with these two, or migrate.py would take what is stored for an old version's settings)
     save({**{k: DEFAULTS[k] for k in ("bar_style", "pad_turned")}, **kept})

@@ -155,5 +155,9 @@ def bar_options() -> list[tuple[str, str, Any]]:
     ]
 
 
+def heat_options() -> list[tuple[str, str, Any]]:
+    return [("accent", "Same as Buttons and Links", accent.colour(night())), *accent_options()]
+
+
 def accent_options() -> list[tuple[str, str, Any]]:
     return [(key, value[0], value[2 if night() else 1]) for key, value in accent.COLOURS.items()]

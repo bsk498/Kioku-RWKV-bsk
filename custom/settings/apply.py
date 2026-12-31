@@ -126,6 +126,13 @@ DECK_PAGES = frozenset(
         "page_moves",
         "ios_pages",
         "today_card",
+        "heat_list",
+        "heat_deck",
+        "heat_figures",
+        "heat_color",
+        "heat_span",
+        "heat_due",
+        "heat_left_out",
         "pull_sync",
         "voiceover",
     }

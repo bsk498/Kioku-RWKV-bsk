@@ -138,7 +138,7 @@ try:
     import importlib
 
     names = ["profiling", "speed", "fastpb", "touch", "padinput", "gamepadlook", "battery", "recover", "pace",
-             "dbreads", "heatmap", "rwkvcores", "rwkvstate", "limitlabel", "barpages", "strip", "bottombar", "deckbar", "topbar",
+             "dbreads", "rwkvcores", "rwkvstate", "limitlabel", "barpages", "strip", "bottombar", "deckbar", "topbar",
              "batteryicon", "pagelook", "undotoast", "autosync", "gestures", "uikit", "landscape", "scrolling", "settings_ui", "menus",
              "navbar", "addonsui", "ankiwindows", "appicon", "cardtext", "moremenu"]
     WHERE = {n.rpartition(".")[2]: n for n in (*custom.core.start.FEATURES, "core.safestart")}

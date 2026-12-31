@@ -17,6 +17,7 @@ from ..core import guard
 from ..core.state import is_night
 from ..ui import look
 from . import alertpanel, alerts, dimming, parts
+from .ownnames import callable_names
 from .parts import DONE, ROUND_CARD
 
 logger = logging.getLogger(__name__)
@@ -131,10 +132,11 @@ class _Card(QObject):
         import kioku.windows as windows
 
         w = self.w
-        if w.isVisible() and alertpanel.is_card(w):
-            alertpanel.even_buttons(w)
-            avail = windows._available()
-            windows._center(w, windows._card_size(w, avail).expandedTo(w.minimumSize()), avail)
+        with callable_names([w]):
+            if w.isVisible() and alertpanel.is_card(w):
+                alertpanel.even_buttons(w)
+                avail = windows._available()
+                windows._center(w, windows._card_size(w, avail).expandedTo(w.minimumSize()), avail)
 
     def paint(self) -> None:
         w, night = self.w, is_night()

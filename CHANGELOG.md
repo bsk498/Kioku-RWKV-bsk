@@ -3,6 +3,31 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -137 (2026-12-31)
+
+### Added
+
+- **Heat map**, under the deck list and on a deck's page, built in where the add-on Review Heatmap was needed before. Every day has a
+  square, stronger in color the more you reviewed, and the days ahead show the cards due. Tap a day, or slide along the days, to read
+  its count, and Show Cards opens them in Browse. The arrows go to other years. The streak, the longest one, the daily average and
+  the share of days learned stand below. The page of a deck you have finished for today stays without it.
+- Settings › Decks › Heat Map has its color, a full year or six months, the days ahead, the figures, where it is shown, and decks
+  to leave out.
+
+### Changed
+
+- The add-on **Review Heatmap** isn't loaded while the built-in heat map is on, and its settings are taken over once: color, span,
+  decks left out, the figures and where it was shown. Its row in Tools › Add-ons says that it can be deleted. With both of the
+  heat map's switches off, or All Changes off, it loads again at the next start, without the phone layout and the faster reading
+  it had from Kioku Custom.
+- The heat map counts in the background with the decks' counts, and reads only what is new since the last time.
+
+### Fixed
+
+- An error, "'AnkiQt' object is not callable", when the screen changed while an add-on's window was open that uses one of Qt's names
+  for something of its own. Review Heatmap's settings window was one. The same error came with a tap on another tab in some of them,
+  as the keyboard opened, or as a window's title changed, and Back didn't close one whose Close button has such a name.
+
 ## -136 (2026-12-31)
 
 ### Changed

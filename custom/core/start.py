@@ -56,7 +56,6 @@ FEATURES = (
     "review.quickflip",
     "review.between",
     "system.dbreads",
-    "system.heatmap",
     "rwkv.rwkvcores",
     "rwkv.rwkvstate",
     "review.limitlabel",
@@ -83,9 +82,11 @@ FEATURES = (
     "system.soundend",
     "review.cardedge",
     "decks.deckfacts",
+    "decks.heataddon",
     "decks.inplace",  # (first of these: it is told what a page holds before the others add to it)
     "decks.listscreen",  # (after inplace)
     "decks.deckscreen",  # (after inplace)
+    "decks.heatmap",  # (after inplace: it adds to what that has taken note of)
     "decks.covers",
     "decks.deckskin",
     "decks.tablename",
@@ -138,6 +139,7 @@ FEATURES = (
     "ui.navbar",
     "windows.addonsui",
     "windows.ankiwindows",
+    "windows.ownnames",  # (after both that go around Kioku's fitting of a window)
     "browse.browseside",
     "browse.nokeyboard",
     "browse.browsetree",  # (after browseside)

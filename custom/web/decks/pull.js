@@ -32,7 +32,7 @@
     pulled = 0;
   }, {passive: true});
   document.addEventListener("touchmove", function (e) {
-    if (window.kcHeld) { start = null; hide(); }  // (a deck being carried)
+    if (window.kcHeld || window.kcAlong) { start = null; hide(); }  // (a deck being carried, a finger along the heat map's days)
     if (start === null) { return; }
     pulled = e.touches[0].clientY - start;
     if ((document.scrollingElement || document.body).scrollTop > 0 || pulled < 0) { start = null; hide(); return; }

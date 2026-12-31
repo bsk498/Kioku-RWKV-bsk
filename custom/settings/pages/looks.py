@@ -6,7 +6,7 @@ from typing import Any
 
 from ...bars import barstyle, motion, sun, tone
 from ...config import settings
-from ...decks import deckskin, pagetext, sidebar
+from ...decks import deckskin, heataddon, heatmap, pagetext, sidebar
 from ...review import cardstyle, roomy
 from ...system import appicon
 from ...ui import textsize
@@ -100,6 +100,8 @@ def decks(page: Any, phone: Any) -> None:
     phone.choice(card, "density", "Row Spacing", deckskin.DENSITY)
     phone.switch(card, "today_card", "Today at the Top")
     phone.switch(card, "deck_search", "Search and Due Only")
+    if phone.nav is not None:
+        card.nav("Heat Map", lambda: phone.go("Heat Map"))
     card = page.section("Actions")
     phone.switch(card, "deck_swipe", "Swipe a Deck")
     phone.switch(card, "deck_hold", "Hold a Deck")
@@ -112,6 +114,88 @@ def decks(page: Any, phone: Any) -> None:
         phone.switch(card, "card_drag", "Drag Cards to a Deck")
         page.note("In Browse, hold a card and drag it onto a deck in the sidebar.")
     page.note("Colors are in Appearance.")
+    if phone.nav is None:
+        heat_map(page, phone)
+
+
+def heat_map(page: Any, phone: Any) -> None:
+    card = page.section("Heat Map" if phone.nav is None else "")
+    phone.switch(card, "heat_list", "Under the Deck List")
+    phone.switch(card, "heat_deck", "On a Deck's Page")
+    page.note("Every day has a square. Tap one for its reviews and to see its cards.")
+    if heataddon.still_here():
+        page.note("With either of these on, the add-on Review Heatmap is left out from the next time Kioku starts.")
+    card = page.section("Look")
+    phone.swatches(card, "heat_color", "Color", palettes.heat_options)
+    phone.choice(card, "heat_span", "Days Shown", heatmap.SPANS)
+    phone.switch(card, "heat_due", "Cards Due on Days Ahead")
+    phone.switch(card, "heat_figures", "Streak and Averages")
+    if phone.nav is None:
+        return
+    card = page.section()
+    phone.joined["heat_left_out"] = (_how_many, {"heat_left_out"})
+    phone.widgets["heat_left_out"] = card.nav("Decks Left Out", lambda: _left_out(phone), detail=_how_many(settings()))
+    page.note("Not counted under the deck list. Each deck's own page still has its heat map.")
+
+
+def _there(s: dict[str, Any]) -> list[tuple[str, int]]:
+    """The decks left out that there still are, by name."""
+    import aqt
+
+    ids = (int(did) for did in s["heat_left_out"])
+    return sorted((name, did) for did in ids if (name := aqt.mw.col.decks.name_if_exists(did)))
+
+
+def _how_many(s: dict[str, Any]) -> str:
+    return str(len(_there(s)) or "None")
+
+
+def _left_out(phone: Any) -> None:
+    """The decks, each with a tick that a tap takes away or gives back, and a row for one more."""
+    import aqt
+
+    decks_ = aqt.mw.col.decks
+
+    def left_out() -> list[int]:
+        return [int(did) for did in settings()["heat_left_out"]]
+
+    def tapped(did: int, rows: dict[int, Any]) -> None:
+        out = left_out()
+        rows[did].kc_tick(did not in out)
+        phone.changed("heat_left_out", [d for d in out if d != did] if did in out else [*out, did])
+
+    def picked(dialog: Any) -> None:
+        did = decks_.id_for_name(dialog.name) if dialog.name else None
+        if did is None:
+            return
+        if int(did) not in left_out():
+            phone.changed("heat_left_out", [*left_out(), int(did)])
+        phone.nav.back()
+
+    def add() -> None:
+        from aqt.studydeck import StudyDeck
+
+        StudyDeck(
+            aqt.mw,
+            accept="Leave Out",
+            title="Leave Out a Deck",
+            parent=phone.scroll.window(),
+            geomKey="selectDeck",
+            callback=picked,
+        )
+
+    def build(page: Any) -> None:
+        names = _there(settings())
+        rows: dict[int, Any] = {}
+        if names:
+            card = page.section()
+            for name, did in names:
+                rows[did] = card.check(name.replace("::", " › "), True, lambda d=did: tapped(d, rows))
+            page.note("Tap a deck to count it again. Subdecks go with it.")
+        card = page.section()
+        card.action("Leave Out a Deck…", add)
+
+    phone.open_fresh("left out", "Decks Left Out", build)
 
 
 def cards(page: Any, phone: Any) -> None:

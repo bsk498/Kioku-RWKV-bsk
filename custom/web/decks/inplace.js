@@ -73,14 +73,14 @@
   }
 
   function under() {  // what add-ons put under the rows
-    var u = p.under, live = [], part = table.parentNode, scripts = [], heat = false, i;
+    var u = p.under, live = [], part = table.parentNode, scripts = [], i;
     for (var e = p.list ? table.nextElementSibling : table; e && (e = e.nextElementSibling);) { live.push(e); }
     if (live.length !== u.n) { return false; }
     function put(html, where) {
       var f = made(html);
-      heat = heat || !!f.querySelector(".rh-container #cal-heatmap");  // (it can be there without its calendar)
       scripts.push.apply(scripts, f.querySelectorAll("script"));
-      late.push.apply(late, f.children);
+      // (what only takes the place of itself, like the heat map, doesn't fade in)
+      late.push.apply(late, [].filter.call(f.children, function (e) { return !e.id || !document.getElementById(e.id); }));
       part.insertBefore(f, where);
     }
     var files = {};
@@ -90,19 +90,14 @@
       put(u.cut[2], live[u.cut[0] + u.cut[1]] || null);
       for (i = 0; i < u.cut[1]; i++) { live[u.cut[0] + i].remove(); }
     }
+    if (window.kcHeat) { window.kcHeat(); }
     // a script that is put in doesn't run: one made here does, each after the one before it, and after those of the change
-    // before this one, whose files may still be on their way (the heatmap: Undo right after a return)
+    // before this one, whose files may still be on their way (Undo right after a return)
     window.kcScripts = (window.kcScripts || Promise.resolve()).then(function () { return new Promise(function (done) {
       (function run() {
         var s = scripts.shift();
         if (s && !s.isConnected) { return run(); }  // (the change after this one has taken it out)
-        if (!s) {
-          done();
-          if (heat) {
-            setTimeout(function () { if (!part.querySelector(".rh-container svg")) { no("heatmap"); } }, 400);
-          }
-          return;
-        }
+        if (!s) { return done(); }
         if (s.src && files[s.src]) { return run(); }
         var n = document.createElement("script");
         for (var a = 0; a < s.attributes.length; a++) { n.setAttribute(s.attributes[a].name, s.attributes[a].value); }

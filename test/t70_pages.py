@@ -4,8 +4,8 @@
   overview's inset, type and blue, with the overview's capsules at its end; and the styling it
   turns on in the main window turned off for the pages after it (it ran on every later deck
   list, overview and review: a script and a style pass each, Study Now in Helvetica);
-- the overview as wide as the deck list's card in landscape, Review Heatmap centred there,
-  its four figures two to a row in landscape too, the page's end clear of the home indicator;
+- the overview as wide as the deck list's card in landscape, the heat map as wide,
+  its four figures in one row there, the page's end clear of the home indicator;
 - zeros grey on Today and the overview, as the deck rows'; the deck card ending with its last
   row; the pull capsule set off from the Today card under it; the overview's capsules Anki's
   own links (Unbury, no Description for a filtered deck); dead rules and listeners gone;
@@ -24,7 +24,6 @@ import os
 import re
 import subprocess
 import sys
-import time
 import types
 
 sys.argv = [sys.argv[0]]
@@ -45,7 +44,6 @@ def check(name, ok, detail=""):
 
 
 import aqt  # noqa: E402
-from aqt import gui_hooks  # noqa: E402
 from aqt.deckbrowser import DeckBrowser  # noqa: E402
 from aqt.overview import Overview  # noqa: E402
 from aqt.qt import QFont, Qt  # noqa: E402
@@ -55,7 +53,8 @@ from PyQt6.QtTest import QTest  # noqa: E402
 import kioku.custom as custom  # noqa: E402
 from kioku.custom.core import assets, pages  # noqa: E402
 from kioku.custom.decks import capsules, congrats, pagelook  # noqa: E402
-from kioku.custom.system import autosync, battery, heatmap  # noqa: E402
+from kioku.custom.decks import heatdata, heatmap  # noqa: E402
+from kioku.custom.system import autosync, battery  # noqa: E402
 
 OUT = os.path.join(HERE, "out", "t70_pages")
 os.makedirs(OUT, exist_ok=True)
@@ -199,35 +198,15 @@ check("capsules' CSS: the card's rules gone (48 px rows, the card's corners and 
       and "border-radius: 26px" not in row_css and "border-radius: 16px" in row_css
       and "height: 32px" in row_css, row_css)
 check("deck card: no padding under its last row", "padding: 0 0 6px" not in assets.load("decks/decklist.css"))
-check("Review Heatmap: the figures' grid at every width (portrait only before), the card's inset kept",
-      heatmap.look().count("@media") == 1 and "grid-template-columns" in heatmap.look()
-      and "100% - 32px" in heatmap.look())
 
 # ---- the pages in a browser ----------------------------------------------------------------------------------
-HEAT = ('<div class="rh-container"><div class="heatmap"><svg width="583" height="77" viewBox="0 0 583 77">'
-        '<rect width="583" height="77" fill="#7bc96f"/></svg></div><div class="streak">'
-        '<span class="streak-info">Daily average:</span> <span class="sstats">240 cards</span> '
-        '<span class="streak-info">Days learned:</span> <span class="sstats">100%</span> '
-        '<span class="streak-info">Longest streak:</span> <span class="sstats">1000 days</span> '
-        '<span class="streak-info">Current streak:</span> <span class="sstats">1000 days</span></div></div>'
-        '<style>.streak {margin-top: .5em} .streak-info {margin-left: 1em} .sstats {font-weight: bold}'
-        '.rh-container {margin: 1.5em auto 0}</style>')
+STUDIED = heatdata.Heat(20000, {-i: 240 for i in range(1000)}, {})
+heatmap.of_all = lambda _col: STUDIED  # (the deck list draws its own)
+HEAT = heatmap.card(STUDIED)
 ESTIMATE = ('<div id="rt-estimate" style="margin:0.9em auto 0;text-align:center">About <b>42m</b> to finish '
             'today\'s cards</div>')
 SIDE = 59  # Kioku's --kioku-safe-left/right in landscape
 PORTRAIT, LANDSCAPE = (462, 896), (1002, 426)
-
-
-def heat_decks(_browser, content):  # noqa: ANN001
-    content.stats += HEAT
-
-
-def deck_list(e):
-    gui_hooks.deck_browser_will_render_content.append(heat_decks)
-    try:
-        return pages45.deck_list_page(e)
-    finally:
-        gui_hooks.deck_browser_will_render_content.remove(heat_decks)
 
 
 def overview(e, counts):
@@ -246,7 +225,7 @@ TOUCH = """() => { window.touch = (kind, x, y) => {
 BOX = """(s) => { const e = document.querySelector(s); if (!e) return null;
   const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top),
   Math.round(r.bottom)]; }"""
-STREAK = """() => [...document.querySelectorAll('.streak span')].map(e => { const r = e.getBoundingClientRect();
+STREAK = """() => [...document.querySelectorAll('#kc-heat dl > *')].map(e => { const r = e.getBoundingClientRect();
   return [Math.round(r.top), Math.round(r.height)]; })"""
 FAINT = """() => { const s = document.createElement('span'); s.style.color = 'var(--fg-faint)';
   document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; }"""
@@ -362,11 +341,12 @@ async def browse(pages_in):
         await page.screenshot(path=os.path.join(OUT, "decks-light-p.png"), full_page=True)
         await ctx.close()
 
-        # deck list, landscape: the heatmap's figures two to a row, none broken
+        # deck list, landscape: the heat map's figures in one row, none broken
         ctx, page = await page_of(browser, decks_l, LANDSCAPE, land=True)
-        got["heat_l"] = await page.evaluate(BOX, ".rh-container")
+        got["heat_l"] = await page.evaluate(BOX, "#kc-heat")
         got["table_l"] = await page.evaluate(BOX, "table:has(.decktd)")
         got["streak_l"] = await page.evaluate(STREAK)
+        got["figure_l"] = await page.evaluate("[...document.querySelectorAll('#kc-heat dd')].map(e => e.innerText)")
         await page.screenshot(path=os.path.join(OUT, "decks-light-l.png"), full_page=True)
         await ctx.close()
 
@@ -397,10 +377,10 @@ async def browse(pages_in):
         await page.screenshot(path=os.path.join(OUT, "overview-light-p.png"), full_page=True)
         await ctx.close()
 
-        # overview, landscape: as wide as the deck list's card, the heatmap centred, the end clear
+        # overview, landscape: as wide as the deck list's card, the heat map centred, the end clear
         ctx, page = await page_of(browser, ov_l, LANDSCAPE, land=True)
         for key, sel in (("card", "center > table table"), ("study", "#study"), ("title", "center > h3"),
-                         ("heat", ".rh-container"), ("svg", ".rh-container svg"), ("caps", ".kc-actions")):
+                         ("heat", "#kc-heat"), ("svg", "#kc-heat .kc-days"), ("caps", ".kc-actions")):
             got["ov_l_" + key] = await page.evaluate(BOX, sel)
         got["ov_l_streak"] = await page.evaluate(STREAK)
         got["ov_l_end"] = await page.evaluate("() => document.scrollingElement.scrollHeight")
@@ -417,20 +397,18 @@ async def browse(pages_in):
     return got
 
 
-decks_p = deck_list(env)
+decks_p = pages45.deck_list_page(env)
 ov_p = overview(env, (12, 0, 148))
 ov_l = overview(env, (12, 3, 148))
 env_dark = ui39.Env(night=True, settings={"ios_pages": True, "today_card": True,
                                           "pull_sync": True})
-decks_dark = deck_list(env_dark)
+decks_dark = pages45.deck_list_page(env_dark)
 env = ui39.Env(night=False, settings={"ios_pages": True, "today_card": True, "pull_sync": True})
 got = asyncio.run(browse((decks_p, decks_p, decks_dark, ov_p, ov_l)))
 
 
-def two_rows(spans):
-    tops = sorted({t for t, _ in spans})
-    line = min(h for _, h in spans)
-    return len(spans) == 8 and len(tops) == 2 and all(h < line * 1.6 for _, h in spans)
+def one_row(figures):
+    return len(figures) == 4 and len({t for t, _ in figures}) == 1 and len({h for _, h in figures}) == 1
 
 
 check("deck card: its last row ends at the card's end (6 px strip under it before)", got["gap"] == 0, got["gap"])
@@ -442,10 +420,10 @@ if got["chromium"]:
     check(f"(Anki's styling on a deck list: {i['RecalcStyleCount']:.0f} style pass, {i['LayoutCount']:.0f} layout, "
           f"{(i['RecalcStyleDuration'] + i['LayoutDuration'] + i['ScriptDuration']) * 1000:.1f} ms here, each later "
           "page before -70; none now)", i["RecalcStyleCount"] >= 1, i)
-check("landscape deck list: the heatmap in the card's inset", got["heat_l"][:2] == got["table_l"][:2] == [75, 927],
+check("landscape deck list: the heat map in the card's inset", got["heat_l"][:2] == got["table_l"][:2] == [75, 927],
       (got["heat_l"], got["table_l"]))
-check("landscape: the heatmap's four figures two to a row, none broken (\"1000\" / \"days\" before)",
-      two_rows(got["streak_l"]), got["streak_l"])
+check("landscape: the heat map's four figures in one row, none broken", one_row(got["streak_l"]), got["streak_l"])
+check("(they are long ones)", got["figure_l"] == ["1,000 days", "1,000 days", "240", "100%"], got["figure_l"])
 pull_bg, today_bg, shadow, label, sent = got["pull"]
 check("dark: the pull capsule a grey above the Today card's, with the Undo capsule's shadow",
       pull_bg != today_bg and ".5" in shadow and "Syncing" in label and sent == ["kcsync"], got["pull"])
@@ -456,12 +434,12 @@ check("overview: Anki's links as its capsules", got["ov_caps"] == ["Options", "C
       got["ov_caps"])
 check("the congrats script elsewhere does nothing", got["guard"] == [False, 1], got["guard"])
 card = got["ov_l_card"]
-check("landscape overview: the card, Study Now and the heatmap as wide as the deck list's card (728 px before)",
+check("landscape overview: the card, Study Now and the heat map as wide as the deck list's card (728 px before)",
       card[:2] == got["ov_l_study"][:2] == got["ov_l_heat"][:2] == [75, 927], (card, got["ov_l_study"], got["ov_l_heat"]))
 check("... the title 4 px in, as in portrait", got["ov_l_title"][0] == 79, got["ov_l_title"])
 svg = got["ov_l_svg"]
-check("... the heatmap centred (on the left before)", abs((svg[0] + svg[1]) / 2 - 501) <= 1, svg)
-check("... its figures two to a row", two_rows(got["ov_l_streak"]), got["ov_l_streak"])
+check("... the heat map centred (on the left before)", abs((svg[0] + svg[1]) / 2 - 501) <= 1, svg)
+check("... its figures in one row", one_row(got["ov_l_streak"]), got["ov_l_streak"])
 check("... the page ends 46 px or more under the capsules (-84: the tab bar's room too; 18: over the home indicator)",
       got["ov_l_end"] - got["ov_l_caps"][3] >= 46, (got["ov_l_end"], got["ov_l_caps"]))
 if "congrats_p" in got:
@@ -718,7 +696,7 @@ missing = [c for c in ours if c[1] not in open(os.path.join(os.environ["KIOKU_AP
 check(f"patch_ipa checks the {len(ours)} places this relies on, all there", len(ours) == 5 and not missing, missing)
 KIT = os.path.join(HERE, "..", "custom")
 flakes = subprocess.run([sys.executable, "-m", "pyflakes"] + [os.path.join(KIT, f) for f in (
-    "pagelook.py", "deckcounts.py", "history.py", "autosync.py", "battery.py")],
+    "decks/pagelook.py", "decks/deckcounts.py", "decks/heatdata.py", "system/autosync.py", "system/battery.py")],
     capture_output=True, text=True)
 check("the area's files clean under pyflakes", flakes.returncode == 0 or "No module named pyflakes" in flakes.stderr,
       flakes.stdout + flakes.stderr)

@@ -1,7 +1,7 @@
 """-69, the deck list, overview, energy and start-up pass: Today's Due waits
 for RWKV's counts (no other decks' sum first), the Today card laid out again
 only when its figures change,
-Review Heatmap as wide as the overview's card, the overview's capsules still
+the heat map as wide as the overview's card, the overview's capsules still
 last; the sync when back waits for a busy Anki instead of being dropped, and
 pulling the list down starts no second one; Anki's 10-minute refresh held
 while Kioku is away, one when back; Profiling's heartbeat paused while away;
@@ -34,7 +34,6 @@ def check(name, ok, detail=""):
 
 
 import aqt  # noqa: E402
-from aqt import gui_hooks  # noqa: E402
 from aqt.deckbrowser import DeckBrowser  # noqa: E402
 from aqt.overview import Overview  # noqa: E402
 from PyQt6.QtTest import QTest  # noqa: E402
@@ -42,12 +41,10 @@ from PyQt6.QtTest import QTest  # noqa: E402
 import kioku.custom as custom  # noqa: E402
 from kioku.custom.core import compat  # noqa: E402
 from kioku.custom.core import pages  # noqa: E402
-from kioku.custom.decks import capsules, pagelook  # noqa: E402
+from kioku.custom.decks import capsules, heatdata, heatmap, pagelook  # noqa: E402
 from kioku.custom.system import autosync, battery  # noqa: E402
 
-HEATMAP = ('<div class="rh-container"><div class="heatmap" style="height:90px"></div>'
-           '<div class="streak"><span class="streak-info">Daily average:</span>'
-           '<span class="sstats">240 cards</span></div></div>')
+HEATMAP = heatmap.card(heatdata.Heat(20000, {-i: 240 for i in range(1000)}, {}))  # (the deck list draws its own)
 ESTIMATE = '<div id="rt-estimate" style="margin:0.9em auto 0">About <b>42m</b> to finish today\'s cards</div>'
 
 
@@ -68,21 +65,15 @@ def pending_deck_list(env):
         return render(self, top)
 
     DeckBrowser._renderDeckTree = with_pending
-    gui_hooks.deck_browser_will_render_content.append(heat_decks)
     try:
         return pages45.deck_list_page(env)
     finally:
         DeckBrowser._renderDeckTree = render
-        gui_hooks.deck_browser_will_render_content.remove(heat_decks)
-
-
-def heat_decks(_browser, content):  # noqa: ANN001
-    content.stats += HEATMAP
 
 
 def overview_with_addons(env):
     body = Overview._body
-    Overview._body = body.replace("%(table)s", "%(table)s" + ESTIMATE + HEATMAP)
+    Overview._body = body.replace("%(table)s", "%(table)s" + (ESTIMATE + HEATMAP).replace("%", "%%"))
     try:
         return pages45.overview_page(env)
     finally:
@@ -91,7 +82,7 @@ def overview_with_addons(env):
 
 # the fork's own update when a scope's count is in (deckbrowser._render_rwkv_deck_counts, shortened)
 FILL = """() => { for (const e of document.querySelectorAll("[id$='-review-count']")) {
-  const n = {"Animal Biology Lectures": 185, "Clinical Cases": 5, "Pharmacology": 0, "Skills": 61}[
+  const n = {"Animal Biology Lectures": 185, "Worked Examples": 5, "Pharmacology": 0, "Skills": 61}[
     e.closest("tr").querySelector("a.deck").textContent] ?? 7;
   e.textContent = n; e.className = n ? "review-count" : "zero-count"; } }"""
 TILES = "() => [...document.querySelectorAll('#kc-today .kc-tile b')].map(b => b.textContent)"
@@ -138,12 +129,12 @@ got = asyncio.run(run_pages([
         # a change that leaves the figures as they are (the fork's limit label, a class)
         ("nochange", "() => { document.querySelector('.review-limit').textContent = ' (+3)'; }", None, 350),
         ("same2", "() => document.querySelector('#kc-today .kc-due') === window.kcDue", None, 0),
-        ("heat", BOX, ".rh-container", 0),
+        ("heat", BOX, "#kc-heat", 0),
         ("table", BOX, "table:has(.decktd)", 0),
         ("last", "() => document.body.lastElementChild.className", None, 0),
     ]),
     ("overview", overview, [
-        ("heat", BOX, ".rh-container", 0),
+        ("heat", BOX, "#kc-heat", 0),
         ("study", BOX, "#study", 0),
         ("estimate", BOX, "#rt-estimate", 0),
         ("caps", BOX, ".kc-actions", 0),
@@ -161,19 +152,19 @@ check("... and Due once the counts are in", t1 == ["251", "6", "36"] or (t1[0].i
       t1)
 check("the card drawn again when a figure changed", not got[("decks", "same1")])
 check("... not when the figures stay the same (no layout per RWKV update)", got[("decks", "same2")])
-# ---- Review Heatmap lined up with the deck card, on both screens ------------------------------
+# ---- the heat map lined up with the deck card, on both screens ------------------------------
 heat, table = got[("decks", "heat")], got[("decks", "table")]
-check("deck list: the heatmap 16 px in, as the deck card", heat and table and heat[:2] == table[:2]
+check("deck list: the heat map 16 px in, as the deck card", heat and table and heat[:2] == table[:2]
       and heat[0] == 16, (heat, table))
 oh, study = got[("overview", "heat")], got[("overview", "study")]
-check("overview: the heatmap as wide as Study Now (it was 32 px in, -69)", oh and study and oh[:2] == study[:2]
+check("overview: the heat map as wide as Study Now", oh and study and oh[:2] == study[:2]
       and oh[0] == 16, (oh, study))
 check("the capsules (deck list) still last on the page", "kc-small" in got[("decks", "last")], got[("decks", "last")])
 est, caps = got[("overview", "estimate")], got[("overview", "caps")]
 check("overview: Options, Custom Study, Description", got[("overview", "labels")] == ["Options", "Custom Study",
                                                                                        "Description"],
       got[("overview", "labels")])
-check("... under Remaining Time's estimate and the heatmap, at the end (-63)", est and caps and caps[2] > est[2]
+check("... under Remaining Time's estimate and the heat map, at the end (-63)", est and caps and caps[2] > est[2]
       and caps[2] > oh[2] and "kc-small" in got[("overview", "last")], (est, caps))
 check("overview laid out cleanly", not got[("overview", "audit")], got[("overview", "audit")])
 check("the one capsule path left (-69: the card under Study Now's code gone)",
@@ -299,7 +290,7 @@ stalls._heart, stalls._watchdog = real_heart, None
 found = compat.check()
 check("compat: the 10-minute refresh and sync_will_start found", not any("onRefreshTimer" in p or "sync_will_start"
                                                                          in p for p in found), found)
-mine = ["decks/pagelook", "system/dbreads", "system/heatmap", "system/history", "decks/deckcounts", "system/speed", "system/battery", "system/logfile", "system/webserver", "system/gcquiet", "core/fastpb", "system/recover", "rwkv/rwkvcores",
+mine = ["decks/pagelook", "system/dbreads", "decks/heatmap", "decks/heatdata", "decks/heataddon", "windows/ownnames", "decks/deckcounts", "system/speed", "system/battery", "system/logfile", "system/webserver", "system/gcquiet", "core/fastpb", "system/recover", "rwkv/rwkvcores",
         "rwkv/rwkvstate", "system/autosync", "usage/profiling", "core/guard", "core/compat", "core/safestart", "system/appicon", "input/padinput"]
 kit = os.path.join(HERE, "..", "custom")
 flakes = subprocess.run([sys.executable, "-m", "pyflakes"] + [os.path.join(kit, f"{m}.py") for m in mine],

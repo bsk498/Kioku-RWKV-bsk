@@ -37,7 +37,12 @@ ALSO = {
 def put(row: Any, value: Any) -> None:
     """The row shows this value; nothing is saved."""
     row.blockSignals(True)
-    row.setChecked(bool(value)) if isinstance(row, QCheckBox) else row.set_value(value)
+    if isinstance(row, QCheckBox):
+        row.setChecked(bool(value))
+    elif hasattr(row, "kc_detail"):  # (one that opens a page, with what is set there)
+        row.kc_detail(value)
+    else:
+        row.set_value(value)
     row.blockSignals(False)
 
 

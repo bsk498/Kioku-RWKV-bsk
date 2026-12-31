@@ -1,6 +1,6 @@
 """-59: settings lists come back where they were left, the number pad stays
 down until a number is tapped, the plain back chevron, Dark Mode from the
-⋯ menu closes it first, the heatmap inset. Needs KIOKU_APP (ui39).
+⋯ menu closes it first. Needs KIOKU_APP (ui39).
 
     python3 t59.py
 """
@@ -25,7 +25,6 @@ def check(name, ok, detail=""):
 from aqt.qt import QApplication, QMenu, QPushButton, QSpinBox, QWidget, QVBoxLayout  # noqa: E402
 from kioku.custom.input import nopad  # noqa: E402
 from kioku.custom.review import moremenu  # noqa: E402
-from kioku.custom.system import heatmap  # noqa: E402
 from kioku.custom.ui import barbuttons  # noqa: E402
 
 env = ui39.Env(night=False)
@@ -92,8 +91,6 @@ dark.setCheckable(True)
 moremenu._keep_open(menu, awake, dark)
 check("Dark Mode row marked to close the menu", getattr(dark, "_kc_closes", False) is True)
 check("Keep Screen On still keeps it open", not getattr(awake, "_kc_closes", False))
-
-check("heatmap inset like the deck card", ".rh-container" in heatmap.look() and "100% - 32px" in heatmap.look())
 
 print(f"{N[0] - len(FAILS)}/{N[0]}")
 sys.exit(1 if FAILS else 0)

@@ -1,9 +1,10 @@
-"""Around every read of the collection's database: slow ones are named, and Review Heatmap's are answered by history.py.
+"""Around every read of the collection's database: slow ones are named.
 
 A read that holds the main thread for SLOW_S or more goes to kioku.log, the first time for each asker, with who asked:
 the add-on's folder and function, or Anki's own caller. The profiler's stall lines end at Anki's database layer.
 
-The one thing the kit puts around Anki's database layer, as every read of the app passes it.
+The one thing the kit puts around Anki's database layer, as every read of the app passes it. So it is also here that a
+write to the review log from Python is seen, after which the heat map counts anew (heatdata.py).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from typing import Any
 from ..core import patch
 from ..core.start import after_backend
 from ..core.state import watch_front
+from ..decks.heatdata import store
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +28,6 @@ LINES = 6
 HERE = (__file__, patch.__file__)
 WRITES = ("insert", "update", "delete", "replace")
 
-_history: Any = None  # history.py's, from the add-on's first read on (its patterns take 2 ms to make)
 _slow: dict[tuple[str, str], list[float]] = {}  # (who, the start of the query) -> the seconds of each
 _named = 0  # slow reads there were at the last summary
 
@@ -78,22 +79,6 @@ def _may_write(sql: str) -> bool:
     return head != "select"
 
 
-def _heatmaps(plain: Any, db: Any, sql: str) -> Any:
-    global _history
-    if threading.current_thread() is not threading.main_thread():
-        return None
-    if _history is None:
-        from .history import History
-
-        _history = History()
-    try:
-        return _history.answer(db, sql, plain)
-    except Exception:
-        logger.exception("history reads: switched off until the next launch")
-        _history.off = True
-        return None
-
-
 def _patch() -> None:
     from anki.dbproxy import DBProxy
 
@@ -103,37 +88,32 @@ def _patch() -> None:
     def query(plain: Any, self: Any, sql: str, *args: Any, first_row_only: bool = False, **kwargs: Any) -> Any:
         started = clock()
         try:
-            if "revlog" in sql:
-                if "STRFTIME" in sql and not (args or kwargs or first_row_only):
-                    rows = _heatmaps(plain, self, sql)
-                    if rows is not None:
-                        return rows
-                elif _history is not None and _history.entries and _may_write(sql):
-                    _history.forget()  # something wrote to the review history from Python
             return plain(self, sql, *args, first_row_only=first_row_only, **kwargs)
         finally:
             took = clock() - started
+            if "revlog" in sql and _may_write(sql):
+                store.forget()
             if took >= SLOW_S:
                 _note_slow(sql, took)
+
+    @patch.around(DBProxy, "executemany")
+    def executemany(plain: Any, self: Any, sql: str, *args: Any, **kwargs: Any) -> Any:
+        try:
+            return plain(self, sql, *args, **kwargs)
+        finally:
+            if "revlog" in sql:
+                store.forget()
 
 
 def _app_state(state: Any) -> None:
     from aqt.qt import Qt
 
     if state != Qt.ApplicationState.ApplicationActive:
-        if _history is not None:
-            _history.save()
         _say()
-
-
-def _closing() -> None:
-    if _history is not None:
-        _history.close()
 
 
 def install() -> None:
     from aqt import gui_hooks
 
-    after_backend("history reads", _patch)
+    after_backend("reads of the database", _patch)
     gui_hooks.main_window_did_init.append(lambda: watch_front(_app_state))
-    gui_hooks.profile_will_close.append(_closing)

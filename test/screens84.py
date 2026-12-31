@@ -28,11 +28,11 @@ FONT = "Inter"
 
 QUESTION = """<style>.card { font-family: -apple-system, Inter, sans-serif; font-size: 21px; text-align: center; padding: 18px; }
 .cloze { font-weight: 700; color: #0a6ad6; } .extra { text-align: left; font-size: 18px; line-height: 1.45; }</style>
-<div class="q">A 64-year-old man with <b>nephrotic syndrome</b> has flank pain and hematuria. The most likely cause is
+<div class="q">A ship leaves <b>Lisbon harbor</b> and keeps the evening sun ahead of her. The coast she comes to first is
 <span class="cloze">[...]</span>.</div>"""
-ANSWER = QUESTION.replace("[...]", "renal vein thrombosis") + """<hr id="answer"><div class="extra">Loss of antithrombin III in the
-urine makes blood clot more easily. Membranous nephropathy carries the highest risk.<br><br><b>Next step:</b> CT angiography,
-then heparin.</div>"""
+ANSWER = QUESTION.replace("[...]", "the east of North America") + """<hr id="answer"><div class="extra">The sun sets in the west, and
+Lisbon is on the same latitude as Delaware. The Azores are the last land before.<br><br><b>Next step:</b> draw the route on
+a globe.</div>"""
 
 
 def bar_capture(cls):

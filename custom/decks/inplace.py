@@ -12,8 +12,7 @@ Anki, and every add-on, still says what both pages hold, at the same moments. Wh
 1. In place (here, with pageparts.py). What Anki draws is compared with what is on the screen, part by part: the rows,
    the counts, what add-ons put under them, the capsules. Only parts that differ are put in; nothing differs, nothing
    is done. A page that differs anywhere else (a setting, the theme, a deck's name) is loaded. So is one where an
-   add-on's script would run a second time (Review Heatmap's excepted: it draws the new calendar), and one an add-on
-   works on after each drawing.
+   add-on's script would run a second time, and one an add-on works on after each drawing.
 2. At once (listscreen.py, deckscreen.py). Back on the list or into a deck, the page is loaded at the tap from what is
    known (deckfacts.py): the list's last counts, less what was studied since, and for the deck just studied the counts
    the answer bar showed. Nothing is asked of the collection for it, which RWKV may be holding. Anki's own drawing
@@ -66,7 +65,6 @@ class _View:
     off: set[str] = field(default_factory=lambda: {LIST, DECK})  # not shown at once (none, once _patch_web is in)
     missed: dict[str, int] = field(default_factory=dict)  # kind -> early pages in a row that had to be loaded again
     lost: dict[str, int] = field(default_factory=dict)  # kind -> times a change could not be put in
-    no_heat: int = 0  # times the heatmap's script didn't draw when run again
 
 
 view = _View()
@@ -150,7 +148,7 @@ def _put(web: Any, new: Page, html: str, context: Any) -> bool:
         return False
     if not getattr(web, "_domDone", True) and time.monotonic() - old.sent > LOST_S:
         return False
-    change = None if not old.early and _worked_on(new.kind) else differ(old, new, view.no_heat < 2)
+    change = None if not old.early and _worked_on(new.kind) else differ(old, new)
     if change is None:
         if old.early and not new.early and new.deck in (0, old.deck):  # (else: another was tapped before Anki was done)
             _missed(new.kind, where_unlike(old, new))
@@ -229,9 +227,7 @@ def _not_put(why_and_page: str, _context: Any) -> None:
         return
     forget()
     logger.warning("%s: not put in place (%s); drawn again", page.kind, why)
-    if why == "heatmap":
-        view.no_heat += 1
-    elif why != "late":  # (something else changes this page: twice, and Anki's own is loaded each time, alone)
+    if why != "late":  # (something else changes this page: twice, and Anki's own is loaded each time, alone)
         lost = view.lost[page.kind] = view.lost.get(page.kind, 0) + 1
         _missed(page.kind, why)
         if lost > 1:

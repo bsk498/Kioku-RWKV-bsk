@@ -124,7 +124,7 @@ async def main():
                 if name in ("question", "answer"):
                     await review(pg, night, name)
                 if name == "decks" and WHICH == "side":  # (a list longer than the screen passes under the links)
-                    await f.evaluate("document.querySelectorAll('tr.deck').forEach((r, i) => i > 0 && r.remove())")
+                    await f.evaluate("document.querySelectorAll('tr.deck').forEach((r, i) => i > 0 && r.remove()); document.getElementById('kc-heat').remove()")
                 if name == "scrolled":
                     await f.evaluate("window.scrollTo(0, 99999)")
                     await pg.wait_for_timeout(350)

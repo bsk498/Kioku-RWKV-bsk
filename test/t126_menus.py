@@ -1,8 +1,7 @@
 """-126, menus, title bars and alerts: a window's kept menu follows Menus and Alerts when it is
 switched; a title bar's title and buttons after Windows is switched off and on again; a progress
 window whose dressing fails still has a Cancel; an open alert follows a theme change with the shade
-in use; the history check's own read is the answer when the kept one was wrong. Needs KIOKU_APP and
-KIOKU_REAL.
+in use. Needs KIOKU_APP and KIOKU_REAL.
 
     UI39_SCREEN=393x852 UI39_SAFE=59,34 python3 t126_menus.py
 """
@@ -23,7 +22,6 @@ from aqt.qt import QApplication, QDialog, QDialogButtonBox, QLabel, QPoint, Qt, 
 
 import kioku.custom as custom  # noqa: E402
 import kioku.windows as windows  # noqa: E402
-from kioku.custom.system import history  # noqa: E402
 from kioku.custom.ui import barbuttons, look as ui_look, menus, navbar  # noqa: E402
 from kioku.custom.windows import alertpanel, progressbox  # noqa: E402
 
@@ -161,29 +159,6 @@ check("... a sheet with more in it is left alone", other.styleSheet() == own)
 box.done(0)
 other.done(0)
 custom.config.save({"tone_level": -1})
-
-# --- the history check: its own full read is the answer ------------------------------------------------------
-SQL = ("SELECT CAST(STRFTIME('%s', id / 1000 - 14400, 'unixepoch', 'localtime', 'start of day') AS int) "
-       "AS day, COUNT() FROM revlog GROUP BY day ORDER BY day")
-
-
-def read(db, sql, *args, first_row_only=False):
-    return col._backend.db_query(sql, list(args), first_row_only)
-
-
-for i in range(30):
-    col.db.execute("insert or ignore into revlog values (?, 1, 0, 3, 1, 1, 2500, 5000, 1)", 1700000000000 + i * 40000000)
-custom.config.save({"profiling": True, "history_reads": True})
-kept = history.History()
-history.KEEP_S = 0.0
-right = [list(r) for r in read(None, SQL)]
-kept.answer(None, SQL, read)
-check("the heatmap's read is kept", len(kept.entries) == 1 and len(right) > 5, len(right))
-next(iter(kept.entries.values())).rows[0][1] += 1  # a kept answer gone wrong
-kept.checked = False
-rows = kept.answer(None, SQL, read)
-check("a kept answer the check proves wrong: switched off, and the right rows given",
-      kept.off and [list(r) for r in rows] == right, rows[:2])
 
 print(f"{N[0] - len(FAILS)} of {N[0]} checks passed")
 sys.stdout.flush()

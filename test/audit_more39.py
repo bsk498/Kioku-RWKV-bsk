@@ -58,7 +58,7 @@ import aqt.addons
 
 base = env.mw.pm.addonFolder()
 samples = {
-    "1771074083": ({"name": "Review Heatmap"}, {"colors": "lime", "limdate": 0, "limhist": 0}),
+    "1771074083": ({"name": "Review Heatmap"}, {"colors": "lime", "limdate": 0, "limhist": 0}),  # (its row says that it is built in)
     "rt_rwkv": ({"name": "rt_rwkv — Remaining Time"}, {
         "show_panel": True, "panel_opacity": 0.85, "refresh_seconds": 30, "label": "Time left",
         "colors": {"good": "#34c759", "late": "#ff383c", "dim": False}, "decks": ["All"]}),

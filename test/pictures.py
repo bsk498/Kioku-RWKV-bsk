@@ -42,6 +42,12 @@ def screens(name: str, out: str) -> None:
     current = "Japanese::Vocabulary"
     pages45.deck_list_page.__defaults__ = (current,)
     pages45.overview_page.__defaults__ = (current, (15, 3, 118))
+    from aqt.overview import Overview
+
+    from kioku.custom.decks import heatmap
+
+    heatmap.of_all = lambda _col: history(148)
+    Overview._body = Overview._body.replace("%(table)s", "%(table)s" + heatmap.card(history(52)).replace("%", "%%"))
     style = """<style>.card { font-family: -apple-system, Inter, "Noto Sans CJK JP", sans-serif; text-align: center; padding: 18px; }
 .w { font-size: 72px; line-height: 1.3; margin-top: 90px; } .r { font-size: 28px; margin-top: 18px; } .m { font-size: 24px; font-weight: 600; margin: 6px 0 26px; }
 .s { font-size: 21px; line-height: 1.6; } .e { font-size: 18px; opacity: .65; }</style>"""
@@ -65,6 +71,24 @@ def screens(name: str, out: str) -> None:
     s.frame = lambda *a: frame(*a).replace("window.__kiokuZoom = .85; ", "window.__kiokuZoom = .85; " + js)
     asyncio.run(screens84.shoot(s, out, "public", {shot}))
     os.replace(os.path.join(out, f"{shot}-public.png"), os.path.join(out, f"{name}.png"))
+
+
+def history(today: int):
+    """Made-up reviews of the last two years, and the cards due from now on."""
+    import math
+    import random
+
+    from kioku.custom.decks import heatdata
+
+    chance = random.Random(4)
+    done = {
+        -day: max(1, round(chance.gauss(today * (1 + 0.45 * math.sin(day / 37)), today * 0.4)))
+        for day in range(1, 700)
+        if day < 47 or chance.random() < 0.86
+    }
+    done.pop(-47, None)
+    due = {day: max(1, round(chance.gauss(today * math.exp(-day / 70), today * 0.12))) for day in range(1, 240)}
+    return heatdata.Heat((datetime.date.today() - datetime.date(1970, 1, 1)).days, {0: today, **done}, due)
 
 
 def as_new() -> dict:

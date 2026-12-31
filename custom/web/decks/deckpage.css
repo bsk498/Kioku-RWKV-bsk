@@ -41,6 +41,5 @@ html body #study, html body #study:hover, html body #study:focus {
 html body #study:active { filter: brightness(.85); box-shadow: none !important; }
 html body #study[disabled] { background: var(--kc-press) !important; color: var(--fg-disabled) !important; }
 
-/* Review Heatmap sits inside the page's own 16 px here: as wide as the card and Study Now (heatmap.css's 16 px a side are meant for
-   the deck list), and centred as there */
-html body > center .rh-container { width: 100% !important; max-width: none !important; text-align: center; }
+/* the heat map is inside the page's own 16 px here: as wide as the card and Study Now */
+html body #kc-heat { width: 100%; max-width: none; }

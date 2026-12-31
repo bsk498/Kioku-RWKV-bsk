@@ -280,7 +280,7 @@ async def hints(browser):  # noqa: ANN001
         return (f'<span class="hintBtn">\n <a href="#" class="hint"></a>\n <button class="button-general {more}">\n'
                 f' <img src="{dot}" style="height:12px"> {label}\n </button>\n <div class="hints">x</div>\n</span>')
 
-    body = one("Lecture Notes") + one("First Aid") + one("") + one("Missed Questions", "expanded-button")
+    body = one("Lecture Notes") + one("Handbook") + one("") + one("Harder Questions", "expanded-button")
     look = """() => [...document.querySelectorAll('.button-general')].map((b) => { const r = b.getBoundingClientRect(), m = (r.top + r.bottom) / 2;
       const i = b.querySelector('img').getBoundingClientRect(), t = [...b.childNodes].filter((n) => n.nodeType === 3 && n.data.trim())[0];
       let text = 0; if (t) { const g = document.createRange(); g.selectNodeContents(t); const q = [...g.getClientRects()].pop(); text = (q.top + q.bottom) / 2 - m; }

@@ -56,6 +56,7 @@ GROUP_STARTS = ("Appearance", "Top Bar", "Live Usage")  # under Phone, a card be
 # opened from a row of another page: title -> (that page, how it is built)
 SUBPAGES: dict[str, tuple[str, Build]] = {
     "Text Size": ("Appearance", looks.text_sizes),
+    "Heat Map": ("Decks", looks.heat_map),
     "Sizes": ("Answer Bar", bars.sizes),
     "Layout": ("Answer Bar", bars.layout),
     "Button Colors": ("Answer Bar", bars.button_colors),

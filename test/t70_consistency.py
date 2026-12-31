@@ -253,20 +253,14 @@ check("card_panel: the alerts' panel in dark (not the page's black), the grouped
 # ---- the overview: its capsules where the deck list's are ---------------------------------------------
 import pages45  # noqa: E402
 import paths  # noqa: E402
-from aqt import gui_hooks  # noqa: E402
 from aqt.overview import Overview  # noqa: E402
 
-HEAT = ('<div class="rh-container"><div class="heatmap"><svg width="583" height="77" viewBox="0 0 583 77">'
-        '<rect width="583" height="77" fill="#7bc96f"/></svg></div><div class="streak">'
-        '<span class="streak-info">Daily average:</span> <span class="sstats">240 cards</span></div></div>'
-        '<style>.streak {margin-top: .5em} .rh-container {margin: 1.5em auto 0}</style>')
+from kioku.custom.decks import heatdata, heatmap  # noqa: E402
+
+HEAT = heatmap.card(heatdata.Heat(20000, {-i: 240 for i in range(1000)}, {}))
 ESTIMATE = ('<div id="rt-estimate" style="margin:0.9em auto 0;text-align:center">About <b>42m</b> to finish '
             'today\'s cards</div>')
 penv = ui43.ui39.Env(night=False, settings={"ios_pages": True, "today_card": True})
-
-
-def heat_decks(_browser, content):  # noqa: ANN001
-    content.stats += HEAT
 
 
 def overview_html(extra):
@@ -278,11 +272,7 @@ def overview_html(extra):
         Overview._body = body
 
 
-gui_hooks.deck_browser_will_render_content.append(heat_decks)
-try:
-    decks_html = pages45.deck_list_page(penv)
-finally:
-    gui_hooks.deck_browser_will_render_content.remove(heat_decks)
+decks_html = pages45.deck_list_page(penv)
 # (from the capsules' top up to the last thing drawn above them: the overview's <center> and a
 # table's body are boxes round the content, their padding no content of their own)
 GAP = """() => {
@@ -326,7 +316,7 @@ except Exception as e:  # noqa: BLE001
 if got:
     check("overview: its capsules 26 px under the counts, as the deck list's under its last part (54 before)",
           got["overview"][0] == got["decks"][0] == 26, got)
-    check("... and under Remaining Time's estimate and Review Heatmap", got["overview+"][0] == 26, got)
+    check("... and under Remaining Time's estimate and the heat map", got["overview+"][0] == 26, got)
     check("deck list: the page ends 46 px or more under the capsules (108 with -84's tab bar), as the overview and the congrats page (28: "
           "its end a margin, merged with the capsules' 18)", got["decks"][1] >= 46, got)
     check("... the overview's still 46", got["overview+"][1] >= 46 and got["overview"][1] >= 46, got)

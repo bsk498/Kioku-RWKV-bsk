@@ -1,9 +1,8 @@
 """-99: the pictures over Settings' pages fold up to their handle, Remaining Time comes with the app (builtin.py,
-kit.add_addon), the top bar's names use the room there is, no stray lines, the heatmap in a card.
+kit.add_addon), the top bar's names use the room there is, no stray lines.
 Settings' page runs in Chromium (web94)."""
 import json
 import os
-import re
 import shutil
 import sys
 import tempfile
@@ -17,7 +16,7 @@ from kioku.custom.bars import barpages, barstyle, pagecolour
 from kioku.custom.core import assets
 from kioku.custom.rwkv import rwkvprefs
 from kioku.custom.settings import prefskeep
-from kioku.custom.system import builtin, heatmap
+from kioku.custom.system import builtin
 from kioku.custom.ui import cards, controls
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -314,7 +313,7 @@ check("before the add-ons load, once", order == ["put", "loaded"], order)
 builtin.HERE = was
 shutil.rmtree(root)
 
-# --- the lines, the top bar's view, the heatmap ------------------------------------------------------------------------
+# --- the lines, the top bar's view -------------------------------------------------------------------------------------
 css = assets.load("decks/today.css") + assets.load("decks/landscape.css")
 check("the dividers are borders (an inset shadow drew a hair along the top)", "inset 1px 0" not in css and css.count("border-left: 1px solid var(--kc-sep)") == 2)
 painted, paint = [], barpages.paint_view
@@ -332,9 +331,6 @@ barstyle.capsule, barpages.paint_view = wanted, paint
 for n, w in keep.items():
     setattr(mw, n, w)
 check("what is behind the bars' pages takes the page's color with them", painted == [top, low, "#202020", ""], painted)
-heat = heatmap.look()
-check("the heatmap in a rounded card of its own", re.search(r"\.rh-container \{[^}]*border-radius: 26px; background: var\(--canvas-elevated\)", heat) is not None)
-check("... days ahead for a dark card, ten steps", heat.count("html.night-mode .rh-container .cal-heatmap-container .q") == 10 and "__" not in heat)
 
 web94.stop()
 if failed:

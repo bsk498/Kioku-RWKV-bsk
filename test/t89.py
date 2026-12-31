@@ -87,7 +87,7 @@ check("through bold", t("<b>a<br></b><br>b") == f"<b>a<br></b>{G}b")
 check("after a picture: its line's end, then a blank one", t("<img src=x><br><br>b") == f"<img src=x><br>{G}b")
 check("scripts, <pre> and list items are left alone", all(t(x) == x for x in (
     "<script>x='<br><br>'</script>a", "<pre>a<br><br></pre>", "<ul><li><br></li></ul>", "a <i>b</i> c")))
-card = "<div id=text>Which symptoms?<br><br><b>Seizures</b></div>\n<br>\n<div class=timer id=s2></div>\n<br><br>\n<div id=extra>Extra</div>"
+card = "<div id=text>Which harbors?<br><br><b>Lisbon</b></div>\n<br>\n<div class=timer id=s2></div>\n<br><br>\n<div id=extra>Extra</div>"
 shown = cardspace._will_show(card, None, "reviewAnswer")
 check("only in reviews, only with the switch on", shown != card and cardspace._will_show(card, None, "previewAnswer") == card
       and (kit.config.save({"tight_cards": False}), cardspace._will_show(card, None, "reviewAnswer"))[1] == card)

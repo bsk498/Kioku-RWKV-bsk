@@ -137,30 +137,21 @@ def pieces(text: str) -> tuple[str, ...] | None:
     return tuple(text[a:b] for a, b in got.cuts)
 
 
-_HEAT = re.compile(r"rh-container|review-?heatmap", re.I)
 # What a script can't do in a page that has long opened. (Words, each looked for by itself: one pattern of them all, in
-# either case, takes 0.9 ms for a year's heatmap, these 0.05)
+# either case, takes 0.9 ms for a long one, these 0.05)
 _OPENING = ("document.write", "domcontentloaded", '"load"', "'load'", "readystate")
 _ONLOAD = re.compile(r"onload\b")
-
-
-def is_heat(piece: str) -> bool:
-    """Review Heatmap's: its script draws a new calendar when it runs again."""
-    return bool(_HEAT.search(piece))
 
 
 def is_scripted(piece: str) -> bool:
     return "<script" in piece.lower()
 
 
-def _may_go_in(piece: str, ran: bool, heat: bool) -> bool:
+def _may_go_in(piece: str, ran: bool) -> bool:
     """Whether this can be put into an open page: a script runs as it goes in. On a page that had none yet (`ran`),
-    that is once, as when the page opens. On one that had, only the heatmap's is known to be fine a second time
-    (`heat`)."""
+    that is once, as when the page opens. (The kit's own heat map has none: inplace.js draws it.)"""
     if not is_scripted(piece):
         return True
-    if is_heat(piece):
-        return heat
     if ran:
         return False
     text = piece.lower()
@@ -215,7 +206,7 @@ def rows_differ(old: Page, new: Page) -> dict[str, Any]:
     return p
 
 
-def _under_differs(old: Page, new: Page, heat: bool) -> dict[str, Any] | None:
+def _under_differs(old: Page, new: Page) -> dict[str, Any] | None:
     """What is under the rows; None: only a new page will do."""
     if old.under == new.under:
         return {}
@@ -231,17 +222,16 @@ def _under_differs(old: Page, new: Page, heat: bool) -> dict[str, Any] | None:
         fresh = list(b[at : len(b) - end])
         p = {"n": len(a), "cut": [at, len(a) - at - end, "".join(fresh)]}
     ran = any(map(is_scripted, a))
-    if not all(_may_go_in(piece, ran, heat) for piece in fresh):
+    if not all(_may_go_in(piece, ran) for piece in fresh):
         return None
     return {"under": p} if fresh or p.get("cut") else {}
 
 
-def differ(old: Page, new: Page, heat: bool) -> dict[str, Any] | None:
-    """What to put in to turn the old page into the new one ({}: nothing); None: it has to be loaded. `heat`: the
-    heatmap's script draws when it is run in an open page."""
+def differ(old: Page, new: Page) -> dict[str, Any] | None:
+    """What to put in to turn the old page into the new one ({}: nothing); None: it has to be loaded."""
     if old.kind != new.kind or old.frame != new.frame:
         return None
-    under = _under_differs(old, new, heat)
+    under = _under_differs(old, new)
     if under is None:
         return None
     p = under

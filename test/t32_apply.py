@@ -38,7 +38,8 @@ def by(fn):
 
 
 assert by(Reviewer._getTypedAnswer).count(".pace.") == by(Reviewer._getTypedAnswer).count(".pagescripts.") == 1
-assert ".speed." in aqt.addons.AddonManager.loadAddons._kc_by
+loading = by(aqt.addons.AddonManager.loadAddons)
+assert loading.count(".speed.") == loading.count(".heataddon.") == 1, loading
 log = buf.getvalue()
 assert f"kioku.custom {custom.VERSION}" in log
 for line in log.splitlines():

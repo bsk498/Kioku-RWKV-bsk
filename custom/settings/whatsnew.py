@@ -9,6 +9,30 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-137 · December 31",
+        [
+            (
+                "Heat Map",
+                "Built in now, under the deck list and on a deck's page. Tap a day for its reviews, then Show Cards "
+                "to see them in Browse. The arrows go to other years.",
+            ),
+            (
+                "Its Settings",
+                "Decks › Heat Map has its color, a full year or six months, the cards due on days ahead, and decks to "
+                "leave out.",
+            ),
+            (
+                "Review Heatmap",
+                "The add-on isn't needed any more, and isn't loaded while the built-in one is on. Its settings were "
+                "taken over, so you can delete it in Tools › Add-ons.",
+            ),
+            (
+                "Fixed",
+                "An error that some add-ons' windows caused when the screen changed, Review Heatmap's among them.",
+            ),
+        ],
+    ),
+    (
         "-136 · December 31",
         [
             (

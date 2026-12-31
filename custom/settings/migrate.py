@@ -26,7 +26,6 @@ NO_ROW = (
     "sound_end_check",
     "late_deck_counts",
     "rwkv_keep_state",
-    "history_reads",
     "recover_pages",
     "landscape_taps",
     "fast_touch",

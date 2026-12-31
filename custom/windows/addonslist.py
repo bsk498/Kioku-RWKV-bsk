@@ -132,8 +132,11 @@ class AddonsList:
         return row
 
     def _note(self, addon: Any) -> str:
+        from ..decks import heataddon
         from ..system import builtin
 
+        if heataddon.replaced(addon.dir_name):
+            return "Built into Kioku now. You can delete this."
         if not addon.compatible():
             try:
                 return f"Needs {self.dlg.compatible_string(addon)}"

@@ -1,10 +1,8 @@
 """-104, from the phone's logs of -101: whose a tap is (floatviews.Native.touched), Anki's new editor in Browse (editorahead,
-quietsaves), the history check once per build (history).
+quietsaves).
 """
-import json
 import os
 import sys
-import tempfile
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +19,6 @@ import kioku.custom as kit  # noqa: E402
 from kioku.custom.core import guard  # noqa: E402
 from kioku.custom.bars import floating, floatviews  # noqa: E402
 from kioku.custom.browse import editorahead  # noqa: E402
-from kioku.custom.system import history  # noqa: E402
 
 failed = []
 
@@ -100,44 +97,6 @@ guard.wrap_hooks()
 try_touched("the kit")
 try_upright("the kit")
 try_editors("the kit")
-
-# --- the history check, once for each build ----------------------------------------------------------------------
-folder = tempfile.mkdtemp()
-
-
-def try_history(tag):
-    path = os.path.join(folder, history.FILE)
-    if os.path.exists(path):
-        os.remove(path)
-    aqt.mw.pm.profileFolder = lambda: folder
-
-    def start():
-        kept = history.History()
-        kept.load()
-        return kept
-
-    def look(kept, rows):  # (a kept answer is compared with what a full read gives)
-        return kept._check(None, "", lambda db, sql: [[1, 2]], rows)
-
-    kept = start()
-    check(f"{tag}: nothing kept: to be checked", not kept.checked)
-    kept.entries["k"] = history.Entry([[1, 2]], n=1, hi=1, sig=None, cost=.5)
-    look(kept, [[1, 2]])
-    kept.save()
-    kept = start()
-    check(f"{tag}: the same build again: not checked again", kept.checked and "k" in kept.entries)
-    with open(path, encoding="utf-8") as f:
-        data = json.load(f)
-    data["checked"] = "an older build"
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f)
-    kept = start()
-    check(f"{tag}: a new build: checked once more", not kept.checked and "k" in kept.entries)
-    look(kept, [[9, 9]])
-    check(f"{tag}: a wrong answer still ends it", kept.off and not kept.entries)
-
-
-try_history("the kit")
 
 print(f"{len(failed)} failed: {failed}" if failed else "all passed")
 sys.stdout.flush()

@@ -170,6 +170,13 @@ POINTS = {
             "class WindowManager(",
             "def _relayout_windows(",
         ),
+        "add-on windows with names of their own": (  # (and _layout, as Settings has it)
+            "    def _refill(self, w: QWidget)",
+            "    def _recenter_cards(self)",
+            "def _relayout_page(tabs: QTabWidget)",
+            "def _back(w: QWidget)",
+            "self._window = window",
+        ),
         "iOS 26 title bars (back button)": ('    close = QPushButton("‹ " + _back_label(), self)',),
         "iOS 26 alerts: their size": ("def _card_size(",),
         "iOS 26 alerts: placed": ("def _center(",),
@@ -257,7 +264,10 @@ POINTS = {
         ),
     },
     "app_packages/aqt/addons.py": {
-        "speed: add-ons keep their bytecode; Remaining Time, built in": ("def loadAddons(",),
+        "speed: add-ons keep their bytecode; Remaining Time and the heat map, built in": (
+            "def loadAddons(",
+            "for addon in self.all_addon_meta():",
+        ),
         "Remaining Time, built in": ("def writeAddonMeta(",),
         "iOS Add-ons list": (
             "gui_hooks.addons_dialog_will_show(self)",
@@ -1142,8 +1152,7 @@ POINTS = {
         "columns in Browse": ("self._backend.set_active_browser_columns(columns)",),
     },
     "app_packages/anki/dbproxy.py": {
-        "Review Heatmap's history kept; slow reads named": ("def _query(",),
-        "Review Heatmap's history kept": ("first_row_only: bool = False",),
+        "the heat map; slow reads named": ("def _query(", "first_row_only: bool = False", "def executemany("),
     },
     "app_packages/anki/hooks_gen.py": {
         "untouched notes not saved": ("note_will_flush = _NoteWillFlushHook()",),

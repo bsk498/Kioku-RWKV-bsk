@@ -2,7 +2,7 @@
 (function () {
   var start = null;
   document.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1) { start = null; return; }
+    if (e.touches.length !== 1 || e.target.closest(".kc-days")) { start = null; return; }  // (along the heat map: heatmap.js)
     var t = e.touches[0];
     start = { x: t.clientX, y: t.clientY, time: Date.now(), sx: window.scrollX };
   }, { passive: true });

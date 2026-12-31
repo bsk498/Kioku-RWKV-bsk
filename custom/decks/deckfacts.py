@@ -9,6 +9,7 @@ has changed the decks, which only Anki's next drawing can tell.
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -69,6 +70,13 @@ def _data(browser: Any) -> Any:
     if data is None or data.sched_upgrade_required or facts.col is None or facts.col is not browser.mw.col:
         return None
     return None if facts.tops is None else data  # (other decks, perhaps: Anki's own drawing will say)
+
+
+def nodes(node: Any) -> Iterator[Any]:
+    """A deck in Anki's tree, and all under it."""
+    yield node
+    for child in node.children:
+        yield from nodes(child)
 
 
 def last_counts(browser: Any) -> Any:

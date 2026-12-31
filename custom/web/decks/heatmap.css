@@ -1,0 +1,75 @@
+/* The heat map's card (heatmap.py, heatmap.js), on the deck list and on a deck's page: as wide as the card above it.
+   One color in five steps from the card's own ground on, so that more is always further from it: darker by day, brighter by night. The first
+   steps let the card through, whatever tint it has. The days ahead are gray, a day with nothing is hardly there.
+   (--kc-say: the accent as words, as deckfind.css has it) */
+:root { --kc-heat: __COLOR__; --kc-say: var(--kc-act, __FILL__);
+  --kc-h4: color-mix(in oklab, var(--kc-heat) 77%, #000); --kc-h5: color-mix(in oklab, var(--kc-heat) 54%, #000);
+  --kc-gray: #3c3c43; --kc-o0: .07; --kc-o1: .36; --kc-o2: .66; --kc-o3: 1; }
+:root.night-mode { --kc-heat: __NCOLOR__; --kc-say: var(--kc-act, __NFILL__);
+  --kc-h4: var(--kc-heat); --kc-h5: color-mix(in oklab, var(--kc-heat) 52%, #fff);
+  --kc-gray: #ebebf5; --kc-o0: .085; --kc-o1: .36; --kc-o2: .57; --kc-o3: .78; }
+
+#kc-heat { display: block; box-sizing: border-box; container-type: inline-size; width: calc(100% - 32px); max-width: 760px; margin: 14px auto 0;
+  padding: 6px 16px 14px;
+  border-radius: 26px; background: var(--canvas-elevated); direction: ltr; text-align: left; color: var(--fg); cursor: default;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+/* its title and the buttons to other years, whose taps reach the card's edge (52px: 44 points at the usual text size) */
+#kc-heat header { display: flex; align-items: center; margin: 0 -12px 0 0; }
+#kc-heat h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: 20px; font-weight: 600; line-height: 22px; font-variant-numeric: tabular-nums; }
+#kc-heat button { all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; justify-content: center; height: 52px;
+  font-size: 16px; font-weight: 600; white-space: nowrap; color: var(--kc-say); -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; }
+#kc-heat header button { min-width: 52px; padding: 0 10px; }
+#kc-heat header svg { width: 11px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#kc-heat button:focus-visible { outline: 2px solid currentColor !important; outline-offset: -4px; border-radius: 12px; }
+#kc-heat button:active { opacity: .5; }
+#kc-heat button:disabled { color: var(--fg-disabled, var(--fg-faint)); opacity: .5; }
+#kc-heat [data-go="0"]:disabled { visibility: hidden; }
+/* (large text: the title above the buttons; six months' is longer than a year's) */
+@container (max-width: 196px) {
+  #kc-heat header { flex-wrap: wrap; justify-content: flex-end; margin: 4px -8px 2px 0; } #kc-heat h2 { flex-basis: 100%; }
+  #kc-heat header button { min-width: 44px; height: 44px; } #kc-heat [data-go="0"] { margin-right: auto; padding: 0; }
+}
+@container (max-width: 260px) {
+  #kc-heat header.kc-half { flex-wrap: wrap; justify-content: flex-end; margin: 4px -8px 2px 0; } #kc-heat .kc-half h2 { flex-basis: 100%; }
+  #kc-heat .kc-half button { min-width: 44px; height: 44px; } #kc-heat .kc-half [data-go="0"] { margin-right: auto; padding: 0; }
+}
+
+/* the days: up and down scrolls the page, along them picks one */
+#kc-heat .kc-days { touch-action: pan-y; }
+#kc-heat .kc-days > div + div { margin-top: 10px; }
+#kc-heat .kc-months { position: relative; height: 18px; font-size: 13px; line-height: 16px; color: var(--fg-subtle); }
+#kc-heat .kc-months span { position: absolute; top: 0; white-space: nowrap; }
+#kc-heat .kc-days svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* (a square's corners are its outline's; as see-through as one picture, or the two would show where they overlap) */
+#kc-heat .kc-days path { fill: currentColor; stroke: currentColor; stroke-width: 3; stroke-linejoin: round; }
+#kc-heat i { background: currentColor; }
+#kc-heat :is(.h0, .d1, .d2, .d3, .d4, .d5) { color: var(--kc-gray); }
+#kc-heat .h0 { opacity: var(--kc-o0); } #kc-heat .d1 { opacity: .2; } #kc-heat .d2 { opacity: .3; } #kc-heat .d3 { opacity: .42; }
+#kc-heat .d4 { opacity: .56; } #kc-heat .d5 { opacity: .72; }
+#kc-heat .h1 { color: var(--kc-heat); opacity: var(--kc-o1); } #kc-heat .h2 { color: var(--kc-heat); opacity: var(--kc-o2); }
+#kc-heat .h3 { color: var(--kc-heat); opacity: var(--kc-o3); } #kc-heat .h4 { color: var(--kc-h4); } #kc-heat .h5 { color: var(--kc-h5); }
+#kc-heat .kc-days rect { fill: none; stroke: var(--fg); stroke-width: 1.2; rx: 2.4px; }
+#kc-heat .kc-days rect.kc-picked { stroke-width: 2.4; }
+
+/* what the colors say; or the day picked, and its cards */
+#kc-heat .kc-line { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; min-height: 52px;
+  font-size: 15px; line-height: 20px;
+  color: var(--fg-subtle); }
+#kc-heat .kc-line b { font-weight: 600; color: var(--fg); }
+#kc-heat .kc-line span { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+#kc-heat .kc-line span:has(b) { flex: 1 1 84px; min-width: 84px; }
+#kc-heat .kc-line .kc-scale { gap: 4px; }
+#kc-heat .kc-line i { width: 13px; height: 13px; border-radius: 3.5px; }
+#kc-heat .kc-line .kc-scale i:first-of-type { margin-left: 3px; } #kc-heat .kc-line .kc-scale i:last-of-type { margin-right: 3px; }
+
+/* the figures */
+#kc-heat dl { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px 12px; margin: 0; padding-top: 10px;
+  border-top: 1px solid var(--kc-sep, rgba(120, 120, 128, .3)); }
+@container (max-width: 372px) { #kc-heat dl { grid-template-columns: 1fr 1fr; } }
+@container (max-width: 336px) { #kc-heat h2 { font-size: 17px; } }
+@container (max-width: 196px) { #kc-heat dl { grid-template-columns: 1fr; } }
+#kc-heat dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+#kc-heat dt { font-size: 13px; line-height: 17px; font-weight: 400; color: var(--fg-subtle); }
+#kc-heat dd { margin: 0; white-space: nowrap; font-size: 18px; line-height: 23px; font-weight: 600; font-variant-numeric: tabular-nums; }

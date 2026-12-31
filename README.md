@@ -49,6 +49,7 @@ schedulers underneath stay as they are.
 - Find a deck by typing part of its name, or show only the decks with cards due.
 - Hold a deck for a preview and its menu, swipe a row for its actions, or drag a deck into another one or back out.
 - The list stays where you left it, and a finished deck offers the next one.
+- A heat map of your reviews, under the list and on a deck's page. Tap a day to see how many there were and which cards.
 - Pull down to sync. Kioku also syncs when you leave it and when you come back.
 
 **Studying**
@@ -142,6 +143,7 @@ and how to run your own copy.
 - [Kioku RWKV](https://github.com/mcgrizzz/kioku-rwkv) by mcgrizzz and [JSchoreels/anki](https://github.com/JSchoreels/anki),
   for FSRS-7 and RWKV in it. Every build here starts from theirs.
 - The [Remaining Time](https://ankiweb.net/shared/info/872689792) add-on, which this one began as a replacement for.
+- [Review Heatmap](https://ankiweb.net/shared/info/1771074083) by Glutanimate, the add-on that the heat map is modeled on.
 - [Protocol Buffers](https://github.com/protocolbuffers/protobuf), whose compiled module is in `native/` ([BSD license](native/LICENSE)).
 
 ## License

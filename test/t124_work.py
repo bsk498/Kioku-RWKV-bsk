@@ -1,6 +1,6 @@
 """-124: less work at the moments someone waits: Python's memory clean-up not as Kioku comes back (gcquiet.py), Preferences without its
-style sheet while the web page draws Settings (prefswindow.dress), the deck list's rows taken apart only where they differ (inplace.py),
-and the heatmap's check in one walk of the cards (history.py). Browse's two style sheets in one go are in t124.py.
+style sheet while the web page draws Settings (prefswindow.dress), and the deck list's rows taken apart only where they differ
+(inplace.py). Browse's two style sheets in one go are in t124.py.
 
     KIOKU_APP=… KIOKU_REAL=… python3 t124_work.py
 """
@@ -36,7 +36,7 @@ from aqt.qt import QColor, QGuiApplication, QLabel, QPalette, Qt  # noqa: E402
 from aqt.theme import Theme, theme_manager  # noqa: E402
 from kioku.custom.decks import pageparts  # noqa: E402
 from kioku.custom.settings import prefswindow, unseen, webprefs  # noqa: E402
-from kioku.custom.system import gcquiet, history  # noqa: E402
+from kioku.custom.system import gcquiet  # noqa: E402
 from kioku.custom.ui import look  # noqa: E402
 
 # --- the 15-minute clean-up: every order iOS may tell things in ----------------------------------------------------------------------
@@ -89,23 +89,6 @@ check("... until the review is over", len(ran) == 1, ran)
 ankis.ask()
 check("clean-up due on another screen in front: at once, as before", len(ran) == 2, ran)
 aqt.mw, QGuiApplication.applicationState, ankis.full = real_mw, real_state, real_full
-
-# --- the heatmap's check --------------------------------------------------------------------------------------------------------------
-db = env.mw.col.db
-for i in range(8):
-    note = env.mw.col.new_note(env.mw.col.models.by_name("Basic"))
-    note["Front"] = f"heat {i}"
-    env.mw.col.add_note(note, env.mw.col.decks.id("Three" if i < 3 else "Five"))
-decks = db.list("select distinct did from cards")
-sql = ("SELECT CAST(STRFTIME('%s', id / 1000 - 14400, 'unixepoch', 'localtime', 'start of day') AS int) AS day, COUNT() FROM revlog "
-       "WHERE cid IN (SELECT id FROM cards WHERE did IN ({})) GROUP BY day ORDER BY day")
-for name, dids in (("every deck", decks), ("one deck", decks[:1]), ("a deck without cards", [99])):
-    ids = ",".join(map(str, dids))
-    shape = history.shape_of(sql.format(ids))
-    got = shape and history.History()._look(db, lambda db, q, *args, first_row_only=False: db.all(q, *args), shape, 0)[3]
-    want = db.all(f"select (select count() from cards where did in ({ids})), (select sum(id) from cards where did in ({ids}))")[0]
-    check(f"heatmap, {name}: the same number and sum as two walks, in one", shape and list(got) == list(want) and bool(want[0]) == (dids != [99])
-          and shape.cards.count("from cards") == 1, (shape, got, want))
 
 # --- the deck list's rows -------------------------------------------------------------------------------------------------------------
 KINDS = ("new", "learn", "review")

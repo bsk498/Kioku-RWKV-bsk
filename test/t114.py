@@ -1,7 +1,7 @@
 """-114: what the review of the whole kit found stuck, kept or read for nothing.
 
 The two scripts that shared a name on the card's page, in Chromium; Browse opened and closed again; a sync asked while Anki
-is busy; Review Heatmap's top-up; Select All in Browse; Settings opened before its page is ready; the Hours chart.
+is busy; Select All in Browse; Settings opened before its page is ready; the Hours chart.
 Needs KIOKU_APP, KIOKU_REAL and Playwright.
 """
 import asyncio
@@ -28,7 +28,7 @@ from PyQt6.QtTest import QTest  # noqa: E402
 from kioku.custom.bars import turning  # noqa: E402
 from kioku.custom.core import assets  # noqa: E402
 from kioku.custom.review import onescript  # noqa: E402
-from kioku.custom.system import autosync, history  # noqa: E402
+from kioku.custom.system import autosync  # noqa: E402
 
 import kioku  # noqa: E402
 
@@ -155,15 +155,7 @@ check("still busy then: nothing, and no background time kept", quiet == [] and h
 autosync._app_state(Qt.ApplicationState.ApplicationActive)
 aqt.mw = was
 
-# --- Review Heatmap's top-up ------------------------------------------------------------------------------------------
-
 db = env.mw.col.db
-HEAD = ("SELECT CAST(STRFTIME('%s', id / 1000 - 14400, 'unixepoch', 'localtime', 'start of day') AS int) AS day, COUNT() FROM revlog"
-        " WHERE {} GROUP BY day ORDER BY day")
-for name, cond in (("a deck's cards", "cid IN (SELECT id FROM cards WHERE did IN (1, 2))"), ("any card", "cid IN (SELECT id FROM cards)")):
-    sql = history.newer_sql(history.shape_of(HEAD.format(cond)), 5, 10)
-    plan = " / ".join(r[3] for r in db.all("explain query plan " + sql))
-    check(f"the newest reviews of {name}: each looks up its own card", "LIST SUBQUERY" not in plan and "PRIMARY KEY (rowid=?)" in plan, plan)
 
 # --- Settings, opened before its web page is ready ------------------------------------------------------------------
 

@@ -52,11 +52,9 @@ sidetree.AHEAD_MS = 60000
 
 # --- the line about today -----------------------------------------------------------------------------------------------
 async def deck_list(pg):
-    gui_hooks.deck_browser_will_render_content.append(lambda _b, c: setattr(
-        c, "stats", c.stats + '<div class="rh-container rh-view-deckbrowser"><div class="heatmap" style="height:90px"></div></div>'))
     look = """() => { const box = q => { const e = document.querySelector(q), r = e.getBoundingClientRect(), s = getComputedStyle(e);
             return [r.left, r.right, r.top, r.bottom, s.backgroundColor, parseFloat(s.borderTopLeftRadius)]; };
-        return { today: box('#kc-today'), list: box('table.kc-decks'), pill: box('#studiedToday'), heat: box('.rh-container'), text: box('#studiedToday span') }; }"""
+        return { today: box('#kc-today'), list: box('table.kc-decks'), pill: box('#studiedToday'), heat: box('#kc-heat'), text: box('#studiedToday span') }; }"""
     for night, tint in ((False, "accent"), (True, "accent"), (False, "plain"), (True, "plain"), (False, "sand"), (True, "day")):
         save({"page_tint": tint})
         env.theme(night)

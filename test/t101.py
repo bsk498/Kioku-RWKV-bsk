@@ -1,4 +1,4 @@
-"""-101: the heatmap's box in the deck list's color (deckskin.GLOW_CSS), RWKV's graph on the last 30 reviews (rwkvgraphs.Cards).
+"""-101: the heat map's box in the deck list's color (deckskin.GLOW_CSS), RWKV's graph on the last 30 reviews (rwkvgraphs.Cards).
 
     python3 t101.py [OUT]    (OUT: pictures of the graph and the page too)
 """
@@ -16,9 +16,9 @@ import ui39  # noqa: E402
 env = ui39.Env()
 from aqt.qt import QPainter  # noqa: E402
 
+from kioku.custom.core import assets  # noqa: E402
 from kioku.custom.decks import deckskin  # noqa: E402
 from kioku.custom.rwkv import rwkvgraphs, rwkvlog  # noqa: E402
-from kioku.custom.system import heatmap  # noqa: E402
 
 failed = []
 
@@ -63,13 +63,13 @@ for place, compact, width, inset in (("in the drop-down", 52, 216, 18), ("on its
             picture.save(os.path.join(OUT, f"graph-{width}-{done}.png"))
 
 
-# --- the heatmap's box ---------------------------------------------------------------------------------------------------
+# --- the heat map's box ---------------------------------------------------------------------------------------------------
 async def main():
     from playwright.async_api import async_playwright
 
     page = ("<table class=kc-decks><tr><td>Medicine</td></tr></table><div id=kc-today>Today</div>"
-            "<div class='rh-container'><div class=heatmap>heatmap</div></div>")
-    look = "() => ['table.kc-decks', '#kc-today', '.rh-container'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor)"
+            "<section id=kc-heat>heat map</section>")
+    look = "() => ['table.kc-decks', '#kc-today', '#kc-heat'].map(q => getComputedStyle(document.querySelector(q)).backgroundColor)"
     async with async_playwright() as p:
         browser = await paths.launch(p)
         pg = await browser.new_page(viewport={"width": 462, "height": 400})
@@ -79,9 +79,9 @@ async def main():
                 cards = "#kc-today, table.kc-decks { background: var(--canvas-elevated); }"
                 await pg.set_content(f"<!doctype html><html class='{'night-mode' if night else ''}'><head><style>:root {{ --canvas: #f5f5f5;"
                                      f" --canvas-elevated: #fff; }} :root.night-mode {{ --canvas: #2c2c2c; --canvas-elevated: #363636; }} {cards}"
-                                     f"</style>{heatmap.look()}<style>{glow}</style></head><body>{page}</body></html>")
+                                     f"</style>{assets.style("decks/heatmap.css", COLOR="#34c759", NCOLOR="#30d158", FILL="#0071d6", NFILL="#0091ff")}<style>{glow}</style></head><body>{page}</body></html>")
                 got = await pg.evaluate(look)
-                check(f"{'dark' if night else 'light'}, {key}: the heatmap's box as the deck list's", len(set(got)) == 1, got)
+                check(f"{'dark' if night else 'light'}, {key}: the heat map's box as the deck list's", len(set(got)) == 1, got)
         await browser.close()
 
 

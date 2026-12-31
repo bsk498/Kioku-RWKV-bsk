@@ -20,7 +20,7 @@ from typing import Any
 
 from ..config import on
 from ..core import assets, guard, pages, patch
-from .deckfacts import facts, look_at_counts
+from .deckfacts import facts, look_at_counts, nodes
 
 logger = logging.getLogger(__name__)
 
@@ -45,12 +45,6 @@ def _path(node: Any, did: int) -> list[Any]:
         if below := _path(child, did):
             return [node, *below]
     return []
-
-
-def _all(node: Any) -> Iterator[Any]:
-    yield node
-    for child in node.children:
-        yield from _all(child)
 
 
 def _in_turn(tree: Any, did: int) -> Iterator[Any]:
@@ -161,7 +155,7 @@ def _count(did: int) -> None:
         counts = {
             int(node.deck_id): [node.new_count, node.learn_count, node.review_count]
             for top in tree.children
-            for node in _all(top)
+            for node in nodes(top)
         }
         for node in (node for one in facts.finished if (path := _path(tree, one)) for node in path[-1:]):
             counts[node.deck_id] = [0, 0, 0]

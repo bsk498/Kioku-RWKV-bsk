@@ -289,8 +289,8 @@ def redrawn(name, what, loads=False):
 
 redrawn("two counts changed", lambda: answer("Zebra", 2))
 put = json.loads(live()[1][-1].rsplit(")(", 1)[1].rstrip(";\n )"))
-check("... and only those are sent, with the line on today", [c[0].split("-", 2)[2] for c in put["counts"]] == ["new-count"] and "swap" not in put and "cut" not in put
-      and [n for n, _x in put["under"]["set"]] == [0] and "studiedToday" in put["under"]["set"][0][1], put)
+check("... and only those are sent, with the line on today and the heat map", [c[0].split("-", 2)[2] for c in put["counts"]] == ["new-count"] and "swap" not in put and "cut" not in put
+      and [n for n, _x in put["under"]["set"]] == [0, 1] and "studiedToday" in put["under"]["set"][0][1] and 'id="kc-heat"' in put["under"]["set"][1][1], put)
 redrawn("a deck added", lambda: cards("Biology", 2))
 redrawn("a deck renamed, to another place", lambda: col.decks.rename(col.decks.get(IDS["Biology"]), "Neurology"))
 redrawn("a deck removed", lambda: col.decks.remove([IDS["Biology"]]))
@@ -313,58 +313,29 @@ compare("a deck unfolded")
 
 
 # add-ons' parts under the rows
-CAL = """<script src="data:text/javascript,window.calFile=(window.calFile||0)%%2B1"></script>
-<div class="rh-container"><div id="cal-heatmap"></div><div class=streak>Streak %d days</div></div>
-<script>(function(){var s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("data-n",%d);
-document.querySelector(".rh-container #cal-heatmap").appendChild(s);window.calRuns=(window.calRuns||0)+1;})();</script>"""
-UNDER = {"cal": 0, "slot": "", "plain": ""}
+UNDER = {"slot": "", "plain": ""}
 
 
-def heatmap(_screen, content):
+def parts(_screen, content):
     where = "stats" if hasattr(content, "stats") else "table"
-    text = UNDER["plain"] + (CAL % (UNDER["cal"], UNDER["cal"]) if UNDER["cal"] else "") + UNDER["slot"]
-    setattr(content, where, getattr(content, where) + text)
+    setattr(content, where, getattr(content, where) + UNDER["plain"] + UNDER["slot"])
 
 
-gui_hooks.deck_browser_will_render_content.append(heatmap)
-gui_hooks.overview_will_render_content.append(heatmap)
-redrawn("a heatmap comes", lambda: UNDER.update(cal=3))
-redrawn("the heatmap's figures change", lambda: UNDER.update(cal=4))
-redrawn("an add-on's box after it", lambda: UNDER.update(slot='<div id="slot"><b>Start</b></div>'))
-redrawn("the box changes, the heatmap stays", lambda: UNDER.update(slot='<div id="slot"><b>Stop</b></div>'))
-redrawn("another add-on's part with a script, beside the heatmap that has run", lambda: UNDER.update(
-    plain="<div><script>window.other=(window.other||0)+1;</script></div>"), loads=True)
+gui_hooks.deck_browser_will_render_content.append(parts)
+gui_hooks.overview_will_render_content.append(parts)
+redrawn("an add-on's box", lambda: UNDER.update(slot='<div id="slot"><b>Start</b></div>'))
+redrawn("the box changes", lambda: UNDER.update(slot='<div id="slot"><b>Stop</b></div>'))
+redrawn("another add-on's part with a script, on a page that had none", lambda: UNDER.update(
+    plain="<div><script>window.other=(window.other||0)+1;</script></div>"))
+redrawn("... it changes: its script can't run twice", lambda: UNDER.update(
+    plain="<div><script>window.other=(window.other||0)+2;</script></div>"), loads=True)
 redrawn("... gone again", lambda: UNDER.update(plain=""))
-redrawn("no add-on's part", lambda: UNDER.update(plain="", cal=0, slot=""))
+redrawn("no add-on's part", lambda: UNDER.update(plain="", slot=""))
 redrawn("a script on a page that had none", lambda: UNDER.update(plain="<div><script>window.other=(window.other||0)+1;</script></div>"))
 redrawn("no add-on's part once more", lambda: UNDER.update(plain=""))
 redrawn("... one that waits for the page to open", lambda: UNDER.update(
     plain="<div><script>document.addEventListener('DOMContentLoaded',function(){window.late=1;});</script></div>"), loads=True)
-redrawn("the heatmap again", lambda: UNDER.update(plain="", cal=4, slot='<div id="slot"><b>Stop</b></div>'), loads=True)
-redrawn("a deck never studied: the heatmap has figures and no calendar", lambda: UNDER.update(
-    cal=0, slot="", plain='<div class="rh-container"><div class=streak>No activity data to show</div></div>'))
-redrawn("a calendar that isn't drawn when its script runs again", lambda: UNDER.update(
-    plain='<div class="rh-container"><div id="cal-heatmap"></div></div><script>window.nothing=1;</script>'))
-PAGES[-1] = (*PAGES[-1][:3], "says heatmap")
-redrawn("the heatmap once more", lambda: UNDER.update(plain="", cal=4), loads=True)
-for figure, times in ((5, 1), (6, 2)):
-    pages._hear((False, None), f"kcplace:heatmap:{inplace.view.shown.number}", mw.deckBrowser)
-    redrawn(f"it wasn't drawn, said {times} times: its next one", lambda: UNDER.update(cal=figure), loads=times > 1)
-inplace.view.no_heat = 0
-# the calendar needs its file: changed again before that has come (Undo right after a return)
-FILE_CAL = CAL.replace("data:text/javascript,window.calFile=(window.calFile||0)%%2B1", "http://kc.test/cal.js").replace(
-    "(function(){", "(function(){calFileIsHere();")
-redrawn("no calendar", lambda: UNDER.update(cal=0))
-mw.deckBrowser._DeckBrowser__renderPage(None)
-inplace.forget()
-redrawn("... the page loaded", lambda: None, loads=True)
-for figure in (1, 2):
-    UNDER.update(plain=FILE_CAL % (figure, figure))
-    mw.deckBrowser.refresh()
-    finish()
-check("the calendar changed twice in a row: in place", len(live()[1]) == 2 and "calFileIsHere" in live()[1][1], [len(js) for js in live()[1]])
-compare("the calendar changed twice before its file had come")
-redrawn("the heatmap once more", lambda: UNDER.update(plain="", cal=4, slot='<div id="slot"><b>Stop</b></div>'), loads=True)
+redrawn("the box again", lambda: UNDER.update(plain="", slot='<div id="slot"><b>Stop</b></div>'))
 redrawn("a setting that changes the page's look", lambda: setting(today_card=False), loads=True)
 
 
@@ -426,8 +397,8 @@ ASKED.clear()
 go("deckBrowser")
 page = mw.web.loads[-1]
 check("back to the list: on its way at once, and nothing asked of the collection", len(mw.web.loads) == n + 1 and len(OPS) == 1 and not ASKED, ASKED)
-HEAT = '<div class="rh-container">'  # (the kit's own styles name the class too)
-check("... with all that was under the rows, the heatmap too: nothing was studied", facts.same and HEAT in page
+HEAT = '<section id="kc-heat"'
+check("... with all that was under the rows, the heat map too: nothing was studied", facts.same and HEAT in page
       and 'id="slot"' in page and 'kc-small"><a ' in page, (facts.same, HEAT in page, 'id="slot"' in page, 'kc-small"><a ' in page))
 finish()
 compare("the list, Anki's drawing after the first")
@@ -497,8 +468,7 @@ check("... and the deck it is in lost and gained the same", [int(x) for x in now
       (was[med], now[med]))
 check("... the others as they were", all(now[k] == [str(x) for x in was[k]] for k in was if k not in (med, card_)))
 check("... nothing asked of the collection", not ASKED, ASKED)
-check("... the heatmap comes with Anki's own drawing, the capsules after it", HEAT not in mw.web.loads[-1]
-      and '<div class="kc-actions kc-small"></div>' in mw.web.loads[-1])
+check("... the heat map as last read, the capsules after it", 'id="kc-heat"' in mw.web.loads[-1] and 'kc-small"><a ' in mw.web.loads[-1])
 finish()
 compare("the list after a review, Anki's drawing after the first")
 go("overview")

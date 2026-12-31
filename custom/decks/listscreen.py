@@ -10,10 +10,11 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from ..config import on
 from ..core import guard, patch
-from . import covers, deckfind, deckread, inplace
+from . import covers, deckfind, deckread, heatmap, inplace
 from .deckfacts import enabled, facts, last_counts
-from .pageparts import LIST, is_heat, is_scripted, pieces
+from .pageparts import LIST, is_scripted, pieces
 
 _arriving = [False]  # Anki is about to show this screen: its next drawing is the first
 
@@ -31,7 +32,9 @@ def _at_once(browser: Any) -> None:
         return
     if facts.deck is not None:
         data.current_deck_id = facts.deck["id"]
-    under = all_of_it if facts.same else tuple(p for p in all_of_it if not is_scripted(p) and not is_heat(p))
+    if not on("heat_list"):  # (switched off since)
+        all_of_it = tuple(piece for piece in all_of_it if not piece.startswith(heatmap.START))
+    under = all_of_it if facts.same else tuple(p for p in all_of_it if not is_scripted(p))
 
     def fill(_browser: Any, content: Any) -> None:
         content.stats = "".join(under)
@@ -134,10 +137,11 @@ def _patch() -> None:
     deckread.alongside(
         module,
         "get_data",
-        read=lambda col: {"tops": deckread.tops(col)},
+        read=lambda col: {"tops": deckread.tops(col), "heat": heatmap.of_all(col)},
         wanted=lambda _data: True,
         before=_keep_folds,
         after=_counted,
+        least=lambda col: {"heat": heatmap.of_all(col)},
     )
 
 

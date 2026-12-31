@@ -522,7 +522,8 @@ tabpages.end_room(page, 34)
 check("a page leaves the home indicator's room at its end, once", room_end() == own + 34, (own, room_end()))
 tabpages.end_room(page, 0)
 check("... and none on its side", room_end() == own)
-check("the window layout is Kioku's, wrapped once", [w for w, _by in patch.points()].count("WindowManager._layout") == 1)
+around = [by for what, by in patch.points() if what == "WindowManager._layout"]
+check("the window layout is Kioku's, wrapped once by Settings", sum("prefswindow" in by for by in around) == 1, around)
 prefs.close()
 
 # --- ☰'s long lists ------------------------------------------------------------------------------------------------------------

@@ -58,10 +58,10 @@ def opened(env):  # noqa: ANN001
 
 
 def _fill(col):  # noqa: ANN001
-    asked = ["What is the first-line drug for stable angina?", "Mechanism of action of digoxin",
-             "Which murmur is heard best at the apex?", "Enzyme deficient in phenylketonuria", "Beck's triad",
-             "Antidote for heparin", "What does Kussmaul's sign mean, and in which conditions is it seen most often?"]
-    decks = [col.decks.id(n) for n in ("Medicine::Cardiology", "Medicine::Pharmacology", "Biochemistry")]
+    asked = ["What is the highest mountain in South America?", "The main steps in making paper",
+             "Which planet has the shortest year of all?", "The sea between Italy and Croatia", "Three primes",
+             "Capital of Norway", "What does a falling barometer mean, and in which seasons is it seen most often?"]
+    decks = [col.decks.id(n) for n in ("Science::Astronomy", "Science::Meteorology", "Biochemistry")]
     kind = col.models.by_name("Basic") or col.models.all()[0]
     for i in range(60):
         n = col.new_note(kind)

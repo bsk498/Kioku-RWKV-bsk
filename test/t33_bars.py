@@ -1,8 +1,7 @@
 """In WebKit, with Anki's toolbar.css, Kioku's phone CSS and the kit's own:
 the top bar's links never run under the status group (portrait with iOS's
 status bar hidden, as in a screenshot of 2026-12-09), stay centred
-when there is room, and draw closer together when there isn't; Review
-Heatmap's stats line breaks between figures."""
+when there is room, and draw closer together when there isn't."""
 import asyncio, os, sys
 
 import paths
@@ -11,7 +10,6 @@ paths.fakes()
 APP = os.path.join(paths.need_app(), "app_packages", "_aqt", "data", "web")
 from kioku import webscripts
 from kioku.custom.bars import topbar
-from kioku.custom.system import heatmap
 from kioku.custom.core import assets
 
 read = lambda rel: open(os.path.join(APP, rel), encoding="utf-8").read()
@@ -30,13 +28,6 @@ def bar(n_links=5, status=137, link=ICON):
 BOXES = """() => { const r = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.right, b.width]; };
   const items = [...document.querySelectorAll('.toolbar .hitem')].map(e => { const b = e.querySelector('span') ? e.querySelector('span').getBoundingClientRect() : e.getBoundingClientRect(); return [b.left, b.right]; });
   return { menu: r('#kc-menu'), status: r('#kc-status'), items, w: document.documentElement.clientWidth, h: document.documentElement.offsetHeight }; }"""
-
-HEAT = """<div class="streak">
-    <span class="streak-info">Daily average:</span> <span class="sstats">240 cards</span>
-    <span class="streak-info">Days learned:</span> <span class="sstats">100%</span>
-    <span class="streak-info">Longest streak:</span> <span class="sstats">1000 days</span>
-    <span class="streak-info">Current streak:</span> <span class="sstats">1000 days</span></div>"""
-HEAT_CSS = ".streak {margin-top: 0.5em;} .streak-info { margin-left: 1em; } .sstats { font-weight: bold; }"
 
 async def main():
     from playwright.async_api import async_playwright
@@ -91,22 +82,6 @@ async def main():
         mid = (b["items"][0][0] + b["items"][-1][1]) / 2
         assert b["status"] is None and mid > b["menu"][1]
         print(f"text links, 393 px, no status group: fine (middle at {mid:.0f})")
-
-        # 6. Review Heatmap's stats line
-        for width, tag in ((491, "80 %"), (393, "100 %")):
-            ctx = await browser.new_context(viewport={"width": width, "height": 200}, device_scale_factor=3)
-            page = await ctx.new_page()
-            await page.set_content(f"<!doctype html><html><head>{webscripts.VIEWPORT_META}<style>body{{font:16px Helvetica;margin:0 8px;text-align:center}}{HEAT_CSS}</style>{heatmap.look()}</head><body>{HEAT}</body></html>")
-            r = await page.evaluate("""() => [...document.querySelectorAll('.streak span')].map(e => { const b = e.getBoundingClientRect(); return [Math.round(b.top), b.left, b.right, b.height]; })""")
-            tops = sorted({x[0] for x in r})
-            line = max(x[3] for x in r)
-            assert len(tops) == 2 and all(x[3] <= line + 1 for x in r), (tops, r)
-            assert all(x[1] >= 0 and x[2] <= width for x in r), r
-            assert [x[0] for x in r] == [tops[0]] * 4 + [tops[1]] * 4
-            if out:
-                await page.screenshot(path=os.path.join(out, f"heatmap-{width}.png"), clip={"x": 0, "y": 0, "width": width, "height": 70})
-            await ctx.close()
-            print(f"heatmap stats at {width} px ({tag}): two rows of two, nothing broken or cut")
         await browser.close()
     print("t33_bars: ok")
 
