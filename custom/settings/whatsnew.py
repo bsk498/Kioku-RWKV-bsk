@@ -9,6 +9,15 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-140 · January 1",
+        [
+            (
+                "Studied Today",
+                "The line under the deck list stays visible when a theme add-on hides it.",
+            ),
+        ],
+    ),
+    (
         "-139 · January 1",
         [
             (

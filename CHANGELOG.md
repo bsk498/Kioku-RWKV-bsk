@@ -3,6 +3,12 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -140 (2027-01-01)
+
+### Fixed
+
+- **Studied today:** the line under the deck list stays visible when a theme add-on hides it. Only a gap was left there.
+
 ## -139 (2027-01-01)
 
 ### Changed

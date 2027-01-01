@@ -634,6 +634,13 @@ async def sizes(ph):
         .filter(([b, pill]) => b.backgroundColor !== "rgba(0, 0, 0, 0)" || b.boxShadow !== "none" || b.borderTopWidth !== "0px" || pill.borderRadius !== "18px").length;
       theme.remove(); return all; }""")
     check("... and pills, whatever a theme gives every button", boxed == 0, boxed)
+    gone = await pg.evaluate("""() => ["visibility: hidden", "opacity: 0", "display: none", "color: transparent"].filter(rule => {
+      const theme = document.head.appendChild(document.createElement("style"));
+      theme.textContent = `#studiedToday, #studiedToday span { ${rule} !important; }`;
+      const bad = ["#studiedToday", "#studiedToday span"].map(q => document.querySelector(q)).some(e => { const s = getComputedStyle(e);
+        return s.visibility !== "visible" || s.opacity !== "1" || s.color === "rgba(0, 0, 0, 0)" || !e.getBoundingClientRect().height; });
+      theme.remove(); return bad; })""")
+    check("the line about today over it stays, if a theme hides it", gone == [], gone)
     await tap_day(ph, NOW - 2)
 
 

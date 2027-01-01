@@ -89,4 +89,8 @@ td.opts a:active { background-image: var(--kc-more-on); }
 #studiedToday { box-sizing: border-box; width: calc(100% - 32px); max-width: 760px; margin: 14px auto 0 !important; padding: 9px 18px;
   border-radius: 20px; background: var(--canvas-elevated); font-size: 15px; line-height: 20px; color: var(--fg); text-align: center;
   text-wrap: balance; font-variant-numeric: tabular-nums; }
+/* (!important: an add-on's theme may hide it, which leaves a gap as high as the line) */
+html body div#studiedToday { display: block !important; }
+html body div#studiedToday > span { display: inline !important; }
+html body div#studiedToday, html body div#studiedToday > span { visibility: visible !important; opacity: 1 !important; color: var(--fg) !important; }
 table.kc-decks ~ br:first-of-type { display: none; }

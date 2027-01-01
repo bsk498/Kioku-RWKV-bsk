@@ -509,7 +509,7 @@ tab.widgets[name].click()
 check("phone: and turns them all on", all(kit.config.settings()[k] for k in name.split("+")))
 notes = tab.page_for("Change Notes")
 heads = [w.text() for w in notes.scroll.widget().findChildren(QLabel) if w.objectName() == "kcSection" and w.text()]
-check("change notes: the newest five", len(heads) == 5 and heads[0].startswith("-139"), heads)
+check("change notes: the newest five", len(heads) == 5 and heads[0].startswith("-140"), heads)
 older = tab.page_for("Older Changes")
 heads = [w.text() for w in older.scroll.widget().findChildren(QLabel) if w.objectName() == "kcSection" and w.text()]
 check("change notes: every older build behind View Older", len(heads) == len(whatsnew.WHATS_NEW) - 5, len(heads))
