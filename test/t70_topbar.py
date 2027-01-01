@@ -536,7 +536,7 @@ def page(usage="CPU 4% · 9%/h", status=False, theme="slate"):
 <style>{TOOLBAR_CSS}</style><style id="{webscripts.PHONE_CSS_ID}">{webscripts.PHONE_CSS}</style>
 <style>html, body {{ font-family: -apple-system, system-ui, sans-serif; }}</style>
 {barpages.head()}<style>:root {{ --kc-top-h: 36px; --kc-top-text: 14px; }}{topbar.css()}</style>
-{assets.script("bars/topfit.js")}{barpages.style()}{slate_js}{touch.PAGE_CSS}{touch.BAR_CSS}</head>
+{assets.script("bars/topfit.js")}{assets.script("bars/synclink.js")}{barpages.style()}{slate_js}{touch.PAGE_CSS}{touch.BAR_CSS}</head>
 <body class="isMac fancy"><div class="header">
   <div class="left-tray">{tray([topbar.MENU_BUTTON])}</div>
   <div class="toolbar">{chr(10).join(links)}</div>
@@ -705,6 +705,26 @@ async def pages(pushes):
                 check(f"{size}-{theme}: ... and no link moves for it",
                       all(b["links"] == before["links"] and b["bar"] == before["bar"] for _c, b in counted), (before, [b for _c, b in counted]))
                 check(f"{size}-{theme}: the word back when it stops", after == colour, (after, colour))
+
+            # -141: a theme's icons in the links' place, Sync's own gone while the symbol turns (the empty link sat 8 px low)
+            ICON = '<svg class=icon width=15 height=15 style="vertical-align:-2px"><rect width=15 height=15 /></svg>'
+            theirs = re.sub(r'(<a class=hitem[^>]*id="(?:decks|add|browse|stats|sync)"[^>]*>)\w+', r"\1" + ICON, page("", wide))
+            theirs = theirs.replace("</head>", "<style>#sync:has(> .spin) > .icon { display: none; } #sync:has(> .spin) { top: 8px; }</style></head>", 1)
+            ctx, pg = await open_page(browser, theirs, size)
+            before = await pg.evaluate(BOXES)
+            await pg.evaluate("window.kcSyncTurns && kcSyncTurns(true); document.getElementById('sync-spinner').classList.add('spin')")
+            await pg.wait_for_timeout(450)
+            during = await pg.evaluate(BOXES)
+            off = await pg.evaluate("""() => { const mid = (e, a, b) => { const r = e.getBoundingClientRect(); return (r[a] + r[b]) / 2; },
+              s = document.getElementById('sync-spinner'), i = document.querySelector('#stats .icon'), l = document.getElementById('sync');
+              return [mid(s, 'top', 'bottom') - mid(i, 'top', 'bottom'), mid(s, 'left', 'right') - mid(l, 'left', 'right')]; }""")
+            await pg.evaluate("window.kcSyncTurns && kcSyncTurns(false); document.getElementById('sync-spinner').classList.remove('spin')")
+            await pg.wait_for_timeout(450)
+            after = await pg.evaluate(BOXES)
+            await ctx.close()
+            check(f"{size}: with an add-on's icons the turning symbol is level with them, in the middle of its link",
+                  abs(off[0]) <= 1.5 and abs(off[1]) <= 1, off)
+            check(f"{size}: ... and no link moves, before, during or after", before == during == after, (before, during, after))
 
             # the bar's height: the same with the readout on or off and the time and battery
             heights = []

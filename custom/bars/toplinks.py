@@ -11,6 +11,7 @@ for together (the reset after a sync, then the bar's own drawing) are one, made 
 from __future__ import annotations
 
 import html
+import json
 import logging
 import re
 from collections.abc import Callable
@@ -133,6 +134,10 @@ def _wrap_toolbar() -> None:
     def set_sync_active(plain: Any, self: Any, active: bool) -> None:
         active = bool(active)
         if active != _s.page_spins or not _once():
+            if on("enabled"):
+                self.web.eval(
+                    f"window.kcSyncTurns && kcSyncTurns({json.dumps(active)});"
+                )  # (synclink.js: before it turns)
             plain(self, active)
             _s.page_spins = active
         if active != _s.spins:

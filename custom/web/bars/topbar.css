@@ -24,6 +24,10 @@
 /* While it turns it takes the word's place, in the middle of the link, so a sync moves nothing. Only while it turns: out of the
    flow it no longer holds the line, and an add-on's Sync icon would sit 6 px under the others. */
 .header > .toolbar #sync-spinner.spin { position: absolute; left: 50%; top: 50%; margin: -8px 0 0 -8px !important; }
+/* (synclink.js: a theme's icons beside it. Its symbol is as large as they are; Anki's transition would be measured half way) */
+.header > .toolbar #sync.kc-held { box-sizing: border-box !important; text-align: center; }
+.header > .toolbar #sync-spinner.spin { transition: none !important; }
+.header > .toolbar #sync.kc-held > #sync-spinner.spin { width: 21px !important; height: 21px !important; margin: -10.5px 0 0 -10.5px !important; }
 /* Kioku pins its count of the media files downloaded to the link's corner, which is where the symbol turns. Here the two stand
    side by side in the middle. The word or an add-on's icon is hidden, not made see-through (a picture would stay under the
    symbol); symbol and count are drawn in the links' ink, since Anki's picture is a grey that hardly shows on a dark bar. The

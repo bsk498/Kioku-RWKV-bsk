@@ -3,6 +3,13 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -141 (2027-01-01)
+
+### Fixed
+
+- **Sync in the top bar:** where a theme add-on draws icons for the links, the turning symbol sat below them and was smaller. It is
+  level with them now, and as large.
+
 ## -140 (2027-01-01)
 
 ### Fixed

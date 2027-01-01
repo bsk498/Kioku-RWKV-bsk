@@ -187,13 +187,14 @@ check("Sync's colour: told when it changes", top.js == ["updateSyncColor(2)", "u
 top.js.clear()
 for active in (True, True, False, False):
     bar.set_sync_active(active)
-check("... and the spinner", len(top.js) == 2 and ".add(" in top.js[0] and ".remove(" in top.js[1], top.js)
+check("... and the spinner, each time after the link is told to hold still (synclink.js)", len(top.js) == 4 and "kcSyncTurns(true)" in top.js[0]
+      and ".add(" in top.js[1] and "kcSyncTurns(false)" in top.js[2] and ".remove(" in top.js[3], top.js)
 bar.set_sync_status(Status(required=1))
 bar.set_sync_active(True)
 top.js.clear()
 top.loadFinished.emit(True)
 check("a new page is told both at once (Anki's: neither until something changed)",
-      sorted("Color" in js for js in top.js) == [False, True] and "updateSyncColor(1)" in top.js, top.js)
+      sorted("Color" in js for js in top.js) == [False, False, True] and "updateSyncColor(1)" in top.js, top.js)
 bar.set_sync_active(False)
 bar.set_sync_status(Status(required=0))
 top.js.clear()

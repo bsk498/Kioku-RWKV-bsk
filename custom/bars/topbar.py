@@ -52,7 +52,7 @@ def css() -> str:
 
 @functools.cache
 def scripts() -> str:
-    return assets.script("bars/topfit.js") + assets.script("bars/topsize.js")
+    return assets.script("bars/topfit.js") + assets.script("bars/synclink.js") + assets.script("bars/topsize.js")
 
 
 def head() -> str:
