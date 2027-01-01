@@ -41,6 +41,7 @@ FEATURES = (
     "input.padzoom",  # (before padturn: its directions are as the controller is held)
     "input.padturn",  # (before padinput, which is told the controller's own names)
     "input.padinput",
+    "input.padstick",  # (after all three: what it makes of the right stick goes past them)
     "input.padbindings",
     "settings.undo",
     "input.padundo",
@@ -74,6 +75,7 @@ FEATURES = (
     "bars.deckbar",
     "bars.topbar",
     "bars.tabbar",
+    "bars.padsign",  # (before batteryicon: it stands between RWKV and the time)
     "bars.batteryicon",
     "bars.onebar",
     "bars.quicktheme",
@@ -145,6 +147,7 @@ FEATURES = (
     "windows.addonsui",
     "windows.ankiwindows",
     "windows.ownnames",  # (after both that go around Kioku's fitting of a window)
+    "windows.keyboardroom",
     "browse.browseside",
     "browse.nokeyboard",
     "browse.browsetree",  # (after browseside)

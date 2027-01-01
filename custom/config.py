@@ -87,6 +87,7 @@ DEFAULTS: dict[str, Any] = {
     "top_text": 14,  # topbar.py: the links' text size, px (☰ scales with it)
     "top_profile": True,  # tabbar.py: the profile's name in the middle, on the deck list and a deck's page
     "rwkv_drop": True,  # rwkvpop.py: RWKV in the bar opens a drop-down of figures
+    "pad_sign": True,  # padsign.py: a sign beside RWKV while a game controller is connected
     "status_in_bar": True,  # onebar.py: iOS's status bar hidden on an iPad too, its figures in the top bar
     # batteryicon.py: what stands in for iOS's status bar while that is hidden (an iPhone on its side, an iPad)
     "battery_icon": True,
@@ -211,6 +212,7 @@ DEFAULTS: dict[str, Any] = {
     "one_list": True,  # onelist.py: Anki's settings and the kit's in one list, by subject
     "tidy_prefs": True,  # tidyprefs.py: Anki's settings pages without the rows that do nothing here
     "web_settings": True,  # webprefs.py: Settings drawn as one web page, which iOS scrolls and slides
+    "copy_bars": False,  # handover.py: settings from another device bring its top bar and answer bar too
     "keep_prefs": True,  # prefskeep.py: Preferences kept built between openings, dropped on any change
     "settings_search": True,  # settingsearch.py: a search field at the top of the list
     "warm_pages": True,  # warm.py: its pages got ready while the window sits open

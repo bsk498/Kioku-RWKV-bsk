@@ -3,6 +3,37 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -145 (2027-01-01)
+
+Kioku Custom is called Kioku RWKV now, and it is ready for build 128 of Anki with RWKV. All of this is also right with build 126.
+At its first start with 128 RWKV builds its data from your reviews once more.
+
+### Added
+
+- **Controller in the top bar:** a small controller beside RWKV, before the time, for as long as one is connected. Settings › Top
+  Bar › Controller Sign.
+- **Include Top Bar and Answer Bar:** a switch in Copy to Another Device, off at first.
+- **Build Kioku RWKV:** a workflow that builds mcgrizzz's Kioku RWKV, which this app is made from, out of a new Anki release, for
+  when its own build there failed ([how](docs/BUILDING.md#kioku-rwkv-built-here)).
+
+### Changed
+
+- **The name:** Kioku RWKV, in the store, in the README and on the install page. The repository is `Kioku-RWKV-bsk`. On the Home
+  Screen the app is Kioku, as before.
+- **Copy to Another Device** leaves the other device's top bar and answer bar as they are, unless the switch is on there.
+
+### Fixed
+
+- **The D-pad of controllers that send it as a right stick:** it only scrolled. It didn't zoom, and Controls… heard none of its four
+  buttons. It does all that a D-pad does now, and a card still scrolls evenly while it is held.
+- **Tools › Add-ons with 128:** an alert came at every opening, the list had only the left half of the screen, and a switch could
+  turn a second add-on on or off as well.
+- **Typing with 128:** Kioku ends a window above the keyboard now. In Browse the card had half the room it should have, and in
+  Settings and an add-on's Config the field typed in could go out of sight.
+- **RWKV's new Setup page:** what it changes in Anki's own settings stays, also when Settings is open under it.
+- **Settings › RWKV › Last Saved:** the file of 128's workload forecast no longer counts as RWKV's saved data.
+- **Back after a long time in another app:** the local web server's old connection is closed the way 128 expects.
+
 ## -144 (2027-01-01)
 
 ### Added
@@ -216,7 +247,7 @@ back further.
 ### Added
 
 - **Updates through a store:** BariStore, SideStore, AltStore and LiveContainer can follow this project's source and offer each new
-  build. [The install page](https://bsk498.github.io/kioku-custom-bsk/) has a button for each.
+  build. [The install page](https://bsk498.github.io/Kioku-RWKV-bsk/) has a button for each.
 
 ### Changed
 

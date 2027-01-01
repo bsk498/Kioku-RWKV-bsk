@@ -61,11 +61,20 @@ def _serve_again() -> None:
 
 def _listener_died(server: Any, why: str) -> None:
     """On the server's own loop thread: closed, so that select() stops reporting it. Kioku serves again if it is in
-    front."""
+    front. From build 128 on it also ends the old loop, through the pipe that wakes it: the server's own close() would
+    close that too, and Kioku then write to whatever file has its number by now. Before, nobody does: the loop ends by
+    itself once the pipe is closed."""
+    from waitress.wasyncore import dispatcher
+
+    from kioku import mediaserver
+
     logger.warning("local web server: listener stopped accepting (%s); closed it", why)
     try:
         server.accepting = False
-        server.close()  # wasyncore: out of the loop's map, socket closed
+        if hasattr(mediaserver, "_stop"):
+            dispatcher.close(server)  # (the listener alone: out of the loop's map, socket closed)
+        else:
+            server.close()
     except Exception:
         logger.exception("closing the dead listener")
     _serve_again()

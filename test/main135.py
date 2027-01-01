@@ -114,7 +114,7 @@ class Main(aqt.main.AnkiQt):
         self.form.setupUi(self)
         self.toolbarWeb, self.web, self.bottomWeb = Web(self), Web(self), Web(self)
         self.rwkv_status = RwkvStatusMonitor(self)
-        self.rwkv_dashboard = types.SimpleNamespace(close=lambda: None)
+        self.rwkv_dashboard = types.SimpleNamespace(close=lambda: None, offer_setup=lambda: None)  # (offer_setup: build 128 on)
         self.toolbar = types.SimpleNamespace(
             **{k: lambda *_a, **_k: None for k in ("draw", "redraw", "set_sync_active", "set_sync_status", "update_sync_status")}
         )

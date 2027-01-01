@@ -6,7 +6,7 @@
 // 2. the empty room inside the links (an add-on's icons with wide margins): neighbours drawn together over that room only;
 // 3. the usage readout without its "CPU" word, ☰ and RWKV with less room of their own;
 // 4. the whole bar's text a little smaller, down to 80 %, all at the same size;
-// 5. the time without AM or PM; the readout's figures closer together; without its third, then without its second (4 again for
+// 5. without the controller's sign, and then as if none were connected; the time without AM or PM; the readout's figures closer together; without its third, then without its second (4 again for
 //    each). Where the due counts are in the bar too, the whole readout gives way.
 //
 // After steps 3 to 5 the links are drawn together again only as far as still needed. Then each takes the taps halfway to its
@@ -25,14 +25,15 @@ function overflow(h, t, l, r){
     - (l ? l.offsetWidth : 0) - (r ? r.offsetWidth : 0) - 8;
   return t.scrollWidth - room;
 }
-function fit(){
-  pending = 0;
+function fit(bare){
+  pending = 0; bare = bare === true;  // (without the controller's sign; else a frame's time)
   var h = document.querySelector('.header'); if (!h) { return; }
   var t = h.querySelector('.toolbar'); if (!t) { return; }
   var items = t.querySelectorAll('.hitem');
   if (!items.length) { return; }
   var root = document.documentElement;
-  put(h, items, null);
+  function afresh(){ put(h, items, null); root.classList.toggle('kc-nopad', bare); }
+  afresh();
   var l = h.querySelector('.left-tray'), r = h.querySelector('.right-tray');
   // the links aren't shown (the deck list and a deck's page have the tab bar): nothing to fit. By their display, not their
   // width: beside two wide trays the links' column is 0 px, and that is what has to be fitted
@@ -45,11 +46,11 @@ function fit(){
     return;
   }
   centre(h, l, r);
-  var key = [h.clientWidth, l && l.offsetWidth, r && r.offsetWidth].concat(widths(items)).join(), had = fits[key];
+  var key = [bare, h.clientWidth, l && l.offsetWidth, r && r.offsetWidth].concat(widths(items)).join(), had = fits[key];
   if (had) {
     put(h, items, had);
     if (boxes(h) === had.boxes) { settled = had.boxes; return; }
-    put(h, items, null); centre(h, l, r);
+    afresh(); centre(h, l, r);
   }
   // not centred for want of a little room: the links' own padding gives it, up to 60% of what they have (past that the readout
   // beside ☰ is too wide to balance: as near as it goes)
@@ -65,7 +66,7 @@ function fit(){
     need = centreNeed(h, t, l, r); give = giveable(items);
   }
   var over = overflow(h, t, l, r);
-  if (over > 0) { squeeze(h, t, l, r, items, over); }
+  if (over > 0 && squeeze(h, t, l, r, items, over)) { fit(true); fits[key] = given(h, items); return; }
   share(items);
   settled = boxes(h);
   if (Object.keys(fits).length > 24) { fits = {}; }
@@ -78,6 +79,7 @@ function given(h, items){
   return {boxes: settled, text: h.style.getPropertyValue('--kc-top-text'), fit: h.style.getPropertyValue('--kc-fit'),
     cols: h.style.getPropertyValue('grid-template-columns'),
     centred: h.kcCentred, tight: c.contains('kc-tight'), noroom: c.contains('kc-noroom'),
+    nopad: c.contains('kc-nopad'),
     noampm: c.contains('kc-noampm'), few: c.contains('kc-few2') ? 2 : c.contains('kc-few1') ? 1 : 0, close: c.contains('kc-close'),
     each: Array.from(items, function(e){ return EACH.map(function(p){ return e.style.getPropertyValue(p); }); })};
 }
@@ -89,6 +91,7 @@ function put(h, items, g){
   }
   set(h, '--kc-top-text', g && g.text, ''); set(h, '--kc-fit', g && g.fit, '');
   c.toggle('kc-tight', !!g && g.tight); c.toggle('kc-noroom', !!g && g.noroom);
+  c.toggle('kc-nopad', !!g && g.nopad);
   c.toggle('kc-noampm', !!g && g.noampm); c.toggle('kc-few1', !!g && g.few === 1); c.toggle('kc-few2', !!g && g.few === 2); c.toggle('kc-close', !!g && g.close);
   if (g) { set(h, 'grid-template-columns', g.cols, 'important'); h.kcCentred = g.centred; }
 }
@@ -100,6 +103,7 @@ function boxes(h){
   }
   return out.join();
 }
+// (true: the controller's sign has to go)
 function squeeze(h, t, l, r, items, over){
   var root = document.documentElement;
   over = tighten(h, t, l, r, items, over, 1);
@@ -119,9 +123,10 @@ function squeeze(h, t, l, r, items, over){
     for (var f = 0.95; f > 0.81; f -= 0.05) { if (size(f)) { return true; } }
     return size(0.8);
   }
-  // 5. no room at that size either: no AM or PM, then the readout's figures
+  // 5. no room at that size either: no controller's sign, no AM or PM, then the readout's figures
   var counts = document.querySelector('#kc-tcounts:not(:empty)');
   if (!counts && smaller()) { return; }
+  if (!root.classList.contains('kc-nopad') && document.querySelector('#kc-pad:not([hidden])')) { return true; }
   if (document.querySelector('#kc-status:not([hidden]) .kc-ampm')) {
     root.classList.add('kc-noampm');
     if (size(1) || (!counts && smaller())) { return; }
@@ -237,11 +242,11 @@ function place(){
     else if (!r && l && rw.parentNode !== l) { l.appendChild(rw); }
   }
   var u = document.getElementById('kc-usage');
-  // RWKV's word, the readout and the time take ☰'s ink, which is the links': its colour times the opacity above it, so it
+  // RWKV's word, the readout, the time and the controller's sign take ☰'s ink, which is the links': its colour times the opacity above it, so it
   // matches wherever a grey comes from (an icon add-on's). RWKV's status dot keeps its own colour
   var grey = m ? inkOf(m) : '';
   if (grey) {
-    [rw, u, document.getElementById('kc-status')].forEach(function (e) {
+    [rw, u, document.getElementById('kc-status'), document.getElementById('kc-pad')].forEach(function (e) {
       if (e && e.style.color !== grey) { e.style.color = grey; }
     });
   } else if (u && rw) { var c = getComputedStyle(rw).color; if (u.style.color !== c) { u.style.color = c; } }

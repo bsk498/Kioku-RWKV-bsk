@@ -191,7 +191,7 @@ def _listen() -> None:
     @patch.around(gamepad.Gamepads, "button")
     def button(plain: Any, self: Any, name: str, pressed: bool, source: str = "button") -> None:
         kind = source.partition(":")[0]
-        if kind in ("dpad", "hat"):
+        if kind == "dpad":  # (not padstick's "hat", which a stick's first push can be too)
             _pad.dpad = True
         if pressed and kind != "press":
             _pad.own_at[name] = time.monotonic()

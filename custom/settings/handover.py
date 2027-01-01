@@ -1,4 +1,4 @@
-"""Kioku Custom's settings from one device to another, by way of the collection (pages/devices.py: General › Copy to
+"""The kit's settings from one device to another, by way of the collection (pages/devices.py: General › Copy to
 Another Device).
 
 They are each device's own and are never synced by themselves. `send` leaves a copy of them in the collection's
@@ -7,7 +7,9 @@ as at first is in it (Anki sends the whole configuration with every sync), so wh
 its default. One copy is kept, the last one sent.
 
 Left as each device has it: what goes by its screen or its hardware, light and dark, RWKV's own, the switch over
-everything, and what the kit notes down for itself (`OWN`, `RT_OWN`). Anki's settings are not the kit's to carry.
+everything, and what the kit notes down for itself (`OWN`, `RT_OWN`). So are the top bar and the answer bar (`BARS`),
+unless the device that takes the copy has `copy_bars` on: they are always in it. Anki's settings are not the kit's to
+carry.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from ..config import DEFAULTS, settings
+from ..config import DEFAULTS, on, settings
 from ..core import guard
 from . import styles, undo
 from .apply import BOTTOM_SPACE, TONE
@@ -40,6 +42,7 @@ OWN = (
         "app_icon",
         "profiling",
         "bar_size",
+        "copy_bars",
         "due_only",
         "light_before",
         "swipe_grade_asked",
@@ -53,6 +56,14 @@ OWN = (
         "rt_built_in",
     }
 )
+# the bars' look, the answer bar and the top bar, as config.py has them together, and what stands elsewhere in it
+_KEYS = list(DEFAULTS)
+BARS = frozenset(_KEYS[_KEYS.index("bar_style") : _KEYS.index("ios_pages")]) | {
+    "bars_away",
+    "rt_join",
+    "tools_overlay",
+    "tools_position",
+}
 # Remaining Time's, by its own names: where its box is, and whether it keeps its data here
 RT_OWN = frozenset(
     {
@@ -171,7 +182,8 @@ def _put_rt(values: dict[str, Any]) -> None:
 def use(copy: Copy, phone: Any) -> None:
     """The copy's settings on this device, at once; one change for Undo."""
     now, name = settings(), f"Settings from {copy.device}"
-    values = {k: v for k, v in _merged(copy.kit, DEFAULTS, OWN).items() if now[k] != v}
+    own = OWN if on("copy_bars") else OWN | BARS
+    values = {k: v for k, v in _merged(copy.kit, DEFAULTS, own).items() if now[k] != v}
     old: dict[str, Any] = {}
     rt = _rt_config()
     if rt is not None and copy.rt is not None:

@@ -1,6 +1,7 @@
 # Building and updating
 
-How the IPA is made, how a new Kioku RWKV build gets into it, and what is changed in the app. The [README](../README.md) has
+How the IPA is made, how a new Kioku RWKV build gets into it, and what is changed in the app. Kioku RWKV here is
+[mcgrizzz's](https://github.com/mcgrizzz/kioku-rwkv), which this app is made from. The [README](../README.md) has
 the install, and [ARCHITECTURE.md](ARCHITECTURE.md) how the code is built.
 
 ## On a computer
@@ -73,7 +74,24 @@ anyway if that is all. For an install page of your own, set Settings › Pages t
 your repository by its own address. GitHub pauses scheduled workflows after 60 days without a commit; the Actions tab turns them on
 again.
 
-To follow another Kioku build, put the address of its source into `tools/upstream.json`.
+To follow another Kioku build, put the address of its source into `tools/upstream.json` and take `built_here` out there: the two
+count their builds apart.
+
+## Kioku RWKV, built here
+
+A new release of JSchoreels/anki reaches this app through Kioku RWKV: its engine is compiled for iOS into the app itself, so the
+newer Anki can't be put into an IPA that exists already. Kioku RWKV builds each release by itself, but tries only once. If that
+run failed, this repository can do it:
+
+On the Actions tab open Build Kioku RWKV (`.github/workflows/base.yml`) and start it with Run workflow. It runs Kioku RWKV's own
+build scripts, at the newest commit of its `main` unless you name another, and puts the IPA and a source for it into the release
+"base". Then it starts Build Kioku, which tests it with the changes here and offers it like any other build. Which Anki it takes is
+in Kioku RWKV's `shared/versions.env`.
+
+The build gets the number of Kioku RWKV's own run of that commit, or of its newest run if that commit had none. So the next one
+from there counts higher, and Build Kioku goes back to it by itself. It needs one of GitHub's Macs (Kioku RWKV allows four
+hours for it), which is free in a public repository only; a private one skips it. In a copy of your own, put your address into
+`built_here` in `tools/upstream.json`.
 
 ## What is changed in the app
 

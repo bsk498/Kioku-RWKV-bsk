@@ -1,4 +1,5 @@
-"""-143: the kit's settings from one device to another by way of the collection (settings/handover.py,
+"""-143: the kit's settings from one device to another by way of the collection, -145: without the top bar and the answer bar
+unless the device that takes them wants those too (settings/handover.py,
 settings/pages/devices.py). Settings is the web page with real taps, the collection Anki's real one: the copy is in its
 configuration, which Anki syncs. Needs KIOKU_APP, KIOKU_REAL and Playwright.
 """
@@ -47,7 +48,7 @@ Rt.store = {"bar_font_size": 17, "bar_fields": ["done"], "bar_x": 9, "save_data"
 b.open()
 b.tap("General")
 b.tap("Copy to Another Device")
-check("its page", b.rows() == ["Last Saved", "Save This iPhone's Settings", "Use Saved Settings…"], b.rows())
+check("its page", b.rows() == ["Last Saved", "Save This iPhone's Settings", "Use Saved Settings…", "Include Top Bar and Answer Bar"], b.rows())
 check("nothing saved yet: said, and nothing to use", "None Yet" in b.row("Last Saved").inner_text(), b.row("Last Saved").inner_text())
 b.tap("Use Saved Settings…")
 check("... a tap on it does nothing", not asked)
@@ -70,12 +71,24 @@ before, rt_before = dict(settings()), dict(Rt.config.get())
 handover.device = lambda: "iPad"
 answer[0] = False
 b.tap("Use Saved Settings…")
-check("asks first, naming both; No changes nothing", len(asked) == 1 and "iPad" in asked[0] and "iPhone" in asked[0]
-      and settings() == before and Rt.config.get() == rt_before, asked)
+check("asks first, naming both, and says that the bars stay; No changes nothing", len(asked) == 1 and "iPad" in asked[0]
+      and "iPhone" in asked[0] and "answer bar stay" in asked[0] and settings() == before and Rt.config.get() == rt_before, asked)
 answer[0] = True
+bars = {"usage_bar", "usage_bar_2", "usage_bar_3", "cap_button_height", "looks"}
 b.tap("Use Saved Settings…")
 now = settings()
-check("Yes: the settings are the phone's", all(now[k] == v for k, v in phone_has.items() if k != "looks"), now)
+check("Yes: the settings are the phone's, but for the bars", all(now[k] == v for k, v in phone_has.items() if k not in bars), now)
+check("... the top bar and the answer bar are this device's still", bars <= handover.BARS and all(now[k] == before[k] for k in handover.BARS),
+      {k: now[k] for k in handover.BARS if now[k] != before[k]})
+check("... one Undo takes it back", press()[0] == ["Settings from iPhone undone"] and settings() == before and Rt.config.get() == rt_before, said)
+Rt.told.clear()
+b.tap("Include Top Bar and Answer Bar")
+check("Include Top Bar and Answer Bar: on, and nothing else", settings() == {**before, "copy_bars": True})
+before["copy_bars"] = True
+b.tap("Use Saved Settings…")
+check("... the question leaves the bars out of what stays", "stay" not in asked[-1], asked[-1])
+now = settings()
+check("... then all the settings are the phone's", all(now[k] == v for k, v in phone_has.items() if k != "looks"), now)
 check("... what the phone had at its default too", now["density"] == DEFAULTS["density"], now["density"])
 check("... this device's own stay", (now["cap_bottom_padding"], now["tone_night"], now["rwkv_threads"]) == (4, 90, 0))
 conf = Rt.config.get()
@@ -83,6 +96,22 @@ check("... Remaining Time's as well, its place aside", (conf["bar_font_size"], c
       conf["save_data"]) == (17, ["done"], 100, 60, True) and Rt.told == [{"bar_font_size", "bar_fields", "bar_opacity"}], conf, Rt.told)
 check("one Undo takes all of it back", press()[0] == ["Settings from iPhone undone"] and settings() == before
       and Rt.config.get() == rt_before, said)
+
+# --- which settings are the bars'
+import re  # noqa: E402
+
+from kioku.custom.settings.pages import bars as bars_page  # noqa: E402
+
+with open(bars_page.__file__, encoding="utf-8") as f:
+    rows = {k for k in re.findall(r'"(\w+)"', f.read()) if k in DEFAULTS}
+from kioku.custom.review import barsettings  # noqa: E402
+
+rows |= {k for group in barsettings.SIZE_ROWS.values() for k in group} | {"cap_" + k for group in barsettings.SIZE_ROWS.values() for k in group}
+rows &= DEFAULTS.keys()
+check("every row of Settings › Top Bar and Answer Bar is", len(rows) > 40 and rows <= handover.BARS | handover.OWN, len(rows), rows - handover.BARS - handover.OWN)
+check("... and Join the Answer Bar, which changes its shape", "rt_join" in handover.BARS)
+others = {"accent", "density", "covers", "page_tint", "heat_list", "swipe_grade", "card_font", "card_zoom", "auto_sync", "text_size", "rt_look"}
+check("... and nothing of the others", not others & handover.BARS and others <= DEFAULTS.keys(), others & handover.BARS)
 
 # --- copies that aren't as they should be
 phone = b.prefs.kioku_nav.phone
@@ -92,6 +121,20 @@ now = settings()
 check("another kind of value, or a setting this version doesn't know: left out", now["accent"] == DEFAULTS["accent"]
       and now["covers"] == {} and "unknown" not in now and now["usage_bar"] == "cards")
 check("the defaults stay as they are", DEFAULTS["covers"] == {} and DEFAULTS["heat_left_out"] == [])
+# --- Redesigned Parts › Settings off: a menu in place of the page
+from kioku.custom.settings.pages import devices  # noqa: E402
+from kioku.custom.ui import menus  # noqa: E402
+
+shown, changed = [], []
+keep, menus.show = menus.show, lambda _parent, rows, *_a, **_k: shown.append(rows)
+save({"copy_bars": False})
+devices._open(type("Phone", (), {"nav": None, "scroll": None, "changed": staticmethod(lambda *a: changed.append(a))}))
+menus.show = keep
+last = shown[0][-1]
+last[1]()
+check("as a menu it has the switch too", [r[0] for r in shown[0]] == ["Save This Device's Settings", "Use Saved Settings…", "Include Top Bar and Answer Bar"]
+      and last[2] is False and changed == [("copy_bars", True)], shown, changed)
+
 for junk in ("x", [], {"kit": 3}):
     col.set_config(handover.KEY, junk)
     check(f"no copy in {junk!r}", handover.found() is None)

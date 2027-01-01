@@ -154,7 +154,7 @@ STEPS = (
     Step("review.barlayout.refresh", COUNTS_PLACE | BARS_LOOK),
     Step("settings.apply.screen_awake", {"keep_awake", "awake_review"}),
     Step("usage.monitor.apply", LIVE_TOP),  # (before the bar is drawn: it has the figures)
-    Step("bars.topbar.redraw", LIVE_TOP | BARS_LOOK | COLORS | {"ios_pages"}),
+    Step("bars.topbar.redraw", LIVE_TOP | BARS_LOOK | COLORS | {"ios_pages", "pad_sign"}),
     Step("bars.topbar.push_height", {"top_height", "top_text"}, within="bars.topbar.redraw"),
     Step("bars.batteryicon.apply", LIVE_TOP),
     Step("bars.onebar.update", LIVE_BATTERY | {"topbar", "battery_icon", "status_in_bar"}),

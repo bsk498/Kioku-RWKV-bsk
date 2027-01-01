@@ -9,6 +9,37 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-145 · January 1",
+        [
+            (
+                "Kioku RWKV",
+                "The new name of this app in the store and on its page. On the Home Screen it is Kioku, as before.",
+            ),
+            (
+                "D-pad",
+                "Some controllers send theirs as a right stick, which only scrolled. It zooms now, and Controls… hears "
+                "all four directions.",
+            ),
+            (
+                "Controller in the Top Bar",
+                "A small controller beside RWKV while one is connected. Top Bar › Controller Sign.",
+            ),
+            (
+                "Copy to Another Device",
+                "Leaves the other device's top bar and answer bar as they are. A switch there takes them too.",
+            ),
+            (
+                "Ready for Anki 128",
+                "Tools › Add-ons, and typing in Browse, in Settings and in an add-on's Config, work with the next Anki "
+                "as they do now. At its first start RWKV builds its data from your reviews once more.",
+            ),
+            (
+                "RWKV's New Setup Page",
+                "Comes with Anki 128. What it changes in Anki's own settings stays, also when Settings is open.",
+            ),
+        ],
+    ),
+    (
         "-144 · January 1",
         [
             (

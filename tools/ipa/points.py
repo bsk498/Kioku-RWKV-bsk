@@ -56,6 +56,15 @@ POINTS = {
             '"undo": ["L1"],',
             '"previous": ["L1"],',
         ),
+        "controller: a D-pad sent as the right stick": (
+            Inside("class Gamepads", "def axes(self, stick: str, x: float, y: float)"),
+            Inside("class Gamepads", "self._scroll_speed = 0.0"),
+            Inside("class Gamepads", "self._scroller = QTimer()"),
+        ),
+        "controller: its sign in the top bar": (
+            Inside("class Gamepads", "self.controllers"),
+            "def settings_changed(",
+        ),
         "controller: its mark on the deck just left": (
             Inside("class Actions", "self.deck_id: str | None = None"),
             Inside("class Gamepads", "self.actions = Actions()"),
@@ -190,6 +199,11 @@ POINTS = {
             "def _relayout_page(tabs: QTabWidget)",
             "def _back(w: QWidget)",
             "self._window = window",
+        ),
+        "fields over the keyboard": (
+            "def keyboard_overlap(w: QWidget)",
+            "keyboard_overlap(w)) + own[3]",
+            "def _is_web_view(",
         ),
         "iOS 26 title bars (back button)": ('    close = QPushButton("‹ " + _back_label(), self)',),
         "iOS 26 alerts: their size": ("def _card_size(",),

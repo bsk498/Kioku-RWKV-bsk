@@ -111,6 +111,12 @@ def _without_lean(pads: Any, x: float, y: float) -> tuple[float, float]:
     return 0.0 if across else x, 0.0 if along else y
 
 
+def forget(source: str) -> None:
+    """What went down there and hasn't acted yet isn't to act as it is let go."""
+    for key in [k for k in _landing if k[0] == source]:
+        del _landing[key]
+
+
 def install() -> None:
     from aqt import gui_hooks
     from aqt.qt import QTimer
@@ -167,8 +173,7 @@ def install() -> None:
         if stick in ("left", "hat"):
             upright = _without_lean(self, x, y)
             if upright != (x, y):  # (a side that turned out to be a lean wasn't tapped: it isn't to act as it goes)
-                for key in [k for k in _landing if k[0] == stick]:
-                    del _landing[key]
+                forget(stick)
             x, y = upright
         plain(self, stick, x, y)
 

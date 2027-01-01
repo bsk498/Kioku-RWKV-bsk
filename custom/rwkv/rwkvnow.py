@@ -83,7 +83,8 @@ def saved() -> str:
         import aqt
         from aqt.rwkv_status import state_files
 
-        files = [f for f in state_files(aqt.mw.rwkv_dashboard.monitor.folder) if f.get("size")]
+        files = state_files(aqt.mw.rwkv_dashboard.monitor.folder)
+        files = [f for f in files if f.get("size") and not f["name"].startswith("forecast-")]  # (a forecast's own file)
         ago = _ago(max(0, time.time() - max(f["modified"] for f in files) / 1000))
         return f"{ago}, {sum(f['size'] for f in files) / 1e6:.0f} MB"
     except Exception:

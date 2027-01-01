@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Anki desktop on your iPhone, made to look and work like an iPhone app.</b><br>
-  Built on <a href="https://github.com/mcgrizzz/kioku-rwkv">Kioku RWKV</a>, the fork of
+  Built on <a href="https://github.com/mcgrizzz/kioku-rwkv">mcgrizzz's Kioku RWKV</a>, the fork of
   <a href="https://github.com/krmanik/kioku">Kioku</a> with the FSRS-7 and RWKV schedulers of
   <a href="https://github.com/JSchoreels/anki">JSchoreels/anki</a>.
 </p>
@@ -21,22 +21,22 @@
 <h3 align="center">⬇️ Download ⬇️</h3>
 
 <p align="center">
-  <a href="https://bsk498.github.io/kioku-custom-bsk/"><img alt="Add to BariStore, SideStore, AltStore or LiveContainer" src="https://img.shields.io/badge/Add%20source-BariStore%20%C2%B7%20SideStore%20%C2%B7%20AltStore%20%C2%B7%20LiveContainer-2557D6?labelColor=333333&style=for-the-badge&logo=apple&logoColor=white"></a>
+  <a href="https://bsk498.github.io/Kioku-RWKV-bsk/"><img alt="Add to BariStore, SideStore, AltStore or LiveContainer" src="https://img.shields.io/badge/Add%20source-BariStore%20%C2%B7%20SideStore%20%C2%B7%20AltStore%20%C2%B7%20LiveContainer-2557D6?labelColor=333333&style=for-the-badge&logo=apple&logoColor=white"></a>
 </p>
 
 <p align="center">
   <sub>Open it on your phone and add the source to the store you use; each new build then shows up there as an update.</sub><br>
-  <a href="https://github.com/bsk498/kioku-custom-bsk/releases/latest">Latest build</a> ·
+  <a href="https://github.com/bsk498/Kioku-RWKV-bsk/releases/latest">Latest build</a> ·
   <a href="CHANGELOG.md">What changed</a> ·
-  <a href="https://github.com/bsk498/kioku-custom-bsk/actions/workflows/build.yml">Build runs</a> ·
-  <a href="https://github.com/bsk498/kioku-custom-bsk/issues">Issues</a>
+  <a href="https://github.com/bsk498/Kioku-RWKV-bsk/actions/workflows/build.yml">Build runs</a> ·
+  <a href="https://github.com/bsk498/Kioku-RWKV-bsk/issues">Issues</a>
 </p>
 
 ---
 
-Kioku runs the real Anki desktop app on a phone, add-ons included. Kioku Custom puts a layer over it that makes the
-screens fit a phone and a thumb: the deck list, the review, Settings, Browse, the menus and the alerts. Anki, Kioku and the
-schedulers underneath stay as they are.
+Kioku runs the real Anki desktop app on a phone, add-ons included. This build of Kioku RWKV puts a layer over it that makes
+the screens fit a phone and a thumb: the deck list, the review, Settings, Browse, the menus and the alerts. Anki, Kioku and
+the schedulers underneath stay as they are.
 
 <p align="center">
   <img src="docs/images/strip.png" alt="iPhone: the deck list, a card with its answer buttons, Settings and the Calibration page">
@@ -88,18 +88,22 @@ You need an iPhone or iPad with iOS 17 or later, and one of the apps that sign a
 [BariStore](https://github.com/barismd/BariStore), [SideStore](https://sidestore.io), [AltStore](https://altstore.io) or
 [LiveContainer](https://github.com/LiveContainer/LiveContainer).
 
-1. Open **[bsk498.github.io/kioku-custom-bsk](https://bsk498.github.io/kioku-custom-bsk/)** on the phone and tap the button for your store.
+1. Open **[bsk498.github.io/Kioku-RWKV-bsk](https://bsk498.github.io/Kioku-RWKV-bsk/)** on the phone and tap the button for your store.
    Or add this address under Sources there:
    ```
-   https://github.com/bsk498/kioku-custom-bsk/releases/download/source/apps.json
+   https://github.com/bsk498/Kioku-RWKV-bsk/releases/download/source/apps.json
    ```
-2. Install Kioku Custom from that source. Updates come through it from then on.
+2. Install Kioku RWKV from that source. Updates come through it from then on.
 
-**Coming from Kioku or Kioku RWKV?** Kioku Custom is the same app to iOS, so it goes over the one you have and your
+**Coming from Kioku or mcgrizzz's Kioku RWKV?** This is the same app to iOS, so it goes over the one you have and your
 collection stays, as long as the same store and Apple ID installed both. Sync first, or export a backup (☰ › File ›
-Export). Take the Kioku RWKV source out of your store: both offer the same app, and its next update would replace this one.
+Export). Take mcgrizzz's source out of your store before you add this one: both are called Kioku RWKV there, and its next
+update would replace this app. If you have both already, remove the one whose website is mcgrizzz.github.io.
 
-**With a computer:** the [latest build](https://github.com/bsk498/kioku-custom-bsk/releases/latest) has the IPA, for
+**Coming from Kioku Custom?** That was this app's name until January 2027. If your store finds no more updates, open the page
+above and add the source again.
+
+**With a computer:** the [latest build](https://github.com/bsk498/Kioku-RWKV-bsk/releases/latest) has the IPA, for
 [Sideloadly](https://sideloadly.io) and the like.
 
 Everything about Kioku itself is in the [Kioku manual](https://krmanik.github.io/kioku/), and everything about Anki in
@@ -108,11 +112,11 @@ Everything about Kioku itself is in the [Kioku manual](https://krmanik.github.io
 ## If something goes wrong
 
 - **Switch it off:** in the app, ☰ › Settings… › General › All Changes. Redesigned Parts, below it, has a switch for each
-  part. Off, the app is as Kioku RWKV made it, but for Remaining Time, an add-on with its own switch in Tools › Add-ons.
+  part. Off, the app is as mcgrizzz made it, but for Remaining Time, an add-on with its own switch in Tools › Add-ons.
 - **Switch it on again:** Tools › Preferences › Phone, the last tab. All Changes is at its top.
 - **Kioku doesn't start after an update:** if two starts in a row don't finish, the third runs without these changes and
   asks whether to turn them on again. Your collection isn't touched.
-- **Report it:** open an [issue](https://github.com/bsk498/kioku-custom-bsk/issues) with what you did, what you saw, and what is
+- **Report it:** open an [issue](https://github.com/bsk498/Kioku-RWKV-bsk/issues) with what you did, what you saw, and what is
   under About This Build at the end of ☰ › Settings… › General.
 
 ## Repository
@@ -121,20 +125,20 @@ Everything about Kioku itself is in the [Kioku manual](https://krmanik.github.io
 | --- | --- |
 | [`custom/`](custom/) | the changes: a Python package that goes into the app beside Kioku ([how it is built](docs/ARCHITECTURE.md)) |
 | [`addons/rt_rwkv/`](addons/rt_rwkv/) | Remaining Time, an Anki add-on that also runs on a computer |
-| [`patch_ipa.py`](patch_ipa.py), [`tools/`](tools/) | put both into a Kioku IPA, and follow new Kioku RWKV builds ([how to build](docs/BUILDING.md)) |
+| [`patch_ipa.py`](patch_ipa.py), [`tools/`](tools/) | put both into a Kioku IPA, and follow new builds of mcgrizzz's Kioku RWKV ([how to build](docs/BUILDING.md)) |
 | [`test/`](test/) | tests that run on a computer against the app's own Anki ([how to run them](test/README.md)) |
 | [`native/`](native/), [`appicons/`](appicons/) | a compiled protobuf for iOS, and the other app icons |
-| [`docs/`](docs/) | the guides above, and the [install page](https://bsk498.github.io/kioku-custom-bsk/) |
+| [`docs/`](docs/) | the guides above, and the [install page](https://bsk498.github.io/Kioku-RWKV-bsk/) |
 
 ## Building
 
 With Python 3.9 or later and nothing else (3.13 makes the app's first starts faster):
 
 ```sh
-python3 tools/kioku_update.py local     # newest Kioku RWKV + these changes → out/Kioku-RWKV-custom-<build>.ipa
+python3 tools/kioku_update.py local     # mcgrizzz's newest build + these changes → out/Kioku-RWKV-custom-<build>.ipa
 ```
 
-GitHub does the same every six hours: when Kioku RWKV has a new build, or something here changed, it builds the app, tests
+GitHub does the same every six hours: when mcgrizzz has a new build, or something here changed, it builds the app, tests
 it against that build's own Anki, and offers it through the source. [docs/BUILDING.md](docs/BUILDING.md) has the details,
 and how to run your own copy.
 
@@ -153,5 +157,5 @@ and how to run your own copy.
 The [GNU Affero General Public License v3.0 or later](LICENSE), as Anki and Kioku. Forks and redistributed builds must
 keep that license and offer their source.
 
-"Anki" is a trademark of Ankitects. Kioku Custom is an independent project, not affiliated with or endorsed by
-Ankitects, Kioku or Kioku RWKV.
+"Anki" is a trademark of Ankitects. This is an independent project, not affiliated with or endorsed by Ankitects, Kioku or
+mcgrizzz's Kioku RWKV.

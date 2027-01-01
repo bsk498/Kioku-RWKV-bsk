@@ -141,6 +141,14 @@ def install() -> None:
         if _active():
             _config_opened(self)
 
+    if hasattr(aqt.addons.AddonsDialog, "_explain_classic_list"):
+        # (fork build 128 has a table and makes the old list when it is asked for. Kioku asks first, at every opening,
+        # and then a message says that "an add-on" did)
+        @patch.around(aqt.addons.AddonsDialog, "_explain_classic_list")
+        def explain(plain: Any, self: Any) -> None:
+            if getattr(self, "_kc_addons", None) is None:
+                plain(self)
+
     gui_hooks.addons_dialog_will_show.append(_addons_opened)
     gui_hooks.theme_did_change.append(_restyle)
     run("addonsui (add-ons' own windows)", _watch_windows)

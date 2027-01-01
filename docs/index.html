@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>Install Kioku Custom</title>
+<title>Install Kioku RWKV</title>
 <meta name="description" content="Anki desktop on your iPhone, made to look and work like an iPhone app. With the FSRS-7 and RWKV schedulers.">
-<meta property="og:title" content="Kioku Custom">
+<meta property="og:title" content="Kioku RWKV">
 <meta property="og:description" content="Anki desktop on your iPhone, made to look and work like an iPhone app.">
-<meta property="og:image" content="https://bsk498.github.io/kioku-custom-bsk/images/strip.png">
+<meta property="og:image" content="https://bsk498.github.io/Kioku-RWKV-bsk/images/strip.png">
 <link rel="icon" href="images/icon.svg">
 <link rel="apple-touch-icon" href="images/icon.png">
 <style>
@@ -102,12 +102,12 @@
   <header>
     <img src="images/icon.svg" alt="" width="64" height="64">
     <div>
-      <h1>Kioku Custom</h1>
+      <h1>Kioku RWKV</h1>
       <p>For iPhone and iPad, iOS 17 or later</p>
     </div>
   </header>
-  <p class="sub">Anki desktop on your iPhone, made to look and work like an iPhone app. Built on Kioku RWKV, with the
-    FSRS-7 and RWKV schedulers.</p>
+  <p class="sub">Anki desktop on your iPhone, made to look and work like an iPhone app. Built on mcgrizzz's Kioku RWKV,
+    with the FSRS-7 and RWKV schedulers.</p>
 
   <ul class="phones" tabindex="0" aria-label="Pictures of the app">
     <li><picture><source srcset="images/decks-dark.jpg" media="(prefers-color-scheme: dark)"><img src="images/decks.jpg" width="924" height="2004" alt="The deck list, with today's counts at the top"></picture><span>Your decks</span></li>
@@ -120,37 +120,40 @@
     <li><img src="images/browse.jpg" width="924" height="2004" loading="lazy" alt="Browse with three cards chosen, and the buttons for what to do with them"><span>Many cards at once</span></li>
   </ul>
 
-  <!-- The addresses are bsk498/kioku-custom-bsk's; the script below puts a fork's own in. -->
+  <!-- The addresses are bsk498/Kioku-RWKV-bsk's; the script below puts a fork's own in. -->
   <div>
-    <a id="src-bs" class="btn primary" href="ashell://baristore%20open%20sourceapp%20https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json%20io.ankidesk.kioku">Add to BariStore</a>
-    <a id="src-ss" class="btn secondary" href="sidestore://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to SideStore</a>
-    <a id="src-as" class="btn secondary" href="altstore://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to AltStore</a>
-    <a id="src-lc" class="btn secondary" href="livecontainer://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2Fkioku-custom-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to LiveContainer</a>
-    <p class="note">Each button adds this page's source to the store, which then lists Kioku Custom and offers every new
+    <a id="src-bs" class="btn primary" href="ashell://baristore%20open%20sourceapp%20https%3A%2F%2Fgithub.com%2Fbsk498%2FKioku-RWKV-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json%20io.ankidesk.kioku">Add to BariStore</a>
+    <a id="src-ss" class="btn secondary" href="sidestore://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2FKioku-RWKV-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to SideStore</a>
+    <a id="src-as" class="btn secondary" href="altstore://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2FKioku-RWKV-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to AltStore</a>
+    <a id="src-lc" class="btn secondary" href="livecontainer://source?url=https%3A%2F%2Fgithub.com%2Fbsk498%2FKioku-RWKV-bsk%2Freleases%2Fdownload%2Fsource%2Fapps.json">Add to LiveContainer</a>
+    <p class="note">Each button adds this page's source to the store, which then lists Kioku RWKV and offers every new
       build as an update. LiveContainer needs version 3.7 or later. If a button does nothing, add this address under
       Sources in the store:</p>
-    <div class="card copy" style="margin-top: 12px"><code id="src-url">https://github.com/bsk498/kioku-custom-bsk/releases/download/source/apps.json</code><button id="copy" type="button" hidden>Copy</button></div>
+    <div class="card copy" style="margin-top: 12px"><code id="src-url">https://github.com/bsk498/Kioku-RWKV-bsk/releases/download/source/apps.json</code><button id="copy" type="button" hidden>Copy</button></div>
     <span id="said" class="heard" role="status"></span>
   </div>
 
   <section>
     <h2>Latest build</h2>
-    <dl class="card" id="info"><dt>Published</dt><dd id="build"><a id="latest" href="https://github.com/bsk498/kioku-custom-bsk/releases/latest">See it on GitHub</a></dd></dl>
-    <p class="note">On a computer? <a id="ipa" href="https://github.com/bsk498/kioku-custom-bsk/releases/latest/download/Kioku-RWKV-custom.ipa">Download the IPA</a> for Sideloadly and the like.</p>
+    <dl class="card" id="info"><dt>Published</dt><dd id="build"><a id="latest" href="https://github.com/bsk498/Kioku-RWKV-bsk/releases/latest">See it on GitHub</a></dd></dl>
+    <p class="note">On a computer? <a id="ipa" href="https://github.com/bsk498/Kioku-RWKV-bsk/releases/latest/download/Kioku-RWKV-custom.ipa">Download the IPA</a> for Sideloadly and the like.</p>
   </section>
 
   <section>
     <h2>If you have Kioku already</h2>
     <ul>
-      <li>This goes over Kioku or Kioku RWKV, and your collection stays, if the same store and Apple ID installed both.
+      <li>This goes over Kioku or mcgrizzz's Kioku RWKV, and your collection stays, if the same store and Apple ID installed both.
         Sync first, or export a backup.</li>
-      <li>Take the Kioku RWKV source out of your store. Both offer the same app, and its next update would replace this
-        one.</li>
+      <li>Take mcgrizzz's source out of your store before you add this one. Both are called Kioku RWKV there, and its
+        next update would replace this app. If you have both already, remove the one whose website is
+        mcgrizzz.github.io.</li>
+      <li>Up to January 2027 this app was called Kioku Custom. If your store finds no more updates for it, add the source
+        again with a button above.</li>
     </ul>
   </section>
 
   <section>
-    <h2>What it adds to Kioku RWKV</h2>
+    <h2>What it adds</h2>
     <ul>
       <li>The deck list, a deck's page and Settings as iPhone lists</li>
       <li>A heat map of your reviews, for all decks and for each one</li>
@@ -161,22 +164,22 @@
       <li>Browse, the editor, menus and alerts drawn for a phone</li>
       <li>Less battery and heat</li>
     </ul>
-    <p class="note">Anki, its add-ons and the schedulers work as they do in Kioku RWKV. One switch in the app's own Settings
+    <p class="note">Anki, its add-ons and the schedulers work as they do in mcgrizzz's. One switch in the app's own Settings
       turns all of this off but Remaining Time, an add-on with a switch of its own.</p>
   </section>
 
   <footer>
-    <p><a id="readme" href="https://github.com/bsk498/kioku-custom-bsk">About the project and its source code</a></p>
-    <p><a id="issues" href="https://github.com/bsk498/kioku-custom-bsk/issues">Report a problem</a></p>
-    <p>"Anki" is a trademark of Ankitects. Kioku Custom is an independent project, not affiliated with or endorsed by
-      Ankitects, Kioku or Kioku RWKV.</p>
+    <p><a id="readme" href="https://github.com/bsk498/Kioku-RWKV-bsk">About the project and its source code</a></p>
+    <p><a id="issues" href="https://github.com/bsk498/Kioku-RWKV-bsk/issues">Report a problem</a></p>
+    <p>"Anki" is a trademark of Ankitects. This is an independent project, not affiliated with or endorsed by Ankitects,
+      Kioku or mcgrizzz's Kioku RWKV.</p>
   </footer>
 </main>
 <script>
   // owner.github.io/repo/ → owner/repo, so that a fork's page offers the fork's builds
   const at = location.hostname.endsWith(".github.io");
   const owner = at ? location.hostname.split(".")[0] : "bsk498";
-  const repo = (at && location.pathname.split("/").filter(Boolean)[0]) || "kioku-custom-bsk";
+  const repo = (at && location.pathname.split("/").filter(Boolean)[0]) || "Kioku-RWKV-bsk";
   const page = `https://github.com/${owner}/${repo}`;
   const source = `${page}/releases/download/source/apps.json`; // written with each build (tools/kioku_update.py)
   const el = id => document.getElementById(id);

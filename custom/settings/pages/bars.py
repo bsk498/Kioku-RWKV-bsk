@@ -252,10 +252,12 @@ def top_bar(page: Any, phone: Any) -> None:
     )
     phone.switch(card, "top_profile", "Profile Name")
     phone.switch(card, "rwkv_drop", "RWKV Drop-Down")
+    phone.switch(card, "pad_sign", "Controller Sign")
     page.note(
         "The profile's name shows on the deck screens, with Bar Style set to Capsule. Tap RWKV for recall and "
         "today's results. The usage figure is set in Live Usage."
     )
+    page.note("The sign stands beside RWKV while a game controller is connected.")
     ipad = sidebar.tablet()
     card = page.section("Status" if ipad else "Status in Landscape")
     if ipad:

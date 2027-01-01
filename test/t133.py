@@ -180,7 +180,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 # --- the install page and the README ----------------------------------------------------------------------
 page, readme = read("docs", "index.html"), read("README.md")
-address = "https://github.com/bsk498/kioku-custom-bsk/releases/download/source/apps.json"
+address = "https://github.com/bsk498/Kioku-RWKV-bsk/releases/download/source/apps.json"
 quoted = urllib.parse.quote(address, safe="")
 links = dict(re.findall(r'id="src-(\w+)" class="[^"]+" href="([^"]+)"', page))
 check("the page: a button for each store", links == {

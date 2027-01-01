@@ -50,6 +50,8 @@ class AddonsList:
         outer.setContentsMargins(0, 0, 0, 0)
         _no_spacers(outer)
         outer.insertWidget(0, self.holder, 1)
+        for i in range(1, outer.count()):  # (build 128 gives its column, hidden now, half of the width)
+            outer.setStretch(i, 0)
         self._follow()
 
     def _follow(self) -> None:
@@ -144,12 +146,17 @@ class AddonsList:
                 return "Not compatible with this Anki"
         return "Comes with Kioku" if addon.dir_name == builtin.NAME and builtin.here() else ""
 
-    def _toggle(self, index: int) -> None:
+    def _choose(self, index: int) -> None:
+        """This add-on alone in Anki's list, for its handlers."""
+        self.form.addonList.clearSelection()  # (setCurrentRow adds to what build 128 chose again after a change)
         self.form.addonList.setCurrentRow(index)
+
+    def _toggle(self, index: int) -> None:
+        self._choose(index)
         self.dlg.onToggleEnabled()
 
     def _actions(self, index: int, row: Any) -> None:
-        self.form.addonList.setCurrentRow(index)
+        self._choose(index)
         f, dlg = self.form, self.dlg
         items: list[Any] = [
             (name or plain(button.text()), run)

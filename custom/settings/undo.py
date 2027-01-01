@@ -363,12 +363,8 @@ def _state(info: Any) -> None:
 
 
 @guard.safe(None)
-def _undid(out: Any) -> None:
+def _undid(_out: Any) -> None:
     _s.undone = True
-    if getattr(getattr(out, "changes", None), "config", False):
-        for nav in shown():  # (its page would show, and save, the values from before)
-            ankivalues.read_again(nav.prefs)
-        _drawn_again()
 
 
 @guard.safe(None)
@@ -391,6 +387,10 @@ def _did(changes: Any, handler: Any = None) -> None:
             del _s.order[:-MANY]
     if _named("browsing_select_deck"):
         _s.deck = _deck()
+    if getattr(changes, "config", False):  # (an Undo, or a window over Settings: RWKV's Setup sets some of them)
+        for nav in shown():  # (its page would show, and save, the values from before)
+            ankivalues.read_again(nav.prefs)
+        _drawn_again()
 
 
 def _named(name: str) -> bool:

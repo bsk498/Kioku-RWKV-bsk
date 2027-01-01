@@ -919,11 +919,11 @@ gcquiet._freeze_due = False
 mw.progress = real_progress
 gc.unfreeze()
 
-# the local web server: an old loop ends once webserver.py closes its dead listener (waitress
-# closes its wake-up pipe with it), not left looking every 30 s for the rest of the session
+# the local web server: webserver.py closes a dead listener, and leaves the pipe that wakes the loop open: Kioku ends the
+# old loop through it (build 128 on), and would else write to a closed file's number, by then maybe another file's
 import socket  # noqa: E402
 
-from waitress import create_server  # noqa: E402
+from waitress import create_server, wasyncore  # noqa: E402
 
 from kioku.custom.system import webserver  # noqa: E402
 
@@ -933,22 +933,34 @@ def hello(environ, start_response):
     return [b"hello"]
 
 
-server = create_server(hello, host="127.0.0.1", port=0, threads=1)
-check("the local web server idles 30 s at a time (Less Work on)", server.adj.asyncore_loop_timeout == 30,
-      server.adj.asyncore_loop_timeout)
-serving = threading.Thread(target=server.run, daemon=True)
-serving.start()
-with socket.create_connection(("127.0.0.1", server.effective_port), timeout=5) as conn:
-    conn.sendall(b"GET / HTTP/1.0\r\nHost: x\r\n\r\n")
-    reply = b""
-    while chunk := conn.recv(4096):
-        reply += chunk
-time.sleep(0.2)  # the connection's channel leaves the loop
-server.trigger.pull_trigger(lambda: webserver._listener_died(server, "t70"))  # on the loop's own thread
-serving.join(3)
-check("a dead listener closed: its old loop ends, nothing left waking every 30 s",
-      reply.endswith(b"hello") and not serving.is_alive())
-server.task_dispatcher.shutdown()
+import kioku.mediaserver  # noqa: E402  (a stand-in, which has no _stop)
+
+for stops in (False, True):  # (Kioku ends the old loop itself from build 128 on, by mediaserver._stop)
+    if stops:
+        kioku.mediaserver._stop = lambda: None
+    server = create_server(hello, host="127.0.0.1", port=0, threads=1)
+    check("the local web server idles 30 s at a time (Less Work on)", server.adj.asyncore_loop_timeout == 30,
+          server.adj.asyncore_loop_timeout)
+    serving = threading.Thread(target=server.run, daemon=True)
+    serving.start()
+    with socket.create_connection(("127.0.0.1", server.effective_port), timeout=5) as conn:
+        conn.sendall(b"GET / HTTP/1.0\r\nHost: x\r\n\r\n")
+        reply = b""
+        while chunk := conn.recv(4096):
+            reply += chunk
+    time.sleep(0.2)  # the connection's channel leaves the loop
+    closed = threading.Event()
+    server.trigger.pull_trigger(lambda s=server, c=closed: (webserver._listener_died(s, "t70"), c.set()))  # on the loop's own thread
+    closed.wait(3)
+    check("a dead listener is closed, and no longer looked at", reply.endswith(b"hello") and server not in server._map.values(),
+          list(server._map.values()))
+    if stops:
+        check("... Kioku stops it: the pipe that wakes the loop is not", server.trigger in server._map.values(), list(server._map.values()))
+        server.trigger.pull_trigger(lambda s=server: wasyncore.close_all(s._map, ignore_all=True))
+    serving.join(3)
+    check("... its old loop ends, nothing left waking every 30 s", not serving.is_alive(), stops)
+    server.task_dispatcher.shutdown()
+del kioku.mediaserver._stop
 
 
 # idle: nothing of the kit wakes Python more than once in 3 s (review screen, defaults)

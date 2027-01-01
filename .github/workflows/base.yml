@@ -1,0 +1,165 @@
+# Builds Kioku RWKV itself, without this repository's changes, for when JSchoreels/anki has a release that Kioku RWKV's own
+# source doesn't offer yet. Only by hand: Actions › Build Kioku RWKV › Run workflow. docs/BUILDING.md, "Kioku RWKV, built here".
+# The steps are those of Kioku RWKV's own .github/workflows/ios-testflight.yml, with its own scripts. The result goes into the
+# release "base"; tools/kioku_update.py takes it from there, until Kioku RWKV offers a newer one.
+name: Build Kioku RWKV
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or full commit sha of mcgrizzz/kioku-rwkv (its shared/versions.env names the Anki it builds)
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kioku-base
+  cancel-in-progress: false
+
+env:
+  KIOKU: mcgrizzz/kioku-rwkv
+  TAG: base
+
+jobs:
+  # Anki's Python and pages
+  wheels:
+    # (a private repository pays for the Mac of the next job)
+    if: github.event.repository.private != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      sha: ${{ steps.which.outputs.sha }}
+      build: ${{ steps.which.outputs.build }}
+      version: ${{ steps.which.outputs.version }}
+      anki: ${{ steps.which.outputs.anki }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.KIOKU }}
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      # the number that Kioku RWKV's own build of this commit got, or would have published: its later builds count on from there.
+      # (A commit that touches nothing of the app, or says [skip ci], has none: the newest run's then)
+      - name: Which Kioku, which Anki
+        id: which
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          build=$(gh api "repos/$KIOKU/actions/workflows/ios-testflight.yml/runs?head_sha=$sha&per_page=1" --jq '.workflow_runs[0].run_number // empty')
+          [ -n "$build" ] || build=$(gh api "repos/$KIOKU/actions/workflows/ios-testflight.yml/runs?per_page=1" --jq '.workflow_runs[0].run_number // empty')
+          [ -n "$build" ] || { echo "::error::$KIOKU has no build run, so this one would have no number"; exit 1; }
+          source shared/versions.env
+          {
+            echo "sha=$sha"
+            echo "build=$build"
+            echo "version=$(echo "$ANKI_PY_VERSION" | sed -E 's/(a|b|rc|\.dev)[0-9]*$//')"
+            echo "anki=${ANKI_RELEASE:-$ANKI_REF}"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Wheels
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends rsync unzip zstd pkg-config libssl-dev
+          export PATH="$HOME/.cargo/bin:$PATH" UV_BINARY="$(command -v uv)"
+          shared/tools/anki_source.sh ios/deps/anki
+          command -v n2 || ios/deps/anki/tools/install-n2
+          dir=$(shared/tools/build_anki_wheels.sh ios/deps/anki)
+          mkdir dist && cp "$dir"/*.whl dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: anki-wheels
+          path: dist/*.whl
+          compression-level: 0
+          retention-days: 7
+
+  # Anki's engine for iOS, Qt, Python and the app
+  ios:
+    needs: wheels
+    runs-on: macos-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: ios
+    env:
+      KIOKU_VERSION: ${{ needs.wheels.outputs.version }}
+      KIOKU_BUILD: ${{ needs.wheels.outputs.build }}
+      ANKI: ${{ needs.wheels.outputs.anki }}
+      SHA: ${{ needs.wheels.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ env.KIOKU }}
+          ref: ${{ needs.wheels.outputs.sha }}
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v6
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: anki-wheels
+          path: ${{ runner.temp }}/anki-wheels
+
+      - name: Build
+        run: |
+          brew install protobuf swig ninja pkgconf
+          ANKI_WHEELS="$RUNNER_TEMP/anki-wheels" tools/build.sh
+
+      - name: Build logs
+        if: failure()
+        run: |
+          for log in build/*.log; do
+            if [ -f "$log" ]; then echo "== $log"; tail -100 "$log"; fi
+          done
+
+      - name: Its source for the stores
+        run: |
+          mkdir dist && cp "build/Kioku-$KIOKU_VERSION-unsigned.ipa" dist/Kioku-RWKV.ipa
+          base=https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG
+          NOTES="Anki $ANKI from https://github.com/JSchoreels/anki, Kioku ${SHA::7}, built by $GITHUB_REPOSITORY." \
+          SOURCE_URL=$base/apps.json WEBSITE=https://github.com/$KIOKU \
+          ICON_URL=https://raw.githubusercontent.com/$KIOKU/$SHA/shared/icon/kioku-1024.png \
+            python3 -I tools/altsource.py "$(cat build/app-path)" dist/Kioku-RWKV.ipa "$base/Kioku-RWKV.ipa" dist/apps.json
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kioku-rwkv
+          path: ios/dist/
+          compression-level: 0
+          retention-days: 7
+
+  # (apart from what runs Kioku RWKV's scripts: only this job can write here)
+  publish:
+    needs: [wheels, ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ABOUT: Kioku RWKV build ${{ needs.wheels.outputs.build }} with Anki ${{ needs.wheels.outputs.anki }}, from ${{ needs.wheels.outputs.sha }} of https://github.com/mcgrizzz/kioku-rwkv. Without the changes of this repository, which starts its own builds from it.
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: kioku-rwkv
+          path: dist
+
+      - name: Publish
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --notes "$ABOUT"
+          else
+            gh release create "$TAG" --prerelease --title "mcgrizzz's Kioku RWKV, without the changes here" --notes "$ABOUT"
+          fi
+          # (apps.json last: it has the sha256 of the IPA)
+          gh release upload "$TAG" dist/Kioku-RWKV.ipa --clobber
+          gh release upload "$TAG" dist/apps.json --clobber
+          gh workflow run build.yml --ref "$GITHUB_REF_NAME"

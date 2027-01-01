@@ -318,6 +318,8 @@ env.mw.state = "review"
 check("the answers' buttons are the same either way", [padturn.in_hand(b) for b in gamepad.BUTTON_NAMES if b not in HAND] == [b for b in gamepad.BUTTON_NAMES if b not in HAND])
 check("kioku.log says what → is", any(line == "controller: first Right (Up as it is held), from dpad: scroll-up" for line in Told.lines), Told.lines)
 
+pads.axes("right", 0.0, 0.3)  # (on its way: a stick, and not a D-pad sent as one, t145_padstick.py)
+pads.axes("right", 0.0, 0.0)
 speeds = {}
 for name, (x, y) in {"Right": (1.0, 0.0), "Left": (-1.0, 0.0), "Up": (0.0, -1.0), "Down": (0.0, 1.0)}.items():
     pads.axes("right", x, y)

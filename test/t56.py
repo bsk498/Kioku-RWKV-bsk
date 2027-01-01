@@ -124,9 +124,10 @@ import aqt.rwkv_model as rm  # noqa: E402
 
 check("the fork has no switch to its test models (the kit's went in -92)",
       "ANKI_RWKV_NEXT_FAMILY" not in open(rm.__file__).read())
-check("release models are build 18's (no state rebuild on this account)",
-      (rm.RWKV_SMALL_TWO_HEAD_MODEL, rm.RWKV_SMALL_INSTANT_MODEL) == ("sm118", "sm113")
-      and (rm.RWKV_TINY_TWO_HEAD_MODEL, rm.RWKV_TINY_INSTANT_MODEL) == ("sm130th", "sm130io"))
+# (which ones they are is the fork's: build 128 has new Instant ones. Another one than before: the state is built again)
+models = [getattr(rm, f"RWKV_{size}_{kind}_MODEL", None) for size in ("SMALL", "TINY") for kind in ("TWO_HEAD", "INSTANT")]
+print("the release models:", models)
+check("the release models have the names the kit looks for", all(isinstance(m, str) and m for m in models), models)
 patch_src = open(os.path.join(paths.HERE, "..", "tools", "ipa", "points.py"), encoding="utf-8").read()
 check("patch_ipa no longer holds a build back for it",
       'os.environ.get("ANKI_RWKV_NEXT_FAMILY") == "1"\', "RWKV test models"' not in patch_src)

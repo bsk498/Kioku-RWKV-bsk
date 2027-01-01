@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...config import on
 from ...system.backups import day
 from .. import handover
 
@@ -29,8 +30,9 @@ def _use(phone: Any) -> None:
     if copy is None:
         return
     here = handover.device()
+    bars = "" if on("copy_bars") else " Its top bar and answer bar stay as they are."
     if askUser(
-        f"Replace this {here}'s Kioku Custom settings with the ones saved on your {copy.device}, {day(copy.at)}?",
+        f"Replace this {here}'s settings with the ones saved on your {copy.device}, {day(copy.at)}?{bars}",
         parent=phone.scroll.window(),
     ):
         handover.use(copy, phone)
@@ -46,6 +48,8 @@ def _open(phone: Any) -> None:
         rows: list[Any] = [("Save This Device's Settings", _send)]
         if handover.found() is not None:
             rows.append(("Use Saved Settings…", lambda: _use(phone)))
+            bars = on("copy_bars")
+            rows.append(("Include Top Bar and Answer Bar", lambda: phone.changed("copy_bars", not bars), bars))
         menus.show(phone.scroll, rows, QCursor.pos())
         return
 
@@ -55,9 +59,14 @@ def _open(phone: Any) -> None:
         saved = card.info("Last Saved", "–")
         card.action(f"Save This {here}'s Settings", lambda: (_send(), fill()))
         take = card.action("Use Saved Settings…", lambda: _use(phone))
+        phone.switch(card, "copy_bars", "Include Top Bar and Answer Bar")
         page.note(
             "Save on the device that is set up the way you like, and sync it. Then sync the other device, open this "
             "page there and use the saved settings."
+        )
+        page.note(
+            f"This {here} keeps its own top bar and answer bar, unless Include Top Bar and Answer Bar is on when it "
+            "takes the saved settings."
         )
         page.note(
             "Light and dark, the space under the bar, the Remaining Time box's place, RWKV's settings and Anki's own "

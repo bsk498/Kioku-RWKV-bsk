@@ -26,8 +26,9 @@ the kit changes on main, and when started by hand):
               it with "Publish even if…" ticked). With "Only build and test"
               nothing is published.
 
-Upstream is the source Kioku RWKV publishes (tools/upstream.json). Nothing
-here needs more than the Python standard library and, on GitHub, `gh`.
+Upstream is the source Kioku RWKV publishes (tools/upstream.json), or a newer
+build of it made here with .github/workflows/base.yml. Nothing here needs more
+than the Python standard library and, on GitHub, `gh`.
 """
 
 from __future__ import annotations
@@ -42,6 +43,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -59,7 +61,7 @@ SOURCE_TAG = "source"  # the release that holds apps.json and state.json
 RELEASE_PREFIX = "kioku-"
 KEEP_RELEASES = 3  # builds that were offered: the newest and the two before
 IPA_NAME = "Kioku-RWKV-custom.ipa"
-NAME = "Kioku Custom"
+NAME = "Kioku RWKV"
 SCREENSHOTS = ("decks", "card", "settings", "session", "calibration", "decks-dark")  # of docs/images
 # the kit's own files: a change to any of them is a new build
 KIT_PATHS = ("custom", "addons", "native", "appicons", "patch_ipa.py", os.path.join("tools", "ipa"))
@@ -199,12 +201,31 @@ def load(name: str, default: dict | None = None) -> dict:
 
 
 def upstream_latest(cfg: dict) -> dict:
-    """The newest version of Kioku RWKV that its source offers, with the
-    source's app fields (name, icon, permissions) beside it."""
-    source = fetch_json(cfg["source"])
+    """The newest version of Kioku RWKV that its source offers, or the one that base.yml built here if that is newer,
+    with the source's app fields (name, icon, permissions) beside it."""
+    theirs = _offers(cfg, cfg["source"])
+    if "built_here" not in cfg:
+        return theirs
+    try:
+        ours = _offers(cfg, cfg["built_here"])
+    except urllib.error.HTTPError as e:
+        if e.code != 404:  # (GitHub doesn't say: taking theirs could go back to an older build)
+            raise
+        return theirs  # nothing was built here
+    return max(ours, theirs, key=lambda up: _build(up["version"].get("buildVersion")))
+
+
+def _build(number: str | int | None) -> int:
+    """A build number to compare (another source's can be "214.1")."""
+    return int(re.match(r"\d*", str(number or ""))[0] or 0)
+
+
+def _offers(cfg: dict, url: str) -> dict:
+    """The newest version in one source."""
+    source = fetch_json(url)
     apps = [a for a in source.get("apps", []) if a.get("bundleIdentifier") == cfg["bundle_id"]]
     if not apps:
-        raise SystemExit(f"{cfg['source']}: no app {cfg['bundle_id']}")
+        raise SystemExit(f"{url}: no app {cfg['bundle_id']}")
     app = apps[0]
     versions = app.get("versions") or []
     if versions:
@@ -246,6 +267,13 @@ def cmd_check(args: argparse.Namespace) -> None:
     kit = kit_fingerprint()
     state = state_published()
     save("state.json", state)  # (the test and publish steps go by it too)
+    newest = offered(state).get("upstream_build")
+    wanted = asked("FORCE") or asked("ONLY_TEST") or args.force
+    if not wanted and _build(v.get("buildVersion")) < _build(newest):  # (as when "base" has lost its file)
+        raise SystemExit(
+            f"Kioku build {v.get('buildVersion')} is older than build {newest}, which the stores offer: "
+            "tick 'Build even if nothing changed' to go back"
+        )
     reasons = []
     if asked("FORCE") or args.force:
         reasons.append("asked for")
@@ -560,7 +588,7 @@ def source_json(up: dict, report: dict, info: dict, url: str, owner: str) -> dic
     return {
         **about,
         "identifier": f"io.ankidesk.kioku.phonelayout.{(owner or 'local').lower()}",
-        "description": f"{text} Use this source or Kioku RWKV's own, not both: they offer the same app.",
+        "description": f"{text} Use this source or mcgrizzz's, not both: they offer the same app.",
         "website": f"https://{owner.lower()}.github.io/{me.partition('/')[2]}/" if me else src.get("website", ""),
         "sourceURL": f"https://github.com/{me}/releases/download/{SOURCE_TAG}/apps.json" if me else "",
         "news": [],
@@ -604,7 +632,8 @@ def release_notes(up: dict, report: dict, tests: dict | None, short: bool = Fals
     # (without the @ of its thanks: GitHub would call those people here)
     upstream_notes = re.sub(r"(?<![\w/])@(?=\w)", "", v.get("localizedDescription") or "").strip()
     if upstream_notes:
-        lines += ["", "From Kioku RWKV:", "", upstream_notes if not short else upstream_notes.split("\n\n")[0]]
+        theirs = upstream_notes.split("\n\n")[0] if short else upstream_notes
+        lines += ["", "From mcgrizzz's Kioku RWKV:", "", theirs]
     return "\n".join(lines)
 
 

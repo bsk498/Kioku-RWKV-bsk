@@ -30,7 +30,7 @@ import logging
 
 from . import config as config  # (kioku.custom.config is there as soon as the package is)
 
-VERSION = "2027.01.01-144"
+VERSION = "2027.01.01-145"
 
 
 def before_anki(documents: str) -> None:

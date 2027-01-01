@@ -152,6 +152,7 @@ KIOKU = (
     ("kioku.windows:WindowManager", "_adopt _relayout_windows", "add-on windows"),
     ("kioku.windows:WindowManager", "_layout _refill _recenter_cards", "add-on windows with names of their own"),
     ("kioku.windows", "_relayout_page _back", "add-on windows with names of their own"),
+    ("kioku.windows", "keyboard_overlap _is_web_view", "fields over the keyboard"),
     ("kioku.windows", "_manager", "one event filter"),
     ("kioku.webengine", "_popup_watcher _window_order", "one event filter"),
     ("kioku_platform.webview:WebView", "evaluate set_user_scripts load_url", "scripts and pages"),
@@ -171,8 +172,8 @@ KIOKU = (
     ("kioku_platform.gamepad:_Pad", "_changed", "controller"),
     (
         "kioku.gamepad",
-        "DEFAULTS OTHER REVIEW instance load_settings save_settings ControlsDialog Gamepads Settings Actions "
-        "_target_window",
+        "DEFAULTS OTHER REVIEW instance load_settings save_settings settings_changed ControlsDialog Gamepads Settings "
+        "Actions _target_window",
         "controller",
     ),
     ("kioku.gamepad:Gamepads", "action_for axes button reload", "controller"),
@@ -185,7 +186,8 @@ KIOKU = (
     ("kioku.gamepad:ControlsDialog", "actions_in", "controller"),
     ("kioku.gamepad:Actions", "run", "the controller's Undo"),
     ("kioku.fullscreen", "SWIPE", "no full screen"),
-    ("waitress.server:BaseWSGIServer", "accept close", "local web server"),
+    ("waitress.server:BaseWSGIServer", "accept", "local web server"),
+    ("waitress.wasyncore:dispatcher", "close", "local web server"),
     ("waitress.adjustments:Adjustments", "asyncore_loop_timeout", "local web server"),
     ("kioku.mediaserver", "ensure_running", "local web server"),
 )
