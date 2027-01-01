@@ -79,19 +79,25 @@ count their builds apart.
 
 ## Kioku RWKV, built here
 
-A new release of JSchoreels/anki reaches this app through Kioku RWKV: its engine is compiled for iOS into the app itself, so the
-newer Anki can't be put into an IPA that exists already. Kioku RWKV builds each release by itself, but tries only once. If that
-run failed, this repository can do it:
+A new release of JSchoreels/anki can reach this app in two ways. Its engine is compiled for iOS into the app itself, so the newer
+Anki can't be put into an IPA that exists already: one of the two has to build Kioku RWKV with it.
 
-On the Actions tab open Build Kioku RWKV (`.github/workflows/base.yml`) and start it with Run workflow. It runs Kioku RWKV's own
-build scripts, at the newest commit of its `main` unless you name another, and puts the IPA and a source for it into the release
-"base". Then it starts Build Kioku, which tests it with the changes here and offers it like any other build. Which Anki it takes is
-in Kioku RWKV's `shared/versions.env`.
+- **Through mcgrizzz:** Kioku RWKV builds each release by itself, and Build Kioku looks for that every six hours. Nothing to do.
+- **From JSchoreels/anki, here:** when mcgrizzz's build failed or you don't want to wait for it. On the Actions tab open Build
+  Kioku RWKV (`.github/workflows/base.yml`) and press Run workflow. It takes the newest release, or the one you name.
 
-The build gets the number of Kioku RWKV's own run of that commit, or of its newest run if that commit had none. So the next one
-from there counts higher, and Build Kioku goes back to it by itself. It needs one of GitHub's Macs (Kioku RWKV allows four
-hours for it), which is free in a public repository only; a private one skips it. In a copy of your own, put your address into
-`built_here` in `tools/upstream.json`.
+It runs Kioku RWKV's own build scripts, at the newest commit of its `main` unless you name another, and puts the IPA and a source for
+it into the release "base". Then it starts Build Kioku, which tests it with the changes here and offers it like any other build.
+
+A release for a new version of Anki (26.12 after 26.11) needs other versions of Python, Qt and the packages too. Kioku RWKV makes a
+branch with those, `rwkv-watch/` and the release's name, and the workflow builds that. Until the branch is there it stops and says so.
+
+Of mcgrizzz's build and the one made here, Build Kioku takes the one with the newer Anki. With the same Anki the higher build number
+counts. The build here gets the number of Kioku RWKV's own run of that commit, or of its newest run if that commit had none, so the
+next one from there counts higher. The version that the stores see goes up with every new Kioku build, whichever of the two it is.
+
+It needs one of GitHub's Macs (Kioku RWKV allows four hours for it), which is free in a public repository only; a private one skips
+it. In a copy of your own, put your address into `built_here` in `tools/upstream.json`.
 
 ## What is changed in the app
 

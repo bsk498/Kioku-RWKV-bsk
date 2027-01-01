@@ -201,8 +201,9 @@ def load(name: str, default: dict | None = None) -> dict:
 
 
 def upstream_latest(cfg: dict) -> dict:
-    """The newest version of Kioku RWKV that its source offers, or the one that base.yml built here if that is newer,
-    with the source's app fields (name, icon, permissions) beside it."""
+    """The newest version of Kioku RWKV that its source offers, or the one that base.yml built here if that is newer
+    (the newer Anki first, then the higher build number), with the source's app fields (name, icon, permissions)
+    beside it."""
     theirs = _offers(cfg, cfg["source"])
     if "built_here" not in cfg:
         return theirs
@@ -212,7 +213,14 @@ def upstream_latest(cfg: dict) -> dict:
         if e.code != 404:  # (GitHub doesn't say: taking theirs could go back to an older build)
             raise
         return theirs  # nothing was built here
-    return max(ours, theirs, key=lambda up: _build(up["version"].get("buildVersion")))
+    anki = _anki(ours) and _anki(theirs)  # (a source that doesn't say: the numbers alone)
+    return max(ours, theirs, key=lambda up: (_anki(up) if anki else 0, _build(up["version"].get("buildVersion"))))
+
+
+def _anki(up: dict) -> int:
+    """Which build of JSchoreels/anki is in it, 0 if it doesn't say. They count on from one Anki version to the next."""
+    named = re.search(r"fsrs7\.build\.(\d+)", up["version"].get("localizedDescription") or "")
+    return int(named[1]) if named else 0
 
 
 def _build(number: str | int | None) -> int:
@@ -336,7 +344,7 @@ def cmd_build(args: argparse.Namespace) -> None:
     ipa = args.ipa or os.path.join(WORK, "Kioku-upstream.ipa")
     os.makedirs(OUT, exist_ok=True)
     out = os.path.join(OUT, IPA_NAME)
-    report = patch_ipa.patch(ipa, out, seq=args.seq, here=ROOT)
+    report = patch_ipa.patch(ipa, out, seq=args.seq, here=ROOT, at_least=_counts_on())
     report["kit_fingerprint"] = kit_fingerprint()
     save("report.json", report)
     log(
@@ -346,6 +354,14 @@ def cmd_build(args: argparse.Namespace) -> None:
     for line in report["moved"]:
         log(f"  moved: {line}")
     output(bundle_version=report["bundle_version"], moved=str(len(report["moved"])))
+
+
+def _counts_on() -> int:
+    """The least that the first part of the build number may be, so that the stores see every new Kioku as an update:
+    what they offer now, and one more if this is another Kioku build than the one in it."""
+    before = offered(load("state.json", {}))
+    same = _same_upstream(before, load("upstream.json", {}).get("version", {}))
+    return _build(before["built"]) + (not same) if before.get("built") else 0
 
 
 # --- the tests -------------------------------------------------------------------------------

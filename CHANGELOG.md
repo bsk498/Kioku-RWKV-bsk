@@ -13,8 +13,8 @@ At its first start with 128 RWKV builds its data from your reviews once more.
 - **Controller in the top bar:** a small controller beside RWKV, before the time, for as long as one is connected. Settings › Top
   Bar › Controller Sign.
 - **Include Top Bar and Answer Bar:** a switch in Copy to Another Device, off at first.
-- **Build Kioku RWKV:** a workflow that builds mcgrizzz's Kioku RWKV, which this app is made from, out of a new Anki release, for
-  when its own build there failed ([how](docs/BUILDING.md#kioku-rwkv-built-here)).
+- **Build Kioku RWKV:** a workflow that builds mcgrizzz's Kioku RWKV, which this app is made from, with the newest release of
+  JSchoreels/anki or another one, for when there is no build of it from mcgrizzz ([how](docs/BUILDING.md#kioku-rwkv-built-here)).
 
 ### Changed
 

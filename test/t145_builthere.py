@@ -9,8 +9,12 @@ import argparse
 import http.server
 import json
 import os
+import plistlib
 import re
+import subprocess
 import sys
+import tempfile
+import textwrap
 import threading
 import urllib.error
 
@@ -20,6 +24,8 @@ sys.path[:0] = [HERE, KIT, os.path.join(KIT, "tools")]
 for name in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"):
     os.environ.pop(name, None)
 import kioku_update as tool  # noqa: E402
+from tools.ipa import infoplist  # noqa: E402
+from tools.ipa import kit as ipa_kit  # noqa: E402
 
 FAILS, N = [], [0]
 
@@ -58,8 +64,9 @@ at = f"http://127.0.0.1:{server.server_port}"
 CFG = {"source": f"{at}/theirs", "built_here": f"{at}/ours", "bundle_id": "io.ankidesk.kioku"}
 
 
-def source(name: str, build: str) -> dict:
-    version = {"version": "26.11", "buildVersion": build, "downloadURL": f"https://x/{name}.ipa", "sha256": name}
+def source(name: str, build: str, anki: str = "") -> dict:
+    version = {"version": "26.11", "buildVersion": build, "downloadURL": f"https://x/{name}.ipa", "sha256": name,
+               "localizedDescription": anki and f"Anki {anki} from https://github.com/JSchoreels/anki, Kioku 4c208c9."}
     return {"name": name, "apps": [{"bundleIdentifier": "io.ankidesk.kioku", "name": name, "versions": [version]}]}
 
 
@@ -78,6 +85,15 @@ check("the same build in both: the one built here stays, so that it isn't offere
       latest(source("theirs", "24"), source("ours", "24"))["version"]["sha256"] == "ours")
 check("a config without built_here: Kioku RWKV's alone",
       latest(source("theirs", "19"), source("ours", "24"), {k: v for k, v in CFG.items() if k != "built_here"})["version"]["sha256"] == "theirs")
+A128, A129, NEXT = "26.11b1+fsrs7.build.128", "26.11b1+fsrs7.build.129", "26.12+fsrs7.build.130"
+for what, theirs, ours, want in (
+    ("theirs counts higher with an older Anki: the newer Anki stays", ("25", A128), ("24", A129), "ours"),
+    ("they have the newer Anki: theirs, whatever the numbers", ("24", NEXT), ("25", A129), "theirs"),
+    ("the same Anki: the higher number", ("25", A129), ("24", A129), "theirs"),
+    ("one doesn't say which Anki: the numbers alone", ("25", ""), ("24", A129), "theirs"),
+):
+    got = latest(source("theirs", *theirs), source("ours", *ours))["version"]["sha256"]
+    check(what, got == want, got)
 try:
     latest(source("theirs", "19"), 503)
     stopped = False
@@ -115,6 +131,37 @@ check("... or only to test it", checked(source("theirs", "19"), 404, ONLY_TEST="
 check("... a newer one is built", checked(source("theirs", "25"), 404) == "yes", said)
 held = {**offers, "published": False, "offered": {"upstream_build": "19", "kit": "old"}}
 check("24 was held back, never offered: 19 is no step back", checked(source("theirs", "19"), 404, held) == "yes", said)
+
+# --- the number that the stores go by counts on, whichever of the two a build is made from -------------------------------
+kept: dict = {}
+tool.load = lambda name, *default: kept.get(name, *default)
+
+
+def number(now: str, built: str | None) -> int:
+    """The least for a build from now, when the stores offer one made from "ours"."""
+    PAGES["/ours"] = source(now, "24")
+    kept["upstream.json"] = {"version": PAGES["/ours"]["apps"][0]["versions"][0]}
+    kept["state.json"] = {} if built is None else {**offers, "published": True, "built": built}
+    return tool._counts_on()
+
+
+check("another Anki from the same Kioku: one more than the stores have", number("next", "24.145.22") == 25, number("next", "24.145.22"))
+check("... and one more again", number("next", "25.145.23") == 26)
+check("only the kit changed: the number stays", number("ours", "25.145.23") == 25)
+check("the first build of all: Kioku's own number", number("ours", None) == 0)
+with tempfile.TemporaryDirectory() as tmp:
+    def stamped(at_least: int) -> tuple:
+        with open(os.path.join(tmp, "Info.plist"), "wb") as f:
+            plistlib.dump({"CFBundleVersion": "24", "CFBundleShortVersionString": "26.11"}, f)
+        infoplist.stamp_version(tmp, os.path.join(KIT, "custom"), 23, at_least)
+        with open(os.path.join(tmp, "Info.plist"), "rb") as f:
+            info = plistlib.load(f)
+        return info["CFBundleVersion"], info["CFBundleShortVersionString"]
+
+    n = ipa_kit.number(os.path.join(KIT, "custom"))
+    check("the IPA: the higher of the two, in the build and in the version",
+          (stamped(0), stamped(20), stamped(25)) == ((f"24.{n}.23", f"26.11.{24000 + n}"),) * 2 + ((f"25.{n}.23", f"26.11.{25000 + n}"),),
+          (stamped(0), stamped(20), stamped(25)))
 check("a number of another kind stops nothing", checked(source("theirs", "214.1"), source("ours", "24")) == "yes", said)
 server.shutdown()
 
@@ -129,6 +176,68 @@ jobs = dict(re.findall(r"^  (\w+):\n(.*?)(?=^  \w+:\n|\Z)", flow.split("\njobs:\
 check("base.yml: what runs Kioku RWKV's scripts can't write to this repository",
       "\n  contents: read\n" in flow and [n for n, text in jobs.items() if "contents: write" in text] == ["publish"]
       and "checkout" not in jobs["publish"], list(jobs))
+
+# its step that moves Kioku RWKV to a release of JSchoreels/anki, run as it is on repositories on this computer
+step = textwrap.dedent(re.search(r"- name: The Anki asked for\n.*?run: \|\n(.*?)\n\n", jobs["wheels"], re.S)[1])
+with tempfile.TemporaryDirectory() as tmp:
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_COUNT": "3",
+           "GIT_CONFIG_KEY_0": f"url.{tmp}/.insteadOf", "GIT_CONFIG_VALUE_0": "https://github.com/",
+           "GIT_CONFIG_KEY_1": "user.name", "GIT_CONFIG_VALUE_1": "t", "GIT_CONFIG_KEY_2": "user.email", "GIT_CONFIG_VALUE_2": "t@t",
+           "KIOKU": "mcgrizzz/kioku-rwkv", "PATH": tmp + os.pathsep + os.environ["PATH"]}
+
+    def git(where: str, *args: str) -> str:
+        return subprocess.run(["git", "-C", os.path.join(tmp, where), *args], env=env, check=True, capture_output=True, text=True).stdout.strip()
+
+    def versions(base: str, release: str, commit: str) -> str:
+        return f"ANKI_TAG={base}\nANKI_REPO=https://github.com/JSchoreels/anki\nANKI_REF={commit}\nANKI_RELEASE={release}\nQT_VERSION=6\n"
+
+    def commit(where: str, text: str) -> str:
+        os.makedirs(os.path.join(tmp, where, "shared"), exist_ok=True)
+        with open(os.path.join(tmp, where, "shared", "versions.env"), "w", encoding="utf-8") as f:
+            f.write(text)
+        git(where, "add", "-A")
+        git(where, "commit", "-qm", "x")
+        return git(where, "rev-parse", "HEAD")
+
+    for where in ("JSchoreels/anki", "mcgrizzz/kioku-rwkv"):
+        os.makedirs(os.path.join(tmp, where))
+        git(where, "init", "-qb", "main")
+    at_tag = {}
+    for tag in (A128, A129, NEXT, "26.13+fsrs7.build.131"):
+        at_tag[tag] = commit("JSchoreels/anki", tag)
+        git("JSchoreels/anki", "tag", *(["-am", "x"] if tag == A129 else []), tag)  # (with a message, a tag is an object of its own)
+    was = versions("26.11b1", A128, at_tag[A128])
+    main = commit("mcgrizzz/kioku-rwkv", was)
+    git("mcgrizzz/kioku-rwkv", "checkout", "-qb", f"rwkv-watch/{NEXT}")
+    moved = versions("26.12", NEXT, at_tag[NEXT]).replace("QT_VERSION=6", "QT_VERSION=7")
+    branch = commit("mcgrizzz/kioku-rwkv", moved)
+    git("mcgrizzz/kioku-rwkv", "checkout", "-q", "main")
+    with open(os.path.join(tmp, "gh"), "w", encoding="utf-8") as f:
+        f.write(f"#!/bin/sh\n[ \"$2\" = repos/JSchoreels/anki/releases/latest ] && echo '{A129}'\n")
+    os.chmod(os.path.join(tmp, "gh"), 0o755)
+
+    def asked_for(tag: str) -> tuple:
+        """(exit code, what it said, shared/versions.env after it, the commit it is at)"""
+        git("", "clone", "-q", "--depth", "1", f"file://{tmp}/mcgrizzz/kioku-rwkv", "work")
+        work = os.path.join(tmp, "work")
+        ran = subprocess.run(["bash", "-eo", "pipefail", "-c", step], cwd=work, env={**env, "TAG": tag}, capture_output=True, text=True)
+        with open(os.path.join(work, "shared", "versions.env"), encoding="utf-8") as f:
+            result = ran.returncode, ran.stdout + ran.stderr, f.read(), git("work", "rev-parse", "HEAD")
+        subprocess.run(["rm", "-rf", work], check=True)
+        return result
+
+    newest = versions("26.11b1", A129, at_tag[A129])
+    got = asked_for("latest")
+    check("latest: its newest release, and nothing else changes", (got[0], got[2], got[3]) == (0, newest, main), got)
+    check("a release by its name", asked_for(A129)[::2] == (0, newest), asked_for(A129))
+    check("the one Kioku RWKV has already: the same again", asked_for(A128)[::2] == (0, was), asked_for(A128))
+    got = asked_for(NEXT)
+    check("a new version of Anki: Kioku RWKV's branch for it, with its own Qt", (got[0], got[2], got[3]) == (0, moved, branch), got)
+    got = asked_for("26.13+fsrs7.build.131")
+    check("... no branch yet: it stops and says so", got[0] == 1 and "no branch rwkv-watch/26.13+fsrs7.build.131" in got[1], got)
+    got = asked_for("26.11b1+fsrs7.build.999")
+    check("no such release: it stops and says so", got[0] == 1 and "has no release 26.11b1+fsrs7.build.999" in got[1], got)
+check("base.yml: the Mac builds the same Anki as the wheels", 'shared/versions.env dist/' in jobs["wheels"] and "anki-wheels/versions.env\" ../shared/versions.env" in jobs["ios"])
 check("a release named base is never cleared away as an old build", not "base".startswith(tool.RELEASE_PREFIX))
 
 print(f"\n{N[0] - len(FAILS)} of {N[0]} passed" + (f"; FAILED: {FAILS}" if FAILS else ""))

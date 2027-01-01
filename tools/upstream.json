@@ -2,5 +2,5 @@
  "source": "https://github.com/mcgrizzz/kioku-rwkv/releases/download/rwkv-latest/apps.json",
  "built_here": "https://github.com/bsk498/Kioku-RWKV-bsk/releases/download/base/apps.json",
  "bundle_id": "io.ankidesk.kioku",
- "note": "The Kioku RWKV build this kit follows: its SideStore/AltStore source. The repository was renamed from mcgrizzz/kioku (GitHub redirects the old address, December 2026). Another Kioku build that publishes a source can go here; take built_here out then. built_here is the source that .github/workflows/base.yml publishes; whichever has the higher build number is used."
+ "note": "The Kioku RWKV build this kit follows: its SideStore/AltStore source. The repository was renamed from mcgrizzz/kioku (GitHub redirects the old address, December 2026). Another Kioku build that publishes a source can go here; take built_here out then. built_here is the source that .github/workflows/base.yml publishes; the one with the newer Anki is used, and between two with the same Anki the higher build number."
 }

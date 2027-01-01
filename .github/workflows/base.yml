@@ -7,8 +7,11 @@ name: Build Kioku RWKV
 on:
   workflow_dispatch:
     inputs:
+      anki:
+        description: Release of JSchoreels/anki, such as 26.11b1+fsrs7.build.128 (latest is its newest, empty the one Kioku RWKV has)
+        default: latest
       ref:
-        description: Branch or full commit sha of mcgrizzz/kioku-rwkv (its shared/versions.env names the Anki it builds)
+        description: Branch or full commit sha of mcgrizzz/kioku-rwkv
         default: main
 
 permissions:
@@ -41,6 +44,28 @@ jobs:
           ref: ${{ inputs.ref }}
           persist-credentials: false
 
+      # As Kioku RWKV's own .github/workflows/rwkv-watch.yml does it: within one version of Anki a release is two lines. A new
+      # version brings its own Python, Qt and packages, and Kioku RWKV makes a branch with those.
+      - name: The Anki asked for
+        if: inputs.anki != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.anki }}
+        run: |
+          source shared/versions.env
+          [ "$TAG" != latest ] || TAG=$(gh api "repos/${ANKI_REPO#https://github.com/}/releases/latest" --jq .tag_name)
+          commit=$(git ls-remote "$ANKI_REPO" "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -1 | cut -f1)
+          [ -n "$commit" ] || { echo "::error::$ANKI_REPO has no release $TAG"; exit 1; }
+          if [ "${TAG%%+*}" = "$ANKI_TAG" ]; then
+            sed -i "s|^ANKI_REF=.*|ANKI_REF=$commit|; s|^ANKI_RELEASE=.*|ANKI_RELEASE=$TAG|" shared/versions.env
+          elif git fetch -q --depth 1 origin "refs/heads/rwkv-watch/$TAG"; then
+            git checkout -q FETCH_HEAD
+          else
+            echo "::error::$TAG is a new version of Anki ($KIOKU has $ANKI_TAG), and $KIOKU has no branch rwkv-watch/$TAG for it yet"
+            exit 1
+          fi
+          grep -qxF "ANKI_RELEASE=$TAG" shared/versions.env || { echo "::error::shared/versions.env doesn't take $TAG"; exit 1; }
+
       # the number that Kioku RWKV's own build of this commit got, or would have published: its later builds count on from there.
       # (A commit that touches nothing of the app, or says [skip ci], has none: the newest run's then)
       - name: Which Kioku, which Anki
@@ -70,12 +95,12 @@ jobs:
           shared/tools/anki_source.sh ios/deps/anki
           command -v n2 || ios/deps/anki/tools/install-n2
           dir=$(shared/tools/build_anki_wheels.sh ios/deps/anki)
-          mkdir dist && cp "$dir"/*.whl dist/
+          mkdir dist && cp "$dir"/*.whl shared/versions.env dist/
 
       - uses: actions/upload-artifact@v7
         with:
           name: anki-wheels
-          path: dist/*.whl
+          path: dist/
           compression-level: 0
           retention-days: 7
 
@@ -108,6 +133,7 @@ jobs:
 
       - name: Build
         run: |
+          mv "$RUNNER_TEMP/anki-wheels/versions.env" ../shared/versions.env
           brew install protobuf swig ninja pkgconf
           ANKI_WHEELS="$RUNNER_TEMP/anki-wheels" tools/build.sh
 

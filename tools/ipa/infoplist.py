@@ -130,14 +130,17 @@ def white_clock(app: str) -> None:
         info["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
 
 
-def stamp_version(app: str, custom: str, seq: int) -> dict:
+def stamp_version(app: str, custom: str, seq: int, at_least: int = 0) -> dict:
     """The build is <Kioku's build>.<kit number>.<seq> (19.133.0), the version <Kioku's>.<both in one> (26.11.19133).
     SideStore and AltStore offer an update when either differs from the installed app's, BariStore only for a higher
-    version, and Kioku's own stays the same for months. Kioku itself reads neither."""
+    version, and Kioku's own stays the same for months. Kioku itself reads neither.
+
+    at_least: for Kioku's build, when its own number doesn't count on from the build before (two releases of Anki can be
+    built from one commit of Kioku)."""
     kit_number = kit.number(custom)
     with _info(app) as info:
         base = str(info.get(BASE_KEY) or info.get("CFBundleVersion") or "0")
-        base = str(int((re.match(r"\d*", base) or [""])[0] or 0))
+        base = str(max(at_least, int((re.match(r"\d*", base) or [""])[0] or 0)))
         number = f"{base}.{kit_number}.{max(0, int(seq))}"
         info[BASE_KEY] = base
         info["CFBundleVersion"] = number
