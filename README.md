@@ -2,7 +2,7 @@
   <img src="docs/images/icon.svg" width="120" alt="Kioku icon">
 </p>
 
-<h1 align="center">Kioku Custom</h1>
+<h1 align="center">Kioku RWKV (bsk)</h1>
 
 <p align="center">
   <b>Anki desktop on your iPhone, made to look and work like an iPhone app.</b><br>
