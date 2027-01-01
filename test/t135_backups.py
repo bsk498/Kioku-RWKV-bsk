@@ -519,7 +519,7 @@ web.tap("Restore…")
 web.pump(0.4)
 said = box.take()
 check("Restore…: Anki's question, and what is lost", len(said) == 1 and os.path.basename(first.path) in said[0] and "earlier backup" in said[0]
-      and "Any changes you have made on this device since " + backups.day(first.made).replace("T", "t", 1) + " will be lost." in said[0], said)
+      and "Any changes you have made on this device since " + backups.day(first.made).replace("Today", "today").replace("Yesterday", "yesterday") + " will be lost." in said[0], said)
 check("... No: nothing happens, Settings stays", web.prefs.isVisible() and decks() == {"Botany", "Geology", "Zoology", "Virology"} and not backups._chosen.path)
 box.answers = [False, False]
 restore_row = web.row("Restore…")
