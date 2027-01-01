@@ -32,8 +32,9 @@ python3 patch_ipa.py Kioku.ipa --from Kioku-RWKV-custom.ipa   # the same, with t
 If Kioku RWKV has a new build, or something here changed, it
 
 1. downloads that build and checks it against the sha256 that Kioku RWKV publishes;
-2. puts the changes in and gives the app a version of its own, such as 26.11.19133 (build 19.133.7) for Kioku 26.11 build 19 with
-   -133 of the changes in `custom/`, so that the stores see an update;
+2. puts the changes in and gives the app a version of its own, so that the stores see an update. In 128.145.22 the 128 is the build
+   of JSchoreels/anki (J128), 145 the version of the changes in `custom/`, and 22 the run that made it. The release is called
+   J128 · 145;
 3. runs all of the [tests](../test/README.md) against the new build's own Anki code;
 4. publishes a release, and the source that BariStore, SideStore, AltStore and LiveContainer read:
    `https://github.com/<owner>/<repository>/releases/download/source/apps.json`.
@@ -94,7 +95,7 @@ branch with those, `rwkv-watch/` and the release's name, and the workflow builds
 
 Of mcgrizzz's build and the one made here, Build Kioku takes the one with the newer Anki. With the same Anki the higher build number
 counts. The build here gets the number of Kioku RWKV's own run of that commit, or of its newest run if that commit had none, so the
-next one from there counts higher. The version that the stores see goes up with every new Kioku build, whichever of the two it is.
+next one from there counts higher.
 
 It needs one of GitHub's Macs (Kioku RWKV allows four hours for it), which is free in a public repository only; a private one skips
 it. In a copy of your own, put your address into `built_here` in `tools/upstream.json`.

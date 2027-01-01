@@ -20,6 +20,8 @@ At its first start with 128 RWKV builds its data from your reviews once more.
 
 - **The name:** Kioku RWKV (bsk), in the store, in the README and on the install page. The repository is `Kioku-RWKV-bsk`. On the Home
   Screen the app is Kioku, as before.
+- **The version** says what is in the app: 128.145.22 is J128, the build of JSchoreels/anki, with -145 of the changes here. The last
+  number is the run that made it. Up to now it was 26.11.19145.
 - **Copy to Another Device** leaves the other device's top bar and answer bar as they are, unless the switch is on there.
 
 ### Fixed

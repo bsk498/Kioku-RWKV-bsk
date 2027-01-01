@@ -130,28 +130,30 @@ def white_clock(app: str) -> None:
         info["UIStatusBarStyle"] = "UIStatusBarStyleLightContent"
 
 
-def stamp_version(app: str, custom: str, seq: int, at_least: int = 0) -> dict:
-    """The build is <Kioku's build>.<kit number>.<seq> (19.133.0), the version <Kioku's>.<both in one> (26.11.19133).
+def stamp_version(app: str, custom: str, seq: int, anki_build: int = 0) -> dict:
+    """Version and build are <JSchoreels/anki's build>.<kit number>.<seq>: 128.145.22 is J128 with -145.
     SideStore and AltStore offer an update when either differs from the installed app's, BariStore only for a higher
     version, and Kioku's own stays the same for months. Kioku itself reads neither.
 
-    at_least: for Kioku's build, when its own number doesn't count on from the build before (two releases of Anki can be
-    built from one commit of Kioku)."""
+    Without anki_build (an IPA patched by hand: it doesn't say which it has) the build starts with Kioku's own
+    (19.133.0), and the version is <Kioku's>.<both in one> (26.11.19133)."""
     kit_number = kit.number(custom)
     with _info(app) as info:
         base = str(info.get(BASE_KEY) or info.get("CFBundleVersion") or "0")
-        base = str(max(at_least, int((re.match(r"\d*", base) or [""])[0] or 0)))
-        number = f"{base}.{kit_number}.{max(0, int(seq))}"
+        base = str(int((re.match(r"\d*", base) or [""])[0] or 0))
+        number = f"{anki_build or base}.{kit_number}.{max(0, int(seq))}"
         info[BASE_KEY] = base
         info["CFBundleVersion"] = number
         version = str(info.get(BASE_VERSION_KEY) or info.get("CFBundleShortVersionString") or "0")
         info[BASE_VERSION_KEY] = version
         # (three numbers, as iOS wants them. A third one of Kioku's own is left out: its build counts on anyway)
         first, second = (version.split(".") + ["0"])[:2]
-        info["CFBundleShortVersionString"] = f"{first}.{second}.{1000 * int(base) + kit_number}"
+        ours = f"{first}.{second}.{1000 * int(base) + kit_number}"
+        info["CFBundleShortVersionString"] = number if anki_build else ours
     return {
         "kioku": version,
         "kioku_build": base,
+        "anki_build": anki_build,
         "bundle_version": number,
         "bundle_id": str(info.get("CFBundleIdentifier", "")),
     }

@@ -73,7 +73,7 @@ def patch(
     from_ipa: str | None = None,
     seq: int = 0,
     here: str | None = None,
-    at_least: int = 0,
+    anki_build: int = 0,
 ) -> dict:
     """Everything main() does, for tools/kioku_update.py. Returns the report."""
     here = here or os.path.dirname(os.path.abspath(__file__))
@@ -131,7 +131,7 @@ def patch(
         problems = points.check(app)
         report = {
             "kit": kit.version(custom),
-            **infoplist.stamp_version(app, custom, seq, at_least),
+            **infoplist.stamp_version(app, custom, seq, anki_build),
             **anki_version(app),
             "python": bytecode.app_python(app),
             "built": datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),

@@ -276,10 +276,17 @@ def cmd_check(args: argparse.Namespace) -> None:
     state = state_published()
     save("state.json", state)  # (the test and publish steps go by it too)
     newest = offered(state).get("upstream_build")
+    had, has = offered(state).get("anki_build") or 0, _anki(up)
     wanted = asked("FORCE") or asked("ONLY_TEST") or args.force
-    if not wanted and _build(v.get("buildVersion")) < _build(newest):  # (as when "base" has lost its file)
+    if had and not has:  # (the version starts with it: without it the stores would see an older one)
         raise SystemExit(
-            f"Kioku build {v.get('buildVersion')} is older than build {newest}, which the stores offer: "
+            'the source doesn\'t say which build of JSchoreels/anki it has ("fsrs7.build.128" in its text)'
+        )
+    # (as when "base" has lost its file)
+    if not wanted and (has if had else 0, _build(v.get("buildVersion"))) < (had, _build(newest)):
+        raise SystemExit(
+            f"Kioku build {v.get('buildVersion')}{f' with J{has}' if had else ''} is older than "
+            f"build {newest}{f' with J{had}' if had else ''}, which the stores offer: "
             "tick 'Build even if nothing changed' to go back"
         )
     reasons = []
@@ -344,7 +351,8 @@ def cmd_build(args: argparse.Namespace) -> None:
     ipa = args.ipa or os.path.join(WORK, "Kioku-upstream.ipa")
     os.makedirs(OUT, exist_ok=True)
     out = os.path.join(OUT, IPA_NAME)
-    report = patch_ipa.patch(ipa, out, seq=args.seq, here=ROOT, at_least=_counts_on())
+    anki_build = _anki(load("upstream.json", {"version": {}}))
+    report = patch_ipa.patch(ipa, out, seq=args.seq, here=ROOT, anki_build=anki_build)
     report["kit_fingerprint"] = kit_fingerprint()
     save("report.json", report)
     log(
@@ -354,14 +362,6 @@ def cmd_build(args: argparse.Namespace) -> None:
     for line in report["moved"]:
         log(f"  moved: {line}")
     output(bundle_version=report["bundle_version"], moved=str(len(report["moved"])))
-
-
-def _counts_on() -> int:
-    """The least that the first part of the build number may be, so that the stores see every new Kioku as an update:
-    what they offer now, and one more if this is another Kioku build than the one in it."""
-    before = offered(load("state.json", {}))
-    same = _same_upstream(before, load("upstream.json", {}).get("version", {}))
-    return _build(before["built"]) + (not same) if before.get("built") else 0
 
 
 # --- the tests -------------------------------------------------------------------------------
@@ -634,13 +634,24 @@ def source_json(up: dict, report: dict, info: dict, url: str, owner: str) -> dic
     }
 
 
+def named(report: dict) -> str:
+    """A build's short name, J128 · 145: JSchoreels/anki's build and the kit's number. "" if the first isn't known."""
+    return f"J{report['anki_build']} · {report['kit'].rpartition('-')[2]}" if report.get("anki_build") else ""
+
+
 def release_notes(up: dict, report: dict, tests: dict | None, short: bool = False) -> str:
     v = up["version"]
-    lines = [
+    about = (
         f"Kioku {report['kioku']} build {report['kioku_build']} with the phone layout {report['kit']} "
-        f"(build number {report['bundle_version']}). Anki {report['anki']} ({report['anki_hash']}).",
-        "",
-    ]
+        f"(build number {report['bundle_version']}). Anki {report['anki']} ({report['anki_hash']})."
+    )
+    if named(report):
+        about = (
+            f"{named(report)}: JSchoreels's Anki build {report['anki_build']} with version "
+            f"{report['kit'].rpartition('-')[2]} of the changes here. Anki {report['anki']} ({report['anki_hash']}), "
+            f"mcgrizzz's Kioku {report['kioku']} build {report['kioku_build']}."
+        )
+    lines = [about, ""]
     lines += moved_lines(report)
     if tests is not None:
         lines += [*test_lines(tests), ""]
@@ -673,6 +684,7 @@ def cmd_publish(args: argparse.Namespace) -> None:
         "upstream_sha256": up["version"].get("sha256"),
         "upstream_build": up["version"].get("buildVersion"),
         "upstream_date": up["version"].get("date"),
+        "anki_build": report.get("anki_build"),
         "kit": report.get("kit_fingerprint", kit_fingerprint()),
         "built": report["bundle_version"],
         "date": report["built"],
@@ -698,7 +710,8 @@ def cmd_publish(args: argparse.Namespace) -> None:
         notes_file = os.path.join(tmp, "notes.md")
         with open(notes_file, "w", encoding="utf-8") as f:
             f.write(notes)
-        title = f"Kioku {report['kioku']} ({report['bundle_version']})" + ("" if ok else " — held back")
+        title = named(report) or f"Kioku {report['kioku']} ({report['bundle_version']})"
+        title += "" if ok else " — held back"
         gh("release", "delete", tag, "--repo", me, "--yes", "--cleanup-tag", check=False)
         about = ["--title", title, "--notes-file", notes_file]
         gh("release", "create", tag, ipa, "--repo", me, *about, *(["--latest"] if ok else ["--prerelease"]))
@@ -745,7 +758,8 @@ def _prune(me: str, keep: str) -> None:
 
 
 def _issue(me: str, report: dict, tests: dict, tag: str, notes: str) -> None:
-    title = f"Kioku {report['kioku']} build {report['kioku_build']} needs a look before it is offered"
+    title = named(report) or f"Kioku {report['kioku']} build {report['kioku_build']}"
+    title += " needs a look before it is offered"
     found = gh(
         "issue",
         "list",

@@ -132,36 +132,40 @@ check("... a newer one is built", checked(source("theirs", "25"), 404) == "yes",
 held = {**offers, "published": False, "offered": {"upstream_build": "19", "kit": "old"}}
 check("24 was held back, never offered: 19 is no step back", checked(source("theirs", "19"), 404, held) == "yes", said)
 
-# --- the number that the stores go by counts on, whichever of the two a build is made from -------------------------------
-kept: dict = {}
-tool.load = lambda name, *default: kept.get(name, *default)
+# --- the version that the stores go by: J128 with -145 ------------------------------------------------------------------
+J128 = {**offers, "published": True, "anki_build": 128}
+check("a newer Anki from the same Kioku: built", checked(source("theirs", "19"), source("next", "24", A129), J128) == "yes", said)
+check("... from a Kioku with a lower number too", checked(source("theirs", "23", A129), 404, J128) == "yes", said)
+got = checked(source("theirs", "25", A128.replace("128", "126")), 404, J128)
+check("an older Anki under a higher number: the run ends and says why", "with J126 is older than build 24 with J128" in got, got)
+got = checked(source("theirs", "25"), 404, J128)
+check("a source that doesn't say which Anki: the run ends, and the stores are left alone", "doesn't say which build" in got, got)
 
 
-def number(now: str, built: str | None) -> int:
-    """The least for a build from now, when the stores offer one made from "ours"."""
-    PAGES["/ours"] = source(now, "24")
-    kept["upstream.json"] = {"version": PAGES["/ours"]["apps"][0]["versions"][0]}
-    kept["state.json"] = {} if built is None else {**offers, "published": True, "built": built}
-    return tool._counts_on()
+def newer(a: str, b: str) -> bool:
+    """BariStore's rule: the version's numbers alone."""
+    return [int(n) for n in a.split(".")] > [int(n) for n in b.split(".")]
 
 
-check("another Anki from the same Kioku: one more than the stores have", number("next", "24.145.22") == 25, number("next", "24.145.22"))
-check("... and one more again", number("next", "25.145.23") == 26)
-check("only the kit changed: the number stays", number("ours", "25.145.23") == 25)
-check("the first build of all: Kioku's own number", number("ours", None) == 0)
 with tempfile.TemporaryDirectory() as tmp:
-    def stamped(at_least: int) -> tuple:
+    def stamped(seq: int, anki_build: int) -> tuple:
         with open(os.path.join(tmp, "Info.plist"), "wb") as f:
             plistlib.dump({"CFBundleVersion": "24", "CFBundleShortVersionString": "26.11"}, f)
-        infoplist.stamp_version(tmp, os.path.join(KIT, "custom"), 23, at_least)
+        infoplist.stamp_version(tmp, os.path.join(KIT, "custom"), seq, anki_build)
         with open(os.path.join(tmp, "Info.plist"), "rb") as f:
             info = plistlib.load(f)
-        return info["CFBundleVersion"], info["CFBundleShortVersionString"]
+        return info["CFBundleShortVersionString"], info["CFBundleVersion"]
 
     n = ipa_kit.number(os.path.join(KIT, "custom"))
-    check("the IPA: the higher of the two, in the build and in the version",
-          (stamped(0), stamped(20), stamped(25)) == ((f"24.{n}.23", f"26.11.{24000 + n}"),) * 2 + ((f"25.{n}.23", f"26.11.{25000 + n}"),),
-          (stamped(0), stamped(20), stamped(25)))
+    check("version and build: J128, the kit, the run", stamped(22, 128) == (f"128.{n}.22",) * 2, stamped(22, 128))
+    check("... higher than what the stores had before", newer(stamped(22, 128)[0], "26.11.19145"))
+    check("... and every next one is higher, with the same Anki and the same kit too",
+          newer(stamped(23, 128)[0], stamped(22, 128)[0]) and newer(stamped(24, 129)[0], stamped(23, 128)[0]))
+report = {"kioku": "26.11", "kioku_build": "24", "kit": "2027.01.01-145", "bundle_version": "128.145.22", "anki": "26.11b1+fsrs7",
+          "anki_hash": "6b3c8cbb", "anki_build": 128, "moved": [], "fastpb": "p", "bytecode": "b"}
+notes = tool.release_notes({"version": {}}, report, None)
+check("its name in the release and its notes", tool.named(report) == "J128 · 145" and notes.startswith("J128 · 145: JSchoreels's Anki build 128 with version 145"), notes)
+check("an IPA patched by hand has no J", tool.named({**report, "anki_build": 0}) == "")
 check("a number of another kind stops nothing", checked(source("theirs", "214.1"), source("ours", "24")) == "yes", said)
 server.shutdown()
 
