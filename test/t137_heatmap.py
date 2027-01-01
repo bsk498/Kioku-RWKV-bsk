@@ -627,6 +627,13 @@ async def sizes(ph):
     await tap_day(ph, NOW - 2)
     small = await pg.evaluate("""() => [...document.querySelectorAll("#kc-heat button")].map(b => b.getBoundingClientRect()).filter(b => b.width && (b.height < 52 || b.width < 52)).length""")
     check("its buttons are 44 points and more at the usual text size (52px)", small == 0, small)
+    boxed = await pg.evaluate("""() => {
+      const theme = document.head.appendChild(document.createElement("style"));  // (as an add-on's theme has it)
+      theme.textContent = "button { background: #ccc !important; border: 1px solid #999 !important; box-shadow: 0 1px 2px #000 !important; border-radius: 0 !important; }";
+      const all = [...document.querySelectorAll("#kc-heat button")].map(b => [getComputedStyle(b), getComputedStyle(b, "::before")])
+        .filter(([b, pill]) => b.backgroundColor !== "rgba(0, 0, 0, 0)" || b.boxShadow !== "none" || b.borderTopWidth !== "0px" || pill.borderRadius !== "18px").length;
+      theme.remove(); return all; }""")
+    check("... and pills, whatever a theme gives every button", boxed == 0, boxed)
     await tap_day(ph, NOW - 2)
 
 

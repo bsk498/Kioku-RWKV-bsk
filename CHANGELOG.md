@@ -3,6 +3,12 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -139 (2027-01-01)
+
+### Changed
+
+- **Heat map:** Today, the arrows and Show Cards are pills. A theme add-on no longer draws boxes around them.
+
 ## -138 (2026-12-31)
 
 ### Added

@@ -14,26 +14,34 @@
   border-radius: 26px; background: var(--canvas-elevated); direction: ltr; text-align: left; color: var(--fg); cursor: default;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 
-/* its title and the buttons to other years, whose taps reach the card's edge (52px: 44 points at the usual text size) */
-#kc-heat header { display: flex; align-items: center; margin: 0 -12px 0 0; }
+/* its title and the buttons to other years: pills 36px high that take taps on 52px (44 points at the usual text size).
+   (!important: an add-on's theme may give every button a ground, an edge and a shadow) */
+#kc-heat header { display: flex; align-items: center; margin: 0 -3px 0 0; }
 #kc-heat h2 { flex: 1 1 0; min-width: 0; margin: 0; font-size: 20px; font-weight: 600; line-height: 22px; font-variant-numeric: tabular-nums; }
 #kc-heat button { all: unset; box-sizing: border-box; flex: none; display: flex; align-items: center; justify-content: center; height: 52px;
   font-size: 16px; font-weight: 600; white-space: nowrap; color: var(--kc-say); -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation; }
-#kc-heat header button { min-width: 52px; padding: 0 10px; }
+  touch-action: manipulation; position: relative; isolation: isolate;
+  background: none !important; border: 0 !important; box-shadow: none !important; }
+#kc-heat button::before { content: ""; position: absolute; z-index: -1; inset: 8px 3px; border-radius: 18px;
+  background: color-mix(in srgb, var(--kc-say) 14%, transparent); }
+#kc-heat header button { min-width: 52px; padding: 0 16px; }
+#kc-heat [data-cards] { padding: 0 17px; margin-right: -3px; }
 #kc-heat header svg { width: 11px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-#kc-heat button:focus-visible { outline: 2px solid currentColor !important; outline-offset: -4px; border-radius: 12px; }
+#kc-heat button:focus-visible { outline: 2px solid currentColor !important; outline-offset: -6px; border-radius: 20px; }
 #kc-heat button:active { opacity: .5; }
 #kc-heat button:disabled { color: var(--fg-disabled, var(--fg-faint)); opacity: .5; }
 #kc-heat [data-go="0"]:disabled { visibility: hidden; }
 /* (large text: the title above the buttons; six months' is longer than a year's) */
 @container (max-width: 196px) {
-  #kc-heat header { flex-wrap: wrap; justify-content: flex-end; margin: 4px -8px 2px 0; } #kc-heat h2 { flex-basis: 100%; }
-  #kc-heat header button { min-width: 44px; height: 44px; } #kc-heat [data-go="0"] { margin-right: auto; padding: 0; }
+  #kc-heat header { flex-wrap: wrap; justify-content: flex-end; margin: 4px -3px 2px 0; } #kc-heat h2 { flex-basis: 100%; }
+  #kc-heat header button { min-width: 44px; height: 44px; padding: 0 12px; } #kc-heat [data-go="0"] { margin: 0 auto 0 -3px; }
 }
 @container (max-width: 260px) {
-  #kc-heat header.kc-half { flex-wrap: wrap; justify-content: flex-end; margin: 4px -8px 2px 0; } #kc-heat .kc-half h2 { flex-basis: 100%; }
-  #kc-heat .kc-half button { min-width: 44px; height: 44px; } #kc-heat .kc-half [data-go="0"] { margin-right: auto; padding: 0; }
+  #kc-heat header.kc-half { flex-wrap: wrap; justify-content: flex-end; margin: 4px -3px 2px 0; } #kc-heat .kc-half h2 { flex-basis: 100%; }
+  #kc-heat .kc-half button { min-width: 44px; height: 44px; } #kc-heat .kc-half [data-go="0"] { margin: 0 auto 0 -3px; }
+}
+@container (max-width: 160px) {  /* (the largest text: these are far over 44 points still) */
+  #kc-heat header button, #kc-heat .kc-half button { min-width: 36px; padding: 0 6px; } #kc-heat button::before { inset: 6px 1px; }
 }
 
 /* the days: up and down scrolls the page, along them picks one */
