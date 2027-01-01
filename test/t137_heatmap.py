@@ -269,6 +269,7 @@ async def pulling(ph):
 async def years(ph):
     pg = ph.pg
     await ph.to("deckBrowser", 150)
+    await turn_to(ph, NOW)  # (in January what came before has left it at the year before)
     got = await press(ph, 'button[data-go="-1"]')
     check("the year before", got["title"] == str(TODAY.year - 1) and got["later"] and got["now"] and got["today"] == 0 and got["picked"] == 0, got["title"])
     first = number(datetime.date(TODAY.year - 1, 7, 4))

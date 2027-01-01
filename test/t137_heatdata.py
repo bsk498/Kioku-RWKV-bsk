@@ -92,7 +92,8 @@ def plain(decks=()):
     for when, card, ease, kind in db.execute("select id, cid, ease, type from revlog"):
         if ease > 0 and kind < 4 and (not decks or set(home.get(card, (0, 0))) & set(decks)):
             days[-((end * 1000 - 1 - when) // (DAY * 1000))] += 1
-    return dict(days)
+    # (not a day ahead: with a day that starts at 9, the reviews made here at 9 are in the next one while it is earlier than that)
+    return {day: count for day, count in days.items() if day <= 0}
 
 
 asked = []
