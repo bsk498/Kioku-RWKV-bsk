@@ -3,6 +3,14 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -143 (2027-01-01)
+
+### Added
+
+- **Copy settings to another device:** Settings › General › Copy to Another Device saves this device's Kioku Custom settings in
+  your collection, and the other device can use them after a sync. Undo takes it back. Light and dark, the space under the bar,
+  the Remaining Time box's place, RWKV's settings and Anki's own stay as they are on each device.
+
 ## -142 (2027-01-01)
 
 ### Added

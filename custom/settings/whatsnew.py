@@ -9,6 +9,16 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-143 · January 1",
+        [
+            (
+                "Copy Settings to Another Device",
+                "General › Copy to Another Device saves this device's settings with your collection. Sync both "
+                "devices, then use them on the other one. Undo takes it back.",
+            ),
+        ],
+    ),
+    (
         "-142 · January 1",
         [
             (

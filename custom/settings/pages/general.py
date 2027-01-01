@@ -14,7 +14,7 @@ from ...core import compat, guard, safestart
 from ...rwkv import rwkvcores
 from ...system import lastdeck
 from .. import onelist
-from . import backups
+from . import backups, devices
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +71,8 @@ def general(page: Any, phone: Any) -> None:
     phone.switch(card, "profiling", "Profiling Log")
     page.note(f"Logs are in Files › Kioku. {guard.status()}")
     _about(page)
+    card = page.section()
+    devices.row(card, phone)
     # last and in a card of its own, as iOS has its resets; "…": it asks first
     card = page.section()
     card.action("Reset All to Defaults…", phone.reset_all, danger=True)

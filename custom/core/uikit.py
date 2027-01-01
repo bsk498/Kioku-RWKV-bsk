@@ -6,7 +6,8 @@
 - iOS holds back touches at the screen's edges until it knows they are no pull-down for Notification Center and no
   swipe home, so buttons there answer late or not at all. Kioku's touches go first at the top and bottom edge in
   landscape and under an iPad's one bar (bars/onebar.py), where no status bar keeps the top bar off the edge
-  (`landscape_taps`; input/landscape.py does the rest), and in a review (`edge_first`): iOS's own gestures then take a second swipe.
+  (`landscape_taps`; input/landscape.py does the rest), and in a review (`edge_first`): iOS's own gestures
+  then take a second swipe.
 - `keep_screen_on`, and `without_animation` for views the kit draws itself.
 
 UIKit asks now and then (a rotation, a touch at an edge), not per frame, and nothing is overridden until it is needed.
