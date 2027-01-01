@@ -93,12 +93,12 @@ You need an iPhone or iPad with iOS 17 or later, and one of the apps that sign a
    ```
    https://github.com/bsk498/Kioku-RWKV-bsk/releases/download/source/apps.json
    ```
-2. Install Kioku RWKV from that source. Updates come through it from then on.
+2. Install Kioku RWKV (bsk) from that source. Updates come through it from then on.
 
 **Coming from Kioku or mcgrizzz's Kioku RWKV?** This is the same app to iOS, so it goes over the one you have and your
 collection stays, as long as the same store and Apple ID installed both. Sync first, or export a backup (☰ › File ›
-Export). Take mcgrizzz's source out of your store before you add this one: both are called Kioku RWKV there, and its next
-update would replace this app. If you have both already, remove the one whose website is mcgrizzz.github.io.
+Export). Take mcgrizzz's source, Kioku RWKV without the "(bsk)", out of your store: both offer the same app, and its next update
+would replace this one.
 
 **Coming from Kioku Custom?** That was this app's name until January 2027. If your store finds no more updates, open the page
 above and add the source again.

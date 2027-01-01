@@ -61,7 +61,7 @@ SOURCE_TAG = "source"  # the release that holds apps.json and state.json
 RELEASE_PREFIX = "kioku-"
 KEEP_RELEASES = 3  # builds that were offered: the newest and the two before
 IPA_NAME = "Kioku-RWKV-custom.ipa"
-NAME = "Kioku RWKV"
+NAME = "Kioku RWKV (bsk)"
 SCREENSHOTS = ("decks", "card", "settings", "session", "calibration", "decks-dark")  # of docs/images
 # the kit's own files: a change to any of them is a new build
 KIT_PATHS = ("custom", "addons", "native", "appicons", "patch_ipa.py", os.path.join("tools", "ipa"))

@@ -5,7 +5,7 @@ back further.
 
 ## -145 (2027-01-01)
 
-Kioku Custom is called Kioku RWKV now, and it is ready for build 128 of Anki with RWKV. All of this is also right with build 126.
+Kioku Custom is called Kioku RWKV (bsk) now, and it is ready for build 128 of Anki with RWKV. All of this is also right with build 126.
 At its first start with 128 RWKV builds its data from your reviews once more.
 
 ### Added
@@ -18,7 +18,7 @@ At its first start with 128 RWKV builds its data from your reviews once more.
 
 ### Changed
 
-- **The name:** Kioku RWKV, in the store, in the README and on the install page. The repository is `Kioku-RWKV-bsk`. On the Home
+- **The name:** Kioku RWKV (bsk), in the store, in the README and on the install page. The repository is `Kioku-RWKV-bsk`. On the Home
   Screen the app is Kioku, as before.
 - **Copy to Another Device** leaves the other device's top bar and answer bar as they are, unless the switch is on there.
 
