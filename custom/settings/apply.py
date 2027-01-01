@@ -157,6 +157,7 @@ STEPS = (
     Step("bars.topbar.redraw", LIVE_TOP | BARS_LOOK | COLORS | {"ios_pages"}),
     Step("bars.topbar.push_height", {"top_height", "top_text"}, within="bars.topbar.redraw"),
     Step("bars.batteryicon.apply", LIVE_TOP),
+    Step("bars.onebar.update", LIVE_BATTERY | {"topbar", "battery_icon", "status_in_bar"}),
     Step("bars.batteryicon.refresh", LIVE_BATTERY, within="bars.topbar.redraw"),
     Step("bars.pagecolour.theme_turned", COLORS, within="bars.pagecolour.refresh"),
     Step("input.landscape.undelay_gates"),

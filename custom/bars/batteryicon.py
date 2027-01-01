@@ -2,9 +2,9 @@
 status bar shows them (Phone › Top Bar: `status_time`, `status_ampm`, `status_network`, `battery_icon`,
 `battery_percent`, `battery_size`).
 
-Shown only while iOS's own status bar is hidden (landscape). iOS hides and shows that one with a rotation
-or a new screen, sometimes well after, so each of these brings three looks at it, on one timer; how it was on either
-side is known for the next turn.
+Shown only while iOS's own status bar is hidden (an iPhone on its side; an iPad: onebar.py). iOS hides and shows that
+one with a rotation or a new screen, sometimes well after, so each of these brings three looks at it, on one timer; how
+it was on either side is known for the next turn.
 
 Work: one update a minute, as the clock's minute turns, only while the group shows and Kioku is in front; iOS's
 battery notifications (charging, Low Power Mode, 5 % steps) bring one at once. While the group is hidden nothing is

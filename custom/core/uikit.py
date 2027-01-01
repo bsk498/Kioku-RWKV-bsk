@@ -5,8 +5,8 @@
   screen is up it goes by that one.
 - iOS holds back touches at the screen's edges until it knows they are no pull-down for Notification Center and no
   swipe home, so buttons there answer late or not at all. Kioku's touches go first at the top and bottom edge in
-  landscape, where there is no status bar to keep the top bar off the edge (`landscape_taps`; input/landscape.py does
-  the rest), and in a review (`edge_first`): iOS's own gestures then take a second swipe.
+  landscape and under an iPad's one bar (bars/onebar.py), where no status bar keeps the top bar off the edge
+  (`landscape_taps`; input/landscape.py does the rest), and in a review (`edge_first`): iOS's own gestures then take a second swipe.
 - `keep_screen_on`, and `without_animation` for views the kit draws itself.
 
 UIKit asks now and then (a rotation, a touch at an edge), not per frame, and nothing is overridden until it is needed.
@@ -158,7 +158,10 @@ def update_edges() -> None:
     global _defer_edges, _edges_logged
     if sys.platform != "ios":
         return
-    want = on("enabled") and ((on("landscape_taps") and _landscape()) or (on("edge_first") and reviewing()))
+    from ..bars import onebar
+
+    at_edge = _landscape() or onebar.hides()
+    want = on("enabled") and ((on("landscape_taps") and at_edge) or (on("edge_first") and reviewing()))
     if want == _defer_edges:
         return
     try:

@@ -75,6 +75,7 @@ FEATURES = (
     "bars.topbar",
     "bars.tabbar",
     "bars.batteryicon",
+    "bars.onebar",
     "bars.quicktheme",
     "ui.toast",
     "windows.alerts",

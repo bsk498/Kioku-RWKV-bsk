@@ -87,7 +87,8 @@ DEFAULTS: dict[str, Any] = {
     "top_text": 14,  # topbar.py: the links' text size, px (☰ scales with it)
     "top_profile": True,  # tabbar.py: the profile's name in the middle, on the deck list and a deck's page
     "rwkv_drop": True,  # rwkvpop.py: RWKV in the bar opens a drop-down of figures
-    # batteryicon.py: what stands in for iOS's status bar while that is hidden (landscape)
+    "status_in_bar": True,  # onebar.py: iOS's status bar hidden on an iPad too, its figures in the top bar
+    # batteryicon.py: what stands in for iOS's status bar while that is hidden (an iPhone on its side, an iPad)
     "battery_icon": True,
     "battery_percent": True,
     "battery_size": 130,  # % of the status bar's size

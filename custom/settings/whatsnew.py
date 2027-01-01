@@ -9,6 +9,16 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-142 · January 1",
+        [
+            (
+                "One Bar on iPad",
+                "The time, Wi-Fi and battery are in Kioku's top bar, and the iPad's own status bar is hidden. "
+                "Top Bar › Status › In the Top Bar turns that off.",
+            ),
+        ],
+    ),
+    (
         "-141 · January 1",
         [
             (

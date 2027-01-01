@@ -3,6 +3,13 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -142 (2027-01-01)
+
+### Added
+
+- **One bar on iPad:** the time, Wi-Fi and battery are in Kioku's top bar, upright and sideways, and the iPad's own status bar is
+  hidden while Kioku fills the screen. Settings › Top Bar › Status › In the Top Bar turns that off.
+
 ## -141 (2027-01-01)
 
 ### Fixed

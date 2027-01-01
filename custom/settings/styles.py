@@ -33,6 +33,7 @@ KEPT = (
     "battery_icon",
     "battery_percent",
     "battery_size",
+    "status_in_bar",
     "status_time",
     "status_ampm",
     "status_network",

@@ -256,7 +256,10 @@ def top_bar(page: Any, phone: Any) -> None:
         "The profile's name shows on the deck screens, with Bar Style set to Capsule. Tap RWKV for recall and "
         "today's results. The usage figure is set in Live Usage."
     )
-    card = page.section("Status in Landscape")
+    ipad = sidebar.tablet()
+    card = page.section("Status" if ipad else "Status in Landscape")
+    if ipad:
+        phone.switch(card, "status_in_bar", "In the Top Bar")
     phone.switch(card, "status_time", "Time")
     phone.switch(card, "status_ampm", "AM/PM")
     phone.switch(card, "status_network", "Wi-Fi and Cellular")
@@ -272,4 +275,8 @@ def top_bar(page: Any, phone: Any) -> None:
             "percent": {"battery_icon": True, "battery_percent": True},
         },
     )
-    page.note("iOS hides its own status bar in landscape.")
+    page.note(
+        "With In the Top Bar on, the iPad's own status bar is hidden while Kioku fills the screen."
+        if ipad
+        else "iOS hides its own status bar in landscape."
+    )
