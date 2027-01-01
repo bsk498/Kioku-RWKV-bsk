@@ -9,6 +9,16 @@ from __future__ import annotations
 # (build, [(what, where to find it or what it does)])
 WHATS_NEW: list[tuple[str, list[tuple[str, str]]]] = [
     (
+        "-144 · January 1",
+        [
+            (
+                "Zoom on the D-pad",
+                "Where scrolling had been moved to other directions, the zoom had no button. It is on the other two "
+                "now. Gestures › D-pad Scrolls With sets all four at once.",
+            ),
+        ],
+    ),
+    (
         "-143 · January 1",
         [
             (

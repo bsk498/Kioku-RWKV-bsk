@@ -79,30 +79,6 @@ def _kept(gamepad: Any, meta: Any, settings: Any) -> dict[str, list[str]]:
     }
 
 
-@guard.safe("")
-def told() -> str:
-    """What the D-pad does while studying, for Settings; "" where Controls… has it some other way. In words: an arrow is
-    the controller's own there, which is another direction for one held turned (padturn.py)."""
-    from kioku import gamepad
-
-    pads = gamepad.instance()
-    if pads is None or not known():
-        return ""
-
-    def do(names: tuple[str, str], actions: tuple[str, ...]) -> bool:
-        sides = (gamepad.QUESTION, gamepad.ANSWER)
-        return all(pads.settings.action_for(gamepad.REVIEW, n, s) == a for n, a in zip(names, actions) for s in sides)
-
-    for scroll, zoom in ((ALONG, ACROSS), (ACROSS, ALONG)):
-        if do(scroll, SCROLLING) and do(zoom, tuple(LABELS)):
-            up, down, larger, smaller = (name.lower() for name in (*scroll, *zoom))
-            return (
-                f"While you study, {up} and {down} on the D-pad scroll the card, and {larger} and {smaller} make its "
-                "text larger and smaller, as you hold it. "
-            )
-    return ""
-
-
 # --- what they do ---------------------------------------------------------------------------------------------------
 
 

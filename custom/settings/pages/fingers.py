@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from ...input import gestures as fingers
-from ...input import padzoom
+from ...input import padbindings
 
 # the names of ACTIONS that read as sentences in the review's messages, as iOS names a menu's items
 ACTIONS = {**fingers.ACTIONS, "tools": "Tools Menu", "overview": "Deck Overview", "decks": "Deck List"}
@@ -31,9 +31,12 @@ def gestures(page: Any, phone: Any) -> None:
     )
     card = page.section("Gamepad")
     phone.switch(card, "pad_turned", "Controller With A at the Top")
+    page.note("With it on, → on the controller is up and ← is down, for one held on its side.")
+    card = page.section()
+    _dpad(card, phone)
     page.note(
-        "With it on, → on the controller is up and ← is down, for one held on its side. "
-        f"{padzoom.told()}Undo takes back the last change anywhere, settings too. General › Gamepad has every button."
+        "While you study, the D-pad's other two directions make the card's text larger and smaller. General › Gamepad "
+        "has every button."
     )
     card = page.section("Haptics")
     phone.switch(card, "flip_tick", "When a Card Turns")
@@ -43,6 +46,30 @@ def gestures(page: Any, phone: Any) -> None:
         card.nav("Taps on the Card", lambda: phone.go("Taps on the Card"))
     else:
         taps(page, phone)
+
+
+WAYS = {"upright": "Up and Down", "sideways": "Left and Right", "own": "Custom"}
+DPAD = "D-pad Scrolls With"
+
+
+def _dpad(card: Any, phone: Any) -> None:
+    """Which two directions scroll a card; the other two zoom. Not one of the kit's settings: they are the buttons that
+    Controls… shows."""
+    from .. import undo
+
+    def shows() -> None:
+        for one in {phone, *(nav.phone for nav in undo.shown() if nav.phone is not None)}:
+            one.refresh({"dpad"})
+
+    def chosen(name: str) -> None:
+        before = padbindings.arrange(name) if name != padbindings.way() else None
+        if before is not None:
+            now = padbindings.way()
+            undo.add(DPAD, lambda: (padbindings.put_back(before), shows()), lambda: padbindings.way() == now, DPAD)
+        shows()  # (Custom is only what Controls… makes: it shows what is so)
+
+    phone.joined["dpad"] = (lambda _settings: padbindings.way(), {"dpad"})
+    phone.widgets["dpad"] = phone.picker(card, DPAD, WAYS, padbindings.way(), chosen)
 
 
 def taps(page: Any, phone: Any) -> None:

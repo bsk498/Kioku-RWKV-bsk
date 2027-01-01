@@ -3,6 +3,17 @@
 What changed in each build, newest first. The app shows the short version in Settings › General › Change Notes, which goes
 back further.
 
+## -144 (2027-01-01)
+
+### Added
+
+- **D-pad:** Settings › Gestures › Gamepad › D-pad Scrolls With chooses the two directions that scroll a card. The other two zoom.
+
+### Fixed
+
+- **Zoom on the D-pad:** scrolling moved to other directions in Controls… left the zoom without a button. It goes to the two
+  directions that scrolling leaves now, also where that had happened already.
+
 ## -143 (2027-01-01)
 
 ### Added

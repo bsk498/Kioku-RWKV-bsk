@@ -14,6 +14,9 @@
   and ←, or ↑ and ↓ where ← and → scroll. The D-pad was asked for by name, so what was there goes: a job with no other
   button to the first free one of L2, R2, L3 and R3, on the same side of the card. With none of those free it is left
   without a button, and the log says so.
+  Scrolling put on a direction that zooms, in Controls…, takes it from that: the zoom then goes to the two that
+  scrolling has left, once they are free (`_follow`). Up to -143 it was just gone, so -144 looks once more.
+  Settings › Gestures › D-pad Scrolls With sets all four at once (`arrange`).
 
 Saved bindings are changed once. So Controls… shows them and can change them, and what was changed there stays.
 """
@@ -25,7 +28,7 @@ from collections.abc import Callable
 from typing import Any
 
 from ..config import on
-from ..core import guard
+from ..core import guard, patch
 from . import padzoom
 from .padzoom import ACROSS, ALONG
 
@@ -36,6 +39,8 @@ MENUS_KEY = "kioku_custom_pad_menus"
 SCROLL_KEY = "kioku_custom_pad_scroll_in_hand"
 UNDO_KEY = "kioku_custom_pad_undo"
 ZOOM_KEY = "kioku_custom_pad_zoom"
+ZOOM_AGAIN_KEY = "kioku_custom_pad_zoom_again"
+MOVES_KEY = "kioku_custom_pad_zoom_moves"  # scrolling has taken a direction that zoomed, and the zoom has no other yet
 UNDO, BEFORE, ITS_NEW_BUTTON = "undo", "previous", "L2"
 FREE = ("X", "L2", "R2", "L3", "R3", "Menu")  # where Undo goes if its own button is taken, the first free one
 SCROLL = (("scroll-up", "Up", "Right"), ("scroll-down", "Down", "Left"))  # action, its button, the one it had besides
@@ -179,27 +184,46 @@ def _take(gamepad: Any, saved: Any, name: str, side: str) -> list[str]:
     return did
 
 
+def _sides(gamepad: Any) -> tuple[str, str]:
+    return gamepad.QUESTION, gamepad.ANSWER
+
+
 def _add_zoom(gamepad: Any, saved: Any) -> list[str]:
     """Zoom in and out on the D-pad. What to say of it in the log."""
-    review, sides = gamepad.REVIEW, (gamepad.QUESTION, gamepad.ANSWER)
-    pairs = {s: _zoom_pair(lambda name, s=s: saved.action_for(review, name, s)) for s in sides}
-    lost: dict[str, list[str]] = {}  # a job: the sides on which it was taken from a button
-    for side, pair in pairs.items():
-        for name in pair or ():
-            for job in _take(gamepad, saved, name, side):
-                lost.setdefault(job, []).append(side)
+    sides = _sides(gamepad)
+    pairs = {s: _zoom_pair(lambda name, s=s: saved.action_for(gamepad.REVIEW, name, s)) for s in sides}
+    lost = _lost(gamepad, saved, {side: pair or () for side, pair in pairs.items()})
     for n, action in enumerate((padzoom.IN, padzoom.OUT)):
-        saved.bindings[review].setdefault(action, [])  # (or Kioku fills in the defaults' as it reads them again)
+        saved.bindings[gamepad.REVIEW].setdefault(
+            action, []
+        )  # (or Kioku fills in the defaults' as it reads them again)
         _bind(gamepad, saved, action, {side: pair[n] for side, pair in pairs.items() if pair})
+    return _elsewhere(gamepad, saved, lost)
+
+
+def _lost(gamepad: Any, saved: Any, names: dict[str, tuple[str, ...]]) -> dict[str, list[str]]:
+    """These buttons, by the card's side, are free now. A job they had: the sides on which it was taken. (Not scrolling
+    and zooming, which get their buttons here.)"""
+    lost: dict[str, list[str]] = {}
+    for side, taken in names.items():
+        for name in taken:
+            for job in _take(gamepad, saved, name, side):
+                if job not in SCROLLING and job not in padzoom.LABELS:
+                    lost.setdefault(job, []).append(side)
+    return lost
+
+
+def _elsewhere(gamepad: Any, saved: Any, lost: dict[str, list[str]]) -> list[str]:
+    """Jobs without a button get a free one. What to say of it."""
     said = []
     for job, gone in lost.items():
-        has = saved.bindings[review][job]
+        has = saved.bindings[gamepad.REVIEW][job]
         gone = [
             s for s in dict.fromkeys(gone) if not any(gamepad.overlaps(i, i.partition("@")[0] + "@" + s) for i in has)
         ]
         if not gone:
             continue  # (it has another button there)
-        free = (b for b in FOR_ZOOM if all(saved.owner(review, f"{b}@{s}") is None for s in gone))
+        free = (b for b in FOR_ZOOM if all(saved.owner(gamepad.REVIEW, f"{b}@{s}") is None for s in gone))
         button = next(free, "")
         if button:
             _bind(gamepad, saved, job, dict.fromkeys(gone, button))
@@ -237,6 +261,118 @@ def zoom_beside() -> None:
     _change(ZOOM_KEY, in_defaults, in_saved)
 
 
+def _zooming(gamepad: Any, saved: Any, side: str) -> list[str]:
+    """The directions that zoom on this side of the card."""
+    return [n for n in padzoom.DIRECTIONS if saved.action_for(gamepad.REVIEW, n, side) in padzoom.LABELS]
+
+
+@guard.safe(None)
+def zoom_again() -> None:
+    """Once, for a D-pad on which scrolling had taken the zoom's place."""
+    if not padzoom.known():
+        return
+
+    def in_saved(gamepad: Any, saved: Any) -> None:
+        if all(len(_zooming(gamepad, saved, side)) == 2 for side in _sides(gamepad)):
+            return
+        for said in _add_zoom(gamepad, saved):
+            logger.info("controller: the D-pad zooms again, and %s", said)
+        for side in _sides(gamepad):
+            logger.info("controller: on the %s %s zoom", side, _zooming(gamepad, saved, side) or "no directions")
+
+    _change(ZOOM_AGAIN_KEY, lambda _gamepad: None, in_saved)
+
+
+def _follow(gamepad: Any, meta: dict[str, Any], saved: Any) -> None:
+    """Controls… is about to save: where scrolling has taken a direction from the zoom, that goes to the two that are
+    left. A direction that was taken from it by hand, or given another job, stays so."""
+    review, sides = gamepad.REVIEW, _sides(gamepad)
+    before = gamepad.load_settings(meta)
+    if any(saved.action_for(review, n, s) in SCROLLING for s in sides for n in _zooming(gamepad, before, s)):
+        meta[MOVES_KEY] = True
+    if not meta.get(MOVES_KEY):
+        return
+    done = True
+    for side in sides:
+        does = {n: saved.action_for(review, n, side) for n in padzoom.DIRECTIONS}
+        pair = _zoom_pair(lambda name, does=does: does[name])
+        if pair is None:
+            done = False  # (scrolling is being moved: one of its buttons at a time)
+        elif all(does[n] == "" or does[n] in padzoom.LABELS for n in pair):
+            for name in pair:
+                _take(gamepad, saved, name, side)
+            for action, name in zip((padzoom.IN, padzoom.OUT), pair):
+                _bind(gamepad, saved, action, {side: name})
+    for action in padzoom.LABELS:
+        _join(gamepad, saved.bindings[review].get(action, []))
+    if done:
+        meta.pop(MOVES_KEY, None)
+
+
+def _join(gamepad: Any, items: list[str]) -> None:
+    """A button bound for each side of the card is one binding for both."""
+    for name in padzoom.DIRECTIONS:
+        halves = [f"{name}@{side}" for side in _sides(gamepad)]
+        if all(half in items for half in halves):
+            items[:] = [i for i in items if i not in halves] + [name]
+
+
+# --- Settings › Gestures › D-pad Scrolls With -------------------------------------------------------------------------
+
+
+WAYS = {"upright": (ALONG, ACROSS), "sideways": (ACROSS, ALONG)}  # the two that scroll, the two that zoom
+
+
+@guard.safe("own")
+def way() -> str:
+    """Which of WAYS the D-pad has while studying; "own": some other one. By the controller as it is held."""
+    from kioku import gamepad
+
+    pads = gamepad.instance()
+    saved = pads.settings if pads is not None else gamepad.load_settings(gamepad._meta())
+    for name, (scroll, zoom) in WAYS.items():
+        wanted = dict(zip((*scroll, *zoom), (*SCROLLING, *padzoom.LABELS)))
+        if all(saved.action_for(gamepad.REVIEW, n, s) == job for n, job in wanted.items() for s in _sides(gamepad)):
+            return name
+    return "own"
+
+
+def arrange(name: str) -> dict[str, Any] | None:
+    """All four directions, for both sides of the card. What was saved before (for `put_back`); None: nothing done."""
+    import aqt
+
+    from kioku import gamepad
+
+    if name not in WAYS or not padzoom.known():
+        return None
+    saved = gamepad.load_settings(aqt.mw.pm.meta)
+    before = saved.to_dict()
+    scroll, zoom = WAYS[name]
+    lost = _lost(gamepad, saved, dict.fromkeys(_sides(gamepad), padzoom.DIRECTIONS))
+    for action, button in zip((*SCROLLING, *padzoom.LABELS), (*scroll, *zoom)):
+        saved.add(gamepad.REVIEW, action, button)
+    for said in _elsewhere(gamepad, saved, lost):
+        logger.info("controller: %s", said)
+    aqt.mw.pm.meta.pop(MOVES_KEY, None)
+    _store(gamepad, saved)
+    return before
+
+
+def put_back(before: dict[str, Any]) -> None:
+    from kioku import gamepad
+
+    _store(gamepad, gamepad.Settings.from_dict(before))
+
+
+def _store(gamepad: Any, saved: Any) -> None:
+    import aqt
+
+    gamepad.save_settings(aqt.mw.pm, saved)
+    pads = gamepad.instance()
+    if pads is not None:
+        pads.reload()
+
+
 def install() -> None:
     from aqt import gui_hooks
 
@@ -244,3 +380,12 @@ def install() -> None:
     gui_hooks.main_window_did_init.append(scroll_upright)
     gui_hooks.main_window_did_init.append(undo_everywhere)
     gui_hooks.main_window_did_init.append(zoom_beside)
+    gui_hooks.main_window_did_init.append(zoom_again)
+
+    from kioku import gamepad
+
+    @patch.around(gamepad.ControlsDialog, "save")
+    def save(plain: Any, self: Any) -> None:
+        if on("enabled") and padzoom.known():
+            guard.safe(None)(_follow)(gamepad, self.pm.meta, self.settings)
+        plain(self)

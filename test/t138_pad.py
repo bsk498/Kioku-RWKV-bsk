@@ -46,14 +46,14 @@ def start(saved=None, again=False):
     """A start of the app: Kioku's own order first, then the kit's callbacks, as the hook has them."""
     kioku_as_it_comes()
     if not again:
-        for key in (padbindings.ZOOM_KEY, padbindings.MENUS_KEY, padbindings.UNDO_KEY, gamepad.META_KEY):
+        for key in (padbindings.ZOOM_KEY, padbindings.ZOOM_AGAIN_KEY, padbindings.MOVES_KEY, padbindings.MENUS_KEY, padbindings.UNDO_KEY, gamepad.META_KEY):
             meta.pop(key, None)
         meta[padbindings.SCROLL_KEY] = True  # (seen to by an earlier version)
     if saved is not None:
         meta[gamepad.META_KEY] = saved
     gamepad._gamepads = gamepad.Gamepads()
     for step in (padzoom.register, padbindings.swap_menu_buttons, padbindings.scroll_upright, padbindings.undo_everywhere,
-                 padbindings.zoom_beside):
+                 padbindings.zoom_beside, padbindings.zoom_again):
         step()
     return gamepad._gamepads.settings
 
@@ -468,7 +468,7 @@ class Page:
     """Settings › Gestures without its rows: the notes."""
 
     def __init__(self):
-        self.notes, self.nav = [], None
+        self.notes, self.nav, self.joined, self.widgets = [], None, {}, {}
 
     def note(self, text):
         self.notes.append(text)
@@ -477,29 +477,17 @@ class Page:
         return lambda *_a, **_k: self
 
 
-def note():
+def notes():
     from kioku.custom.settings.pages import fingers
 
     page = Page()
     fingers.gestures(page, page)
-    return next((n for n in page.notes if "controller" in n), "")
+    return " ".join(n for n in page.notes if "controller" in n or "D-pad" in n)
 
 
-# (in words: → is the controller's own arrow in the same note, and is up in the hand of one held on its side)
 start()
-for turned in (False, True):
-    config.save({"pad_turned": turned})
-    check("Settings says what the D-pad does, in either hold" if turned else "Settings says what the D-pad does",
-          padzoom.told() == "While you study, up and down on the D-pad scroll the card, and right and left make its text larger and smaller, "
-          "as you hold it. ", padzoom.told())
-    check("... and no arrow in that note means two things", note().count("→") == note().count("←") == 1 and "↑" not in note() and "↓" not in note()
-          and padzoom.told() in note(), note())
-config.save({"pad_turned": False})
-start(with_these(scroll_up=["Right"], scroll_down=["Left"]))
-check("... the other way round where it is", "right and left on the D-pad scroll the card, and up and down make" in padzoom.told(), padzoom.told())
-start(with_these(scroll_up=["Up", "Right"], scroll_down=["Down", "Left"]))
-check("... and nothing that isn't so", padzoom.told() == "" and "D-pad" not in note(), padzoom.told(), note())
-start()
+check("no arrow in those notes means two things", notes().count("→") == notes().count("←") == 1 and "↑" not in notes() and "↓" not in notes()
+      and "other two directions" in notes(), notes())
 
 # --- the place on the page ---------------------------------------------------------------------------------------------------------------
 import web94  # noqa: E402
