@@ -34,7 +34,7 @@ If Kioku RWKV has a new build, or something here changed, it
 1. downloads that build and checks it against the sha256 that Kioku RWKV publishes;
 2. puts the changes in and gives the app a version of its own, so that the stores see an update. In 128.145.22 the 128 is the build
    of JSchoreels/anki (J128), 145 the version of the changes in `custom/`, and 22 the run that made it. The release is called
-   J128 · 145;
+   Kioku 26.11 (24.145.J128): Kioku RWKV's version and build, the version of the changes, and JSchoreels/anki's build;
 3. runs all of the [tests](../test/README.md) against the new build's own Anki code;
 4. publishes a release, and the source that BariStore, SideStore, AltStore and LiveContainer read:
    `https://github.com/<owner>/<repository>/releases/download/source/apps.json`.

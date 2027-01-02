@@ -635,8 +635,14 @@ def source_json(up: dict, report: dict, info: dict, url: str, owner: str) -> dic
 
 
 def named(report: dict) -> str:
-    """A build's short name, J128 · 145: JSchoreels/anki's build and the kit's number. "" if the first isn't known."""
-    return f"J{report['anki_build']} · {report['kit'].rpartition('-')[2]}" if report.get("anki_build") else ""
+    """A build's name, Kioku 26.11 (24.145.J128): Kioku RWKV's build, the kit's number and JSchoreels/anki's build.
+
+    "" if the last isn't known. The install page shows it, and cuts the release's notes at the line that starts with it.
+    """
+    if not report.get("anki_build"):
+        return ""
+    kit = report["kit"].rpartition("-")[2]
+    return f"Kioku {report['kioku']} ({report['kioku_build']}.{kit}.J{report['anki_build']})"
 
 
 def release_notes(up: dict, report: dict, tests: dict | None, short: bool = False) -> str:

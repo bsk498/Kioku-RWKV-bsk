@@ -219,7 +219,7 @@
       };
       put("Version", rel.name);
       // the notes begin with what changed ("Added", then one "- " a line), up to the line about the build itself
-      const lines = (rel.body || "").split(/^Kioku \S+ build /m)[0].split("\n").map(l => l.trim()).filter(Boolean);
+      const lines = (rel.body || "").split(/^(?:Kioku \d\S* (?:build |\()|J\d+ · )/m)[0].split("\n").map(l => l.trim()).filter(Boolean);
       if (!lines.length) { return; }
       const make = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
       const more = document.createElement("details");

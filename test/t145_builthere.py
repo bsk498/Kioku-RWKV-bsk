@@ -164,7 +164,14 @@ with tempfile.TemporaryDirectory() as tmp:
 report = {"kioku": "26.11", "kioku_build": "24", "kit": "2027.01.01-145", "bundle_version": "128.145.22", "anki": "26.11b1+fsrs7",
           "anki_hash": "6b3c8cbb", "anki_build": 128, "moved": [], "fastpb": "p", "bytecode": "b"}
 notes = tool.release_notes({"version": {}}, report, None)
-check("its name in the release and its notes", tool.named(report) == "J128 · 145" and notes.startswith("J128 · 145: JSchoreels's Anki build 128 with version 145"), notes)
+NAME = "Kioku 26.11 (24.145.J128)"
+check("its name in the release and its notes", tool.named(report) == NAME and notes.startswith(NAME + ": JSchoreels's Anki build 128 with version 145"), notes)
+cut = re.search(r"\.split\(/(.+?)/m\)", read("docs", "index.html"))[1]  # (where the install page's What changed ends)
+for what, line in (("this build's", notes), ("one patched by hand", tool.release_notes({"version": {}}, {**report, "anki_build": 0}, None)),
+                   ("the first one with J128", "J128 · 145: JSchoreels's Anki build 128")):
+    new = "Kioku RWKV (bsk) is new.\n\nAdded\n\n- One thing.\n\n"
+    got = re.split(cut, new + line, flags=re.M)[0]
+    check(f"the install page: What changed ends before the line about the build, {what}", got == new, got)
 check("an IPA patched by hand has no J", tool.named({**report, "anki_build": 0}) == "")
 check("a number of another kind stops nothing", checked(source("theirs", "214.1"), source("ours", "24")) == "yes", said)
 server.shutdown()
