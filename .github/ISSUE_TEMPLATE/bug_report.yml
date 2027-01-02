@@ -1,0 +1,56 @@
+name: Report a problem
+description: Something looks wrong, doesn't work or stops the app
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Look through pictures and logs first for anything of yours that shouldn't be, such as names of decks or text on cards.
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      placeholder: Opened a deck, turned the phone on its side, tapped Show Answer
+    validations:
+      required: true
+  - type: textarea
+    id: saw
+    attributes:
+      label: What you saw, and what you expected
+      description: A picture or a screen recording helps. Drag it in here.
+    validations:
+      required: true
+  - type: textarea
+    id: build
+    attributes:
+      label: About This Build
+      description: At the end of ☰ › Settings… › General. A screenshot of it will do. If Kioku doesn't start, the version your store shows.
+      placeholder: |
+        Build 128.145.24
+        Kioku 26.11 (build 24)
+        Anki 26.11b1+fsrs7 (6b3c8cbb)
+        Phone Layout 2027.01.01-145
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: iPhone or iPad, and its iOS version
+      placeholder: iPhone 15 Pro, iOS 26.2
+    validations:
+      required: true
+  - type: dropdown
+    id: without
+    attributes:
+      label: Does it still happen with All Changes off?
+      description: ☰ › Settings… › General › All Changes. Off, the app is as mcgrizzz made it. To switch it on again, Tools › Preferences › Phone.
+      options:
+        - I haven't tried
+        - "No, only with the changes on"
+        - "Yes, with them off too"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: If you have it, kioku.log from Files › Kioku. Drag the file in here.
